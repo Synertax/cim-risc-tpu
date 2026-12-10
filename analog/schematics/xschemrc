@@ -1,0 +1,5 @@
+# Project xschemrc for Analog/cim_array (Sky130A)
+set env(PDK_ROOT) /foss/pdks
+set env(PDK) sky130A
+source $env(PDK_ROOT)/$env(PDK)/libs.tech/xschem/xschemrc
+append XSCHEM_LIBRARY_PATH :[file dirname [file normalize [info script]]]

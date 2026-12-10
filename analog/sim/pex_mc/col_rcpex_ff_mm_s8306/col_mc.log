@@ -1,0 +1,62 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * true connected full-chip rc-pex ff_mm mc (seed=8306, n=2)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 1868
+te_0                =  1.79838e-08
+b3_0                =  1.15119e-02
+b2_0                =  1.26995e-02
+b1_0                =  1.18681e-02
+b0_0                =  4.97401e-03
+cf1                 =  1.13600e-08
+cf2                 =  1.31286e-08
+b2_99               =  1.29824e-08
+b3_01               =  1.30048e-08
+FF_SETTLE 0 146.17 123.75
+COL_MC 0 0 1.79838E-08 0.0115119 0.0126995 0.0118681 0.00497401
+te_1                =  6.94170e-08
+b3_1                =  1.94560e+00
+b2_1                =  1.27414e-02
+b1_1                =  1.19331e-02
+b0_1                =  4.78388e-03
+COL_MC 0 8 6.9417E-08 1.9456 0.0127414 0.0119331 0.00478388
+
+Circuit: * true connected full-chip rc-pex ff_mm mc (seed=8306, n=2)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 1878
+te_0                =  1.79391e-08
+b3_0                =  1.22660e-02
+b2_0                =  1.34263e-02
+b1_0                =  1.26132e-02
+b0_0                =  4.71618e-03
+cf1                 =  1.13564e-08
+cf2                 =  1.31124e-08
+b2_99               =  1.29839e-08
+b3_01               =  1.30062e-08
+FF_SETTLE 1 128.48 106.17
+COL_MC 1 0 1.79391E-08 0.012266 0.0134263 0.0126132 0.00471617
+te_1                =  6.93495e-08
+b3_1                =  1.94520e+00
+b2_1                =  1.32337e-02
+b1_1                =  1.24283e-02
+b0_1                =  4.57565e-03
+COL_MC 1 8 6.93495E-08 1.9452 0.0132337 0.0124283 0.00457565
+ngspice-47 done

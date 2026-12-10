@@ -1,0 +1,706 @@
+`timescale 1ns/1ps
+// =============================================================================
+// Module: cim_risc_core
+// Description: 5-stage (IF -> ID -> EX -> MEM -> WB) pipelined 32-bit RISC core
+//              with custom CIM instructions and non-blocking CIM execution.
+// =============================================================================
+module cim_risc_core (
+    input  logic        clk,
+    input  logic        rst_n,
+
+    // Instruction memory interface
+    output logic [31:0] imem_addr,
+    input  logic [31:0] imem_rdata,
+
+    // Data memory interface (synchronous 1-cycle read via dmem_re, sync write via dmem_we)
+    output logic        dmem_re,
+    output logic        dmem_we,
+    output logic [31:0] dmem_addr,
+    output logic [31:0] dmem_wdata,
+    input  logic [31:0] dmem_rdata,
+
+    // Charge-domain CIM SRAM array interface
+    output logic        cim_cmd_valid,
+    output logic [2:0]  cim_cmd_op,
+    output logic [2:0]  cim_cmd_bank,
+    output logic [3:0]  cim_cmd_row,
+    output logic [1:0]  cim_cmd_grp,
+    output logic [3:0]  cim_cmd_col,
+    output logic        cim_cmd_accum,
+    output logic        cim_cmd_rd_quant,
+    output logic [31:0] cim_cmd_wdata,
+    output logic [31:0] cim_cfg_out,
+    input  logic        cim_busy,
+    input  logic        cim_done,
+    input  logic [31:0] cim_rd_data,
+
+    output logic        halted
+);
+    import cim_isa_pkg::*;
+
+    // =========================================================================
+    // Pipeline Control / Hazard Signals
+    // =========================================================================
+    logic [1:0] fwd_a, fwd_b;
+    logic       stall_if, stall_id, stall_ex, stall_mem;
+    logic       flush_id, flush_ex, flush_mem, kill_ex_stage;
+
+    // Architectural CSRs
+    logic [31:0] csr_cycle;
+    logic [31:0] csr_instret;
+    logic [31:0] csr_cim_cfg;
+    logic        cim_done_sticky;
+
+    assign cim_cfg_out = csr_cim_cfg;
+
+    // =========================================================================
+    // IF Stage (Synchronous 1-cycle OpenRAM IMEM with 1-entry skid buffer)
+    // =========================================================================
+    logic [31:0] pc;
+    logic [31:0] ex_redirect_pc;
+    logic        ex_redirect;
+    logic        if_fetch_valid;
+    logic        if_skid_valid;
+    logic [31:0] if_skid_instr;
+    logic [31:0] if_fetch_instr;
+
+    assign if_fetch_instr = if_skid_valid ? if_skid_instr : imem_rdata;
+
+    always @* begin
+        if (!rst_n) begin
+            imem_addr = 32'd0;
+        end else if (ex_redirect && !stall_ex && !kill_ex_stage) begin
+            imem_addr = ex_redirect_pc;
+        end else if (!if_fetch_valid) begin
+            imem_addr = pc;
+        end else begin
+            imem_addr = pc + 32'd4;
+        end
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            pc             <= 32'd0;
+            if_fetch_valid <= 1'b0;
+            if_skid_valid  <= 1'b0;
+            if_skid_instr  <= 32'h00000013;
+        end else if (ex_redirect && !stall_ex && !kill_ex_stage) begin
+            pc             <= ex_redirect_pc;
+            if_fetch_valid <= 1'b1;
+            if_skid_valid  <= 1'b0;
+        end else if (!stall_if) begin
+            if (!if_fetch_valid) begin
+                if_fetch_valid <= 1'b1;
+                if_skid_valid  <= 1'b0;
+            end else begin
+                pc            <= pc + 32'd4;
+                if_skid_valid <= 1'b0;
+            end
+        end else if (flush_id) begin
+            if_skid_valid <= 1'b0;
+        end else if (if_fetch_valid && !if_skid_valid) begin
+            // Preserve the synchronous IMEM word arriving on the first stall cycle
+            if_skid_valid <= 1'b1;
+            if_skid_instr <= imem_rdata;
+        end
+    end
+
+    // =========================================================================
+    // IF/ID Pipeline Register
+    // =========================================================================
+    logic        if_id_valid;
+    logic [31:0] if_id_pc;
+    logic [31:0] if_id_instr;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            if_id_valid <= 1'b0;
+            if_id_pc    <= 32'd0;
+            if_id_instr <= 32'h00000013; // NOP
+        end else if (flush_id) begin
+            if_id_valid <= 1'b0;
+            if_id_instr <= 32'h00000013;
+        end else if (!stall_id) begin
+            if_id_valid <= if_fetch_valid;
+            if_id_pc    <= pc;
+            if_id_instr <= if_fetch_valid ? if_fetch_instr : 32'h00000013;
+        end
+    end
+
+    // =========================================================================
+    // ID Stage Decode & Register File
+    // =========================================================================
+    logic [6:0]  id_opcode;
+    logic [4:0]  id_rd, id_rs1, id_rs2;
+    logic [2:0]  id_funct3;
+    logic [6:0]  id_funct7;
+    logic [31:0] id_imm_i, id_imm_s, id_imm_b, id_imm_u, id_imm_j;
+    logic [31:0] id_imm;
+
+    assign id_opcode = if_id_instr[6:0];
+    assign id_rd     = if_id_instr[11:7];
+    assign id_funct3 = if_id_instr[14:12];
+    assign id_rs1    = if_id_instr[19:15];
+    assign id_rs2    = if_id_instr[24:20];
+    assign id_funct7 = if_id_instr[31:25];
+
+    assign id_imm_i = {{20{if_id_instr[31]}}, if_id_instr[31:20]};
+    assign id_imm_s = {{20{if_id_instr[31]}}, if_id_instr[31:25], if_id_instr[11:7]};
+    assign id_imm_b = {{19{if_id_instr[31]}}, if_id_instr[31], if_id_instr[7], if_id_instr[30:25], if_id_instr[11:8], 1'b0};
+    assign id_imm_u = {if_id_instr[31:12], 12'd0};
+    assign id_imm_j = {{11{if_id_instr[31]}}, if_id_instr[31], if_id_instr[19:12], if_id_instr[20], if_id_instr[30:21], 1'b0};
+
+    logic        id_uses_rs1, id_uses_rs2;
+    logic        id_reg_we;
+    logic        id_alu_src_b_imm;
+    logic        id_alu_src_a_pc;
+    logic [3:0]  id_alu_op;
+    logic        id_is_load, id_is_store, id_is_branch, id_is_jal, id_is_jalr;
+    logic        id_is_halt, id_is_csr;
+    logic        id_is_cim_act, id_is_cim_rd, id_is_cim_cfg, id_is_cim_array_op;
+    logic [2:0]  id_cim_op;
+
+    always @* begin
+        id_uses_rs1        = 1'b0;
+        id_uses_rs2        = 1'b0;
+        id_reg_we          = 1'b0;
+        id_alu_src_b_imm   = 1'b0;
+        id_alu_src_a_pc    = 1'b0;
+        id_alu_op          = ALU_ADD;
+        id_imm             = id_imm_i;
+        id_is_load         = 1'b0;
+        id_is_store        = 1'b0;
+        id_is_branch       = 1'b0;
+        id_is_jal          = 1'b0;
+        id_is_jalr         = 1'b0;
+        id_is_halt         = 1'b0;
+        id_is_csr          = 1'b0;
+        id_is_cim_act      = 1'b0;
+        id_is_cim_rd       = 1'b0;
+        id_is_cim_cfg      = 1'b0;
+        id_is_cim_array_op = 1'b0;
+        id_cim_op          = 3'd0;
+
+        case (id_opcode)
+            OP_ALU: begin
+                id_uses_rs1 = 1'b1;
+                id_uses_rs2 = 1'b1;
+                id_reg_we   = 1'b1;
+                case (id_funct3)
+                    3'b000: id_alu_op = id_funct7[5] ? ALU_SUB : ALU_ADD;
+                    3'b001: id_alu_op = ALU_SLL;
+                    3'b010: id_alu_op = ALU_SLT;
+                    3'b011: id_alu_op = ALU_SLTU;
+                    3'b100: id_alu_op = ALU_XOR;
+                    3'b101: id_alu_op = id_funct7[5] ? ALU_SRA : ALU_SRL;
+                    3'b110: id_alu_op = ALU_OR;
+                    3'b111: id_alu_op = ALU_AND;
+                    default: id_alu_op = ALU_ADD;
+                endcase
+            end
+
+            OP_ALUI: begin
+                id_uses_rs1      = 1'b1;
+                id_reg_we        = 1'b1;
+                id_alu_src_b_imm = 1'b1;
+                id_imm           = id_imm_i;
+                case (id_funct3)
+                    3'b000: id_alu_op = ALU_ADD;
+                    3'b001: id_alu_op = ALU_SLL;
+                    3'b010: id_alu_op = ALU_SLT;
+                    3'b011: id_alu_op = ALU_SLTU;
+                    3'b100: id_alu_op = ALU_XOR;
+                    3'b101: id_alu_op = id_funct7[5] ? ALU_SRA : ALU_SRL;
+                    3'b110: id_alu_op = ALU_OR;
+                    3'b111: id_alu_op = ALU_AND;
+                    default: id_alu_op = ALU_ADD;
+                endcase
+            end
+
+            OP_LUI: begin
+                id_reg_we        = 1'b1;
+                id_alu_src_b_imm = 1'b1;
+                id_alu_op        = ALU_PASS_B;
+                id_imm           = id_imm_u;
+            end
+
+            OP_AUIPC: begin
+                id_reg_we        = 1'b1;
+                id_alu_src_a_pc  = 1'b1;
+                id_alu_src_b_imm = 1'b1;
+                id_alu_op        = ALU_ADD;
+                id_imm           = id_imm_u;
+            end
+
+            OP_LOAD: begin
+                id_uses_rs1      = 1'b1;
+                id_reg_we        = 1'b1;
+                id_alu_src_b_imm = 1'b1;
+                id_alu_op        = ALU_ADD;
+                id_imm           = id_imm_i;
+                id_is_load       = 1'b1;
+            end
+
+            OP_STORE: begin
+                id_uses_rs1      = 1'b1;
+                id_uses_rs2      = 1'b1;
+                id_alu_src_b_imm = 1'b1;
+                id_alu_op        = ALU_ADD;
+                id_imm           = id_imm_s;
+                id_is_store      = 1'b1;
+            end
+
+            OP_BRANCH: begin
+                id_uses_rs1  = 1'b1;
+                id_uses_rs2  = 1'b1;
+                id_imm       = id_imm_b;
+                id_is_branch = 1'b1;
+            end
+
+            OP_JAL: begin
+                id_reg_we = 1'b1;
+                id_imm    = id_imm_j;
+                id_is_jal = 1'b1;
+            end
+
+            OP_JALR: begin
+                id_uses_rs1 = 1'b1;
+                id_reg_we   = 1'b1;
+                id_imm      = id_imm_i;
+                id_is_jalr  = 1'b1;
+            end
+
+            OP_SYS: begin
+                if (id_funct3 == 3'b000) begin
+                    id_is_halt = 1'b1;
+                end else if (id_funct3 == 3'b010) begin
+                    id_is_csr = 1'b1;
+                    id_reg_we = 1'b1;
+                end
+            end
+
+            OP_CIM: begin
+                id_cim_op = id_funct3;
+                case (id_funct3)
+                    CIM_CFG: begin
+                        id_uses_rs1        = 1'b1;
+                        id_reg_we          = 1'b1;
+                        id_is_cim_cfg      = 1'b1;
+                        id_is_cim_array_op = 1'b1;
+                        id_imm             = {20'd0, if_id_instr[31:20]};
+                    end
+                    CIM_LDW, CIM_LDA: begin
+                        id_uses_rs1        = 1'b1;
+                        id_uses_rs2        = 1'b1;
+                        id_is_cim_array_op = 1'b1;
+                        id_imm             = id_imm_s;
+                    end
+                    CIM_MAC: begin
+                        id_is_cim_array_op = 1'b1;
+                        id_imm             = {20'd0, if_id_instr[31:20]};
+                    end
+                    CIM_RD: begin
+                        id_uses_rs1        = 1'b1;
+                        id_reg_we          = 1'b1;
+                        id_is_cim_rd       = 1'b1;
+                        id_is_cim_array_op = 1'b1;
+                        id_imm             = {20'd0, if_id_instr[31:20]};
+                    end
+                    CIM_ACT: begin
+                        id_uses_rs1   = 1'b1;
+                        id_uses_rs2   = (id_funct7[2:0] == ACT_RELU_CLAMP) ||
+                                        (id_funct7[2:0] == ACT_REQUANT_I8) ||
+                                        (id_funct7[2:0] == ACT_PACK4);
+                        id_reg_we     = 1'b1;
+                        id_is_cim_act = 1'b1;
+                    end
+                    CIM_SYNC: begin
+                        id_is_cim_array_op = 1'b1;
+                    end
+                    default: ;
+                endcase
+            end
+
+            default: ;
+        endcase
+    end
+
+    // Writeback wires needed by regfile & hazard_unit
+    logic        mem_wb_valid;
+    logic        mem_wb_reg_we;
+    logic [4:0]  mem_wb_rd;
+    logic [31:0] wb_wdata;
+    logic [31:0] id_rs1_data, id_rs2_data;
+
+    regfile u_regfile (
+        .clk      (clk),
+        .rst_n    (rst_n),
+        .rs1_addr (id_rs1),
+        .rs2_addr (id_rs2),
+        .rs1_data (id_rs1_data),
+        .rs2_data (id_rs2_data),
+        .wr_en    (mem_wb_valid && mem_wb_reg_we),
+        .wr_addr  (mem_wb_rd),
+        .wr_data  (wb_wdata)
+    );
+
+    // =========================================================================
+    // ID/EX Pipeline Registers
+    // =========================================================================
+    logic        id_ex_valid;
+    logic [31:0] id_ex_pc;
+    logic [31:0] id_ex_rs1_data, id_ex_rs2_data;
+    logic [31:0] id_ex_imm;
+    logic [4:0]  id_ex_rs1, id_ex_rs2, id_ex_rd;
+    logic [2:0]  id_ex_funct3;
+    logic [2:0]  id_ex_act_funct;
+    logic [11:0] id_ex_csr_addr;
+    logic        id_ex_reg_we;
+    logic        id_ex_alu_src_b_imm, id_ex_alu_src_a_pc;
+    logic [3:0]  id_ex_alu_op;
+    logic        id_ex_is_load, id_ex_is_store, id_ex_is_branch, id_ex_is_jal, id_ex_is_jalr;
+    logic        id_ex_is_halt, id_ex_is_csr;
+    logic        id_ex_is_cim_act, id_ex_is_cim_rd, id_ex_is_cim_cfg, id_ex_is_cim_array_op;
+    logic [2:0]  id_ex_cim_op;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            id_ex_valid           <= 1'b0;
+            id_ex_pc              <= 32'd0;
+            id_ex_rs1_data        <= 32'd0;
+            id_ex_rs2_data        <= 32'd0;
+            id_ex_imm             <= 32'd0;
+            id_ex_rs1             <= 5'd0;
+            id_ex_rs2             <= 5'd0;
+            id_ex_rd              <= 5'd0;
+            id_ex_funct3          <= 3'd0;
+            id_ex_act_funct       <= 3'd0;
+            id_ex_csr_addr        <= 12'd0;
+            id_ex_reg_we          <= 1'b0;
+            id_ex_alu_src_b_imm   <= 1'b0;
+            id_ex_alu_src_a_pc    <= 1'b0;
+            id_ex_alu_op          <= ALU_ADD;
+            id_ex_is_load         <= 1'b0;
+            id_ex_is_store        <= 1'b0;
+            id_ex_is_branch       <= 1'b0;
+            id_ex_is_jal          <= 1'b0;
+            id_ex_is_jalr         <= 1'b0;
+            id_ex_is_halt         <= 1'b0;
+            id_ex_is_csr          <= 1'b0;
+            id_ex_is_cim_act      <= 1'b0;
+            id_ex_is_cim_rd       <= 1'b0;
+            id_ex_is_cim_cfg      <= 1'b0;
+            id_ex_is_cim_array_op <= 1'b0;
+            id_ex_cim_op          <= 3'd0;
+        end else if (flush_ex) begin
+            id_ex_valid           <= 1'b0;
+            id_ex_reg_we          <= 1'b0;
+            id_ex_is_load         <= 1'b0;
+            id_ex_is_store        <= 1'b0;
+            id_ex_is_branch       <= 1'b0;
+            id_ex_is_jal          <= 1'b0;
+            id_ex_is_jalr         <= 1'b0;
+            id_ex_is_halt         <= 1'b0;
+            id_ex_is_csr          <= 1'b0;
+            id_ex_is_cim_act      <= 1'b0;
+            id_ex_is_cim_rd       <= 1'b0;
+            id_ex_is_cim_cfg      <= 1'b0;
+            id_ex_is_cim_array_op <= 1'b0;
+        end else if (!stall_ex) begin
+            id_ex_valid           <= if_id_valid;
+            id_ex_pc              <= if_id_pc;
+            id_ex_rs1_data        <= id_rs1_data;
+            id_ex_rs2_data        <= id_rs2_data;
+            id_ex_imm             <= id_imm;
+            id_ex_rs1             <= id_rs1;
+            id_ex_rs2             <= id_rs2;
+            id_ex_rd              <= id_rd;
+            id_ex_funct3          <= id_funct3;
+            id_ex_act_funct       <= id_funct7[2:0];
+            id_ex_csr_addr        <= if_id_instr[31:20];
+            id_ex_reg_we          <= id_reg_we;
+            id_ex_alu_src_b_imm   <= id_alu_src_b_imm;
+            id_ex_alu_src_a_pc    <= id_alu_src_a_pc;
+            id_ex_alu_op          <= id_alu_op;
+            id_ex_is_load         <= id_is_load;
+            id_ex_is_store        <= id_is_store;
+            id_ex_is_branch       <= id_is_branch;
+            id_ex_is_jal          <= id_is_jal;
+            id_ex_is_jalr         <= id_is_jalr;
+            id_ex_is_halt         <= id_is_halt;
+            id_ex_is_csr          <= id_is_csr;
+            id_ex_is_cim_act      <= id_is_cim_act;
+            id_ex_is_cim_rd       <= id_is_cim_rd;
+            id_ex_is_cim_cfg      <= id_is_cim_cfg;
+            id_ex_is_cim_array_op <= id_is_cim_array_op;
+            id_ex_cim_op          <= id_cim_op;
+        end else begin
+            // Capture active MEM/WB forwards before flush_mem clears MEM/WB during cim_stall
+            if (fwd_a == 2'b10) id_ex_rs1_data <= wb_wdata;
+            if (fwd_b == 2'b10) id_ex_rs2_data <= wb_wdata;
+        end
+    end
+
+    // =========================================================================
+    // EX Stage (Forwarding, ALU, Branches, CIM Addr Calculation)
+    // =========================================================================
+    logic        ex_mem_valid;
+    logic        ex_mem_reg_we;
+    logic [4:0]  ex_mem_rd;
+    logic [31:0] ex_mem_alu_out;
+
+    logic [31:0] ex_fwd_rs1, ex_fwd_rs2;
+    logic [31:0] ex_alu_a, ex_alu_b, ex_alu_res;
+    logic        ex_br_taken;
+    logic [31:0] ex_result;
+    logic [31:0] ex_csr_val;
+
+    always @* begin
+        case (fwd_a)
+            2'b01:   ex_fwd_rs1 = ex_mem_alu_out;
+            2'b10:   ex_fwd_rs1 = wb_wdata;
+            default: ex_fwd_rs1 = id_ex_rs1_data;
+        endcase
+        case (fwd_b)
+            2'b01:   ex_fwd_rs2 = ex_mem_alu_out;
+            2'b10:   ex_fwd_rs2 = wb_wdata;
+            default: ex_fwd_rs2 = id_ex_rs2_data;
+        endcase
+
+        ex_alu_a = id_ex_alu_src_a_pc  ? id_ex_pc  : ex_fwd_rs1;
+        ex_alu_b = id_ex_alu_src_b_imm ? id_ex_imm : ex_fwd_rs2;
+
+        case (id_ex_csr_addr)
+            CSR_CYCLE:      ex_csr_val = csr_cycle;
+            CSR_INSTRET:    ex_csr_val = csr_instret;
+            CSR_CIM_STATUS: ex_csr_val = {30'd0, cim_done_sticky, cim_busy};
+            CSR_CIM_CFG:    ex_csr_val = csr_cim_cfg;
+            default:        ex_csr_val = 32'd0;
+        endcase
+    end
+
+    alu u_alu (
+        .alu_op     (id_ex_alu_op),
+        .op_a       (ex_alu_a),
+        .op_b       (ex_alu_b),
+        .br_funct3  (id_ex_funct3),
+        .is_cim_act (id_ex_is_cim_act),
+        .act_funct  (id_ex_act_funct),
+        .result     (ex_alu_res),
+        .br_taken   (ex_br_taken)
+    );
+
+    always @* begin
+        if (id_ex_is_jal || id_ex_is_jalr) begin
+            ex_result = id_ex_pc + 32'd4;
+        end else if (id_ex_is_csr) begin
+            ex_result = ex_csr_val;
+        end else if (id_ex_is_cim_cfg) begin
+            ex_result = csr_cim_cfg;
+        end else if (id_ex_is_cim_rd || (id_ex_is_cim_array_op && (id_ex_cim_op == CIM_LDA))) begin
+            ex_result = ex_fwd_rs1 + id_ex_imm;
+        end else if (id_ex_is_cim_array_op && (id_ex_cim_op == CIM_LDW)) begin
+            ex_result = ex_fwd_rs1;
+        end else begin
+            ex_result = ex_alu_res;
+        end
+
+        ex_redirect = id_ex_valid &&
+                      ((id_ex_is_branch && ex_br_taken) || id_ex_is_jal || id_ex_is_jalr);
+
+        if (id_ex_is_jalr) begin
+            ex_redirect_pc = (ex_fwd_rs1 + id_ex_imm) & 32'hFFFFFFFE;
+        end else begin
+            ex_redirect_pc = id_ex_pc + id_ex_imm;
+        end
+    end
+
+    // =========================================================================
+    // EX/MEM Pipeline Registers
+    // =========================================================================
+    logic [31:0] ex_mem_rs1_val;
+    logic [31:0] ex_mem_rs2_val;
+    logic [31:0] ex_mem_imm;
+    logic        ex_mem_is_load, ex_mem_is_store;
+    logic        ex_mem_is_halt;
+    logic        ex_mem_is_cim_rd, ex_mem_is_cim_cfg, ex_mem_is_cim_array_op;
+    logic [2:0]  ex_mem_cim_op;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ex_mem_valid           <= 1'b0;
+            ex_mem_alu_out         <= 32'd0;
+            ex_mem_rs1_val         <= 32'd0;
+            ex_mem_rs2_val         <= 32'd0;
+            ex_mem_imm             <= 32'd0;
+            ex_mem_rd              <= 5'd0;
+            ex_mem_reg_we          <= 1'b0;
+            ex_mem_is_load         <= 1'b0;
+            ex_mem_is_store        <= 1'b0;
+            ex_mem_is_halt         <= 1'b0;
+            ex_mem_is_cim_rd       <= 1'b0;
+            ex_mem_is_cim_cfg      <= 1'b0;
+            ex_mem_is_cim_array_op <= 1'b0;
+            ex_mem_cim_op          <= 3'd0;
+        end else if (kill_ex_stage) begin
+            // Squash instruction immediately following HALT so it never enters EX/MEM
+            ex_mem_valid           <= 1'b0;
+            ex_mem_reg_we          <= 1'b0;
+            ex_mem_is_load         <= 1'b0;
+            ex_mem_is_store        <= 1'b0;
+            ex_mem_is_halt         <= 1'b0;
+            ex_mem_is_cim_rd       <= 1'b0;
+            ex_mem_is_cim_cfg      <= 1'b0;
+            ex_mem_is_cim_array_op <= 1'b0;
+        end else if (!stall_mem) begin
+            ex_mem_valid           <= id_ex_valid;
+            ex_mem_alu_out         <= ex_result;
+            ex_mem_rs1_val         <= ex_fwd_rs1;
+            ex_mem_rs2_val         <= ex_fwd_rs2;
+            ex_mem_imm             <= id_ex_imm;
+            ex_mem_rd              <= id_ex_rd;
+            ex_mem_reg_we          <= id_ex_reg_we;
+            ex_mem_is_load         <= id_ex_is_load;
+            ex_mem_is_store        <= id_ex_is_store;
+            ex_mem_is_halt         <= id_ex_is_halt;
+            ex_mem_is_cim_rd       <= id_ex_is_cim_rd;
+            ex_mem_is_cim_cfg      <= id_ex_is_cim_cfg;
+            ex_mem_is_cim_array_op <= id_ex_is_cim_array_op;
+            ex_mem_cim_op          <= id_ex_cim_op;
+        end
+    end
+
+    // =========================================================================
+    // MEM Stage (Synchronous 1-cycle OpenRAM DMEM Access + CIM Array Dispatch)
+    // =========================================================================
+    logic dmem_rd_wait;
+
+    assign dmem_re    = ex_mem_valid && ex_mem_is_load && !dmem_rd_wait;
+    assign dmem_we    = ex_mem_valid && ex_mem_is_store;
+    assign dmem_addr  = ex_mem_alu_out;
+    assign dmem_wdata = ex_mem_rs2_val;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            dmem_rd_wait <= 1'b0;
+        end else begin
+            dmem_rd_wait <= dmem_re;
+        end
+    end
+
+    always @* begin
+        cim_cmd_valid    = ex_mem_valid && ex_mem_is_cim_array_op && !cim_busy;
+        cim_cmd_op       = ex_mem_cim_op;
+        cim_cmd_bank     = (ex_mem_cim_op == CIM_MAC) ? ex_mem_imm[3:1] : ex_mem_imm[4:2];
+        cim_cmd_row      = ex_mem_rs1_val[3:0];
+        cim_cmd_grp      = (ex_mem_cim_op == CIM_LDA) ? ex_mem_alu_out[1:0] : ex_mem_imm[1:0];
+        cim_cmd_col      = ex_mem_alu_out[3:0];
+        cim_cmd_accum    = ex_mem_imm[0];
+        cim_cmd_rd_quant = ex_mem_imm[5];
+        cim_cmd_wdata    = ex_mem_rs2_val;
+    end
+
+    // =========================================================================
+    // MEM/WB Pipeline Registers & CSR Updates
+    // (WB writeback mux placed before MEM/WB register to shorten EX forwarding path)
+    // =========================================================================
+    logic [31:0] mem_stage_wb_data;
+    logic [31:0] mem_wb_wdata;
+
+    always @* begin
+        if (ex_mem_is_load) begin
+            mem_stage_wb_data = dmem_rdata;
+        end else if (ex_mem_is_cim_rd) begin
+            mem_stage_wb_data = cim_rd_data;
+        end else begin
+            mem_stage_wb_data = ex_mem_alu_out;
+        end
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            mem_wb_valid     <= 1'b0;
+            mem_wb_reg_we    <= 1'b0;
+            mem_wb_rd        <= 5'd0;
+            mem_wb_wdata     <= 32'd0;
+            csr_cycle        <= 32'd0;
+            csr_instret      <= 32'd0;
+            csr_cim_cfg      <= 32'd0;
+            cim_done_sticky  <= 1'b0;
+            halted           <= 1'b0;
+        end else begin
+            if (!halted) begin
+                csr_cycle <= csr_cycle + 32'd1;
+            end
+            if (cim_done) begin
+                cim_done_sticky <= 1'b1;
+            end
+
+            if (flush_mem) begin
+                mem_wb_valid     <= 1'b0;
+                mem_wb_reg_we    <= 1'b0;
+            end else begin
+                mem_wb_valid     <= ex_mem_valid;
+                mem_wb_reg_we    <= ex_mem_reg_we;
+                mem_wb_rd        <= ex_mem_rd;
+                mem_wb_wdata     <= mem_stage_wb_data;
+
+                if (ex_mem_valid) begin
+                    csr_instret <= csr_instret + 32'd1;
+                    if (ex_mem_is_cim_cfg) begin
+                        csr_cim_cfg <= ex_mem_rs1_val | ex_mem_imm;
+                    end
+                    if (ex_mem_is_cim_array_op && (ex_mem_cim_op == CIM_MAC)) begin
+                        cim_done_sticky <= 1'b0;
+                    end
+                    if (ex_mem_is_halt) begin
+                        halted <= 1'b1;
+                    end
+                end
+            end
+        end
+    end
+
+    assign wb_wdata = mem_wb_wdata;
+
+    // =========================================================================
+    // Hazard & Forwarding Control
+    // =========================================================================
+    hazard_unit u_hazard (
+        .id_ex_rs1              (id_ex_rs1),
+        .id_ex_rs2              (id_ex_rs2),
+        .id_ex_valid            (id_ex_valid),
+        .ex_mem_valid           (ex_mem_valid),
+        .ex_mem_reg_we          (ex_mem_reg_we),
+        .ex_mem_rd              (ex_mem_rd),
+        .ex_mem_is_load         (ex_mem_is_load),
+        .ex_mem_is_cim_rd       (ex_mem_is_cim_rd),
+        .mem_wb_valid           (mem_wb_valid),
+        .mem_wb_reg_we          (mem_wb_reg_we),
+        .mem_wb_rd              (mem_wb_rd),
+        .id_rs1                 (id_rs1),
+        .id_rs2                 (id_rs2),
+        .id_uses_rs1            (id_uses_rs1),
+        .id_uses_rs2            (id_uses_rs2),
+        .id_ex_rd               (id_ex_rd),
+        .id_ex_is_load          (id_ex_is_load),
+        .id_ex_is_cim_rd        (id_ex_is_cim_rd),
+        .ex_redirect            (ex_redirect),
+        .ex_mem_is_cim_array_op (ex_mem_is_cim_array_op),
+        .ex_mem_is_halt         (ex_mem_is_halt),
+        .cim_busy               (cim_busy),
+        .dmem_stall             (dmem_re),
+        .halted                 (halted),
+        .fwd_a                  (fwd_a),
+        .fwd_b                  (fwd_b),
+        .stall_if               (stall_if),
+        .stall_id               (stall_id),
+        .stall_ex               (stall_ex),
+        .stall_mem              (stall_mem),
+        .flush_id               (flush_id),
+        .flush_ex               (flush_ex),
+        .flush_mem              (flush_mem),
+        .kill_ex_stage          (kill_ex_stage)
+    );
+
+endmodule : cim_risc_core

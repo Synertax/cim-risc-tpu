@@ -1,0 +1,82 @@
+DESIGN_NAME: tpu_sfu
+VERILOG_FILES: dir::src/tpu_sfu.v
+CLOCK_PORT: clk
+CLOCK_PERIOD: 28.0
+SYNTH_STRATEGY: "DELAY 3"
+SYNTH_SIZING: true
+SYNTH_ABC_BUFFERING: true
+MAX_FANOUT_CONSTRAINT: 8
+CTS_SINK_CLUSTERING_SIZE: 10
+CTS_MAX_CAP: 0.14
+CTS_MAX_SLEW: 0.45
+DESIGN_REPAIR_MAX_WIRE_LENGTH: 150
+GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH: 150
+DESIGN_REPAIR_MAX_SLEW_PCT: 48
+DESIGN_REPAIR_MAX_CAP_PCT: 55
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 48
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 55
+PL_RESIZER_SETUP_SLACK_MARGIN: 5.0
+GRT_RESIZER_SETUP_SLACK_MARGIN: 5.0
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.20
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.15
+EXTRA_EXCLUDED_CELLS:
+  - "sky130_fd_sc_hd__clkdlybuf*"
+  - "sky130_fd_sc_hd__dlygate*"
+  - "sky130_fd_sc_hd__dlymetal*"
+  - "sky130_fd_sc_hd__o41ai_1"
+  - "sky130_fd_sc_hd__a41oi_1"
+  - "sky130_fd_sc_hd__a21oi_1"
+  - "sky130_fd_sc_hd__a31oi_1"
+  - "sky130_fd_sc_hd__o21bai_1"
+  - "sky130_fd_sc_hd__a2bb2oi_1"
+  - "sky130_fd_sc_hd__*_0"
+  - "sky130_fd_sc_hd__nor2_1"
+  - "sky130_fd_sc_hd__nor3_1"
+  - "sky130_fd_sc_hd__nor3b_1"
+  - "sky130_fd_sc_hd__nor4_1"
+  - "sky130_fd_sc_hd__nor4_2"
+  - "sky130_fd_sc_hd__nor4b_1"
+  - "sky130_fd_sc_hd__nor4b_2"
+  - "sky130_fd_sc_hd__nor4bb_1"
+  - "sky130_fd_sc_hd__nor4bb_2"
+  - "sky130_fd_sc_hd__nand4_1"
+  - "sky130_fd_sc_hd__nand4b_1"
+  - "sky130_fd_sc_hd__nand4bb_1"
+  - "sky130_fd_sc_hd__o21ai_1"
+  - "sky130_fd_sc_hd__o22ai_1"
+  - "sky130_fd_sc_hd__o31ai_1"
+  - "sky130_fd_sc_hd__o32ai_1"
+  - "sky130_fd_sc_hd__o211ai_1"
+  - "sky130_fd_sc_hd__o221ai_1"
+  - "sky130_fd_sc_hd__o311ai_1"
+  - "sky130_fd_sc_hd__o2111ai_1"
+  - "sky130_fd_sc_hd__o2111ai_2"
+  - "sky130_fd_sc_hd__a211oi_1"
+  - "sky130_fd_sc_hd__a22oi_1"
+  - "sky130_fd_sc_hd__a221oi_1"
+  - "sky130_fd_sc_hd__a222oi_1"
+  - "sky130_fd_sc_hd__a2111oi_1"
+  - "sky130_fd_sc_hd__a2111oi_2"
+  - "sky130_fd_sc_hd__a311oi_1"
+  - "sky130_fd_sc_hd__a32oi_1"
+  - "sky130_fd_sc_hd__clkbuf_1"
+  - "sky130_fd_sc_hd__buf_1"
+IO_PIN_ORDER_CFG: dir::pin_order.cfg
+FP_CORE_UTIL: 30
+PL_TARGET_DENSITY_PCT: 48
+GPL_CELL_PADDING: 2
+DPL_CELL_PADDING: 2
+GRT_ADJUSTMENT: 0.2
+RT_MAX_LAYER: met5
+RUN_POST_GRT_DESIGN_REPAIR: true
+RUN_POST_GRT_RESIZER_TIMING: true
+RUN_HEURISTIC_DIODE_INSERTION: false
+DIODE_ON_PORTS: "none"
+GRT_ANTENNA_REPAIR_ITERS: 8
+GRT_ANTENNA_REPAIR_MARGIN: 25
+DRT_ANTENNA_REPAIR_ITERS: 10
+DRT_ANTENNA_REPAIR_MARGIN: 25
+OPENROAD_THREADS: 12
+STA_THREADS: 12
+KLAYOUT_DRC_THREADS: 12
+KLAYOUT_XOR_THREADS: 12

@@ -1,0 +1,5 @@
+=================================================================
+GLS_CIM_SOC PASSED! CLK=28.00ns, Cycles=2258, CIM-Busy=30
+Sample col0: exact_T1=10504, 2tile=-6096, sar10_T2=-16616
+=================================================================
+/foss/designs/Digital/cim_risc_tpu/layout/post_layout_dv/tb_cim_soc_gls.sv:208: $finish called at 63434000 (1ps)

@@ -1,0 +1,27 @@
+# simulation build products
+*.vvp
+*.vcd
+*.fst
+__pycache__/
+*.pyc
+sim_build/
+results.xml
+
+# EDA run directories and large databases (regenerate with the flow scripts)
+runs/
+work/
+*.odb
+*.spef
+*.sdf
+*.def
+*_filled.gds
+cim_soc_top_pnr*.gds
+
+# formal / equivalence scratch
+dv/formal/hazard_unit/
+dv/formal/hazard_unit_prove/
+miter_log_*.txt
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+[tasks]
+prove
+
+[options]
+prove: mode prove
+prove: depth 12
+
+[engines]
+smtbmc yices
+
+[script]
+plugin -i slang
+read_slang --top hazard_unit_formal -D FORMAL cim_isa_pkg.sv regfile.sv alu.sv hazard_unit.sv cim_risc_core.sv hazard_unit_formal.sv
+prep -top hazard_unit_formal
+async2sync
+
+[files]
+../../rtl/cim_isa_pkg.sv
+../../rtl/regfile.sv
+../../rtl/alu.sv
+../../rtl/hazard_unit.sv
+../../rtl/cim_risc_core.sv
+hazard_unit_formal.sv

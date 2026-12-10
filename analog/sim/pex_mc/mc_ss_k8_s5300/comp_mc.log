@@ -1,0 +1,4756 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.07293e-05
+vn                  =  1.59983e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  7.88249e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59989e+00
+vn                  =  3.81900e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59809e+00
+vn                  =  1.78029e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.18677e-04
+vn                  =  1.59903e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.02730e-02
+vn                  =  1.58354e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58293e+00
+vn                  =  1.18061e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.56559e+00
+vn                  =  1.54796e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.27377e-01
+vn                  =  1.58744e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.89095e-01
+vn                  =  1.58602e+00
+VOS_TRIAL 0 = 3.86719
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.12501e-05
+vn                  =  1.59993e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  9.93545e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59978e+00
+vn                  =  9.04463e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.42679e-04
+vn                  =  1.59872e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59874e+00
+vn                  =  8.97873e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.56056e+00
+vn                  =  1.23946e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.12819e-03
+vn                  =  1.59460e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.23369e-02
+vn                  =  1.58212e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.38154e-01
+vn                  =  1.58231e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.31836e+00
+vn                  =  1.55300e+00
+VOS_TRIAL 1 = 6.13281
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.55581e-04
+vn                  =  1.59922e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  4.79934e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59993e+00
+vn                  =  1.82233e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59977e+00
+vn                  =  1.02900e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59772e+00
+vn                  =  2.13916e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.92808e-03
+vn                  =  1.58436e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58529e+00
+vn                  =  8.42837e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.09707e+00
+vn                  =  1.58322e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.17181e-02
+vn                  =  1.58514e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.35275e-01
+vn                  =  1.58695e+00
+VOS_TRIAL 2 = 1.52344
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.55604e-03
+vn                  =  1.59735e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  4.32074e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.43255e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59985e+00
+vn                  =  6.21702e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59927e+00
+vn                  =  4.16381e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58996e+00
+vn                  =  6.47514e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.59811e-01
+vn                  =  1.58413e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58709e+00
+vn                  =  1.59700e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.56365e+00
+vn                  =  1.37626e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.37485e+00
+vn                  =  1.56611e+00
+VOS_TRIAL 3 = 0.664062
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.45744e-04
+vn                  =  1.59934e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  8.92061e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59991e+00
+vn                  =  2.71204e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59963e+00
+vn                  =  1.72660e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58815e+00
+vn                  =  7.42172e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.30720e-03
+vn                  =  1.59612e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.30744e-01
+vn                  =  1.57763e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58586e+00
+vn                  =  1.50736e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.55336e+00
+vn                  =  1.19462e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.30326e+00
+vn                  =  1.53407e+00
+VOS_TRIAL 4 = 1.91406
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58602e+00
+vn                  =  2.92602e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  -2.96862e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.69709e-06
+vn                  =  1.59997e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.47611e-05
+vn                  =  1.59991e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.78429e-04
+vn                  =  1.59964e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.10719e-03
+vn                  =  1.59859e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.90393e-03
+vn                  =  1.58935e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.81861e-01
+vn                  =  1.58586e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.53913e+00
+vn                  =  1.50775e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.16202e+00
+vn                  =  1.57567e+00
+VOS_TRIAL 5 = -0.273438
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.21314e-04
+vn                  =  1.59907e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  7.10097e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59993e+00
+vn                  =  2.07750e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59975e+00
+vn                  =  1.17436e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59717e+00
+vn                  =  2.77635e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.86650e-03
+vn                  =  1.58411e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58725e+00
+vn                  =  5.36648e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.09702e+00
+vn                  =  1.58711e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.20333e-02
+vn                  =  1.58618e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.33174e-01
+vn                  =  1.58783e+00
+VOS_TRIAL 6 = 1.52344
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.71367e-05
+vn                  =  1.59992e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  7.21562e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59986e+00
+vn                  =  5.58040e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.49299e-03
+vn                  =  1.58766e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59946e+00
+vn                  =  2.87476e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59760e+00
+vn                  =  2.31582e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58665e+00
+vn                  =  1.68241e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.03423e+00
+vn                  =  1.58398e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.56661e-02
+vn                  =  1.58231e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.15179e-01
+vn                  =  1.58487e+00
+VOS_TRIAL 7 = 5.27344
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.74911e-04
+vn                  =  1.59965e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  4.26183e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59993e+00
+vn                  =  1.99042e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59966e+00
+vn                  =  1.63247e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58650e+00
+vn                  =  2.01924e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.15279e-03
+vn                  =  1.59858e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.95373e-03
+vn                  =  1.58713e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.57507e-01
+vn                  =  1.58151e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.56143e+00
+vn                  =  1.34217e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.35459e+00
+vn                  =  1.55557e+00
+VOS_TRIAL 8 = 2.22656
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59959e+00
+vn                  =  2.03970e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.24536e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.54512e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.80144e-04
+vn                  =  1.59965e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.55429e+00
+vn                  =  1.56988e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.21616e-04
+vn                  =  1.59879e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.19416e-03
+vn                  =  1.59544e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.62307e-02
+vn                  =  1.58303e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.25657e-01
+vn                  =  1.58656e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.33131e+00
+vn                  =  1.58544e+00
+VOS_TRIAL 9 = -2.61719
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.19865e-06
+vn                  =  1.59996e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.42845e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.54107e-02
+vn                  =  1.58466e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59986e+00
+vn                  =  5.50068e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59950e+00
+vn                  =  2.65900e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59806e+00
+vn                  =  1.81152e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58272e+00
+vn                  =  1.12942e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.57511e+00
+vn                  =  1.37153e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.07280e+00
+vn                  =  1.58420e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.88790e-01
+vn                  =  1.58638e+00
+VOS_TRIAL 10 = 10.1172
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59972e+00
+vn                  =  1.35540e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.89952e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.62115e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.49714e-04
+vn                  =  1.59954e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58424e+00
+vn                  =  9.43930e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.16063e-03
+vn                  =  1.59785e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.01405e-01
+vn                  =  1.58621e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58106e+00
+vn                  =  1.22328e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.23055e+00
+vn                  =  1.58003e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.25602e-01
+vn                  =  1.58692e+00
+VOS_TRIAL 11 = -3.00781
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.69586e-05
+vn                  =  1.59992e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59993e+00
+vn                  =  1.36069e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59961e+00
+vn                  =  1.85565e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.77658e-04
+vn                  =  1.59921e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58763e+00
+vn                  =  7.49667e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.00505e-03
+vn                  =  1.59415e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.35836e+00
+vn                  =  1.57102e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.39525e-02
+vn                  =  1.58286e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.91806e-01
+vn                  =  1.58565e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.90633e-01
+vn                  =  1.58371e+00
+VOS_TRIAL 12 = 6.75781
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.25021e-05
+vn                  =  1.59991e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  7.82704e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59985e+00
+vn                  =  6.21395e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.65332e-03
+vn                  =  1.59001e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59937e+00
+vn                  =  3.48561e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59659e+00
+vn                  =  3.25779e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58514e+00
+vn                  =  1.09061e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.80939e-01
+vn                  =  1.58759e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.46298e+00
+vn                  =  1.57704e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.01001e-01
+vn                  =  1.58750e+00
+VOS_TRIAL 13 = 5.35156
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.27194e-05
+vn                  =  1.59993e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.10875e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59965e+00
+vn                  =  1.67219e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.36013e-04
+vn                  =  1.59937e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58449e+00
+vn                  =  8.94872e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.67631e-03
+vn                  =  1.59718e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.75357e-01
+vn                  =  1.58616e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58493e+00
+vn                  =  1.27353e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.47725e+00
+vn                  =  1.58431e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.40155e-01
+vn                  =  1.58765e+00
+VOS_TRIAL 14 = 6.91406
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.58032e-05
+vn                  =  1.59992e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.21728e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59973e+00
+vn                  =  1.21291e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.09957e-03
+vn                  =  1.59852e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59844e+00
+vn                  =  1.32502e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.54791e+00
+vn                  =  1.50122e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.30306e-03
+vn                  =  1.59240e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.92970e-02
+vn                  =  1.58413e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.06362e-01
+vn                  =  1.58504e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.26915e+00
+vn                  =  1.57209e+00
+VOS_TRIAL 15 = 6.13281
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.58195e-05
+vn                  =  1.59992e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.07486e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59973e+00
+vn                  =  1.19135e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.98549e-04
+vn                  =  1.59893e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59780e+00
+vn                  =  1.99673e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.82955e-02
+vn                  =  1.58538e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58259e+00
+vn                  =  1.07817e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.57190e+00
+vn                  =  1.29173e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.00503e+00
+vn                  =  1.58113e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.50285e-01
+vn                  =  1.58632e+00
+VOS_TRIAL 16 = 6.36719
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58286e+00
+vn                  =  9.63036e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  -4.25553e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.01643e-06
+vn                  =  1.59997e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.85958e-05
+vn                  =  1.59990e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.22214e-04
+vn                  =  1.59958e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.73889e-03
+vn                  =  1.59814e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.06021e-02
+vn                  =  1.58292e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.57029e+00
+vn                  =  1.49892e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.73327e-01
+vn                  =  1.58602e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.11172e-01
+vn                  =  1.58525e+00
+VOS_TRIAL 17 = -0.507812
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.29552e-03
+vn                  =  1.58386e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  4.86224e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.40330e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59986e+00
+vn                  =  5.61777e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59944e+00
+vn                  =  3.00071e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59732e+00
+vn                  =  2.52915e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58632e+00
+vn                  =  1.77358e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.79446e-01
+vn                  =  1.58063e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.52876e-02
+vn                  =  1.58570e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.99266e-01
+vn                  =  1.58639e+00
+VOS_TRIAL 18 = 0.273438
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59976e+00
+vn                  =  1.07561e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.50869e-08
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.20807e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.93937e-04
+vn                  =  1.59959e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59333e+00
+vn                  =  5.22998e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.80907e-03
+vn                  =  1.59789e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.62953e-01
+vn                  =  1.58678e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58505e+00
+vn                  =  2.05385e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.56235e+00
+vn                  =  1.52908e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.20801e+00
+vn                  =  1.58069e+00
+VOS_TRIAL 19 = -3.08594
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59769e+00
+vn                  =  2.26808e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  -3.21679e-08
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.16425e-06
+vn                  =  1.59996e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.46115e-05
+vn                  =  1.59988e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.55317e-04
+vn                  =  1.59928e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.50902e-03
+vn                  =  1.58625e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58681e+00
+vn                  =  2.30035e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.41714e+00
+vn                  =  1.58643e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.68397e-01
+vn                  =  1.58555e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.08872e-01
+vn                  =  1.58764e+00
+VOS_TRIAL 20 = -1.05469
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.36119e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.42963e-06
+vn                  =  1.59997e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.46568e-04
+vn                  =  1.59878e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59984e+00
+vn                  =  6.71989e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59900e+00
+vn                  =  6.86689e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58403e+00
+vn                  =  1.00764e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.64098e-03
+vn                  =  1.59404e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.68844e-02
+vn                  =  1.58333e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.26200e+00
+vn                  =  1.57972e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.62943e-01
+vn                  =  1.58545e+00
+VOS_TRIAL 21 = -8.94531
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.47108e-03
+vn                  =  1.59645e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  3.20894e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  1.23770e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59988e+00
+vn                  =  5.22241e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59943e+00
+vn                  =  3.26241e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59468e+00
+vn                  =  4.60064e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.51999e+00
+vn                  =  1.57179e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.00046e-02
+vn                  =  1.58337e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.89815e-01
+vn                  =  1.58668e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.05360e+00
+vn                  =  1.58591e+00
+VOS_TRIAL 22 = 0.507812
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.70244e-05
+vn                  =  1.59988e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  6.30976e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59990e+00
+vn                  =  3.54846e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59589e+00
+vn                  =  3.71496e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.12938e-04
+vn                  =  1.59940e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.69881e-03
+vn                  =  1.59574e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.53403e+00
+vn                  =  1.54034e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.03922e-02
+vn                  =  1.58207e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.95260e-01
+vn                  =  1.58575e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.11979e+00
+vn                  =  1.58184e+00
+VOS_TRIAL 23 = 4.25781
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.06004e-04
+vn                  =  1.59977e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  6.59763e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59991e+00
+vn                  =  2.98327e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59915e+00
+vn                  =  5.27195e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.68876e-03
+vn                  =  1.59734e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58560e+00
+vn                  =  8.61549e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.71164e-01
+vn                  =  1.58782e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58496e+00
+vn                  =  1.18065e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.47056e+00
+vn                  =  1.57866e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.53390e-01
+vn                  =  1.58777e+00
+VOS_TRIAL 24 = 3.16406
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59728e+00
+vn                  =  2.66944e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.03808e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.03852e-05
+vn                  =  1.59996e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.13145e-05
+vn                  =  1.59986e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.17722e-04
+vn                  =  1.59919e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.58808e-03
+vn                  =  1.58426e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58619e+00
+vn                  =  3.80999e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.31511e+00
+vn                  =  1.58669e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.86592e-01
+vn                  =  1.58667e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.59105e-01
+vn                  =  1.58847e+00
+VOS_TRIAL 25 = -0.976562
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59915e+00
+vn                  =  5.23618e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.86552e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.27887e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.70129e-05
+vn                  =  1.59978e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.49364e-03
+vn                  =  1.59743e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58677e+00
+vn                  =  8.09621e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.15143e-01
+vn                  =  1.58721e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58599e+00
+vn                  =  1.03315e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.52015e+00
+vn                  =  1.57685e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.06254e+00
+vn                  =  1.58747e+00
+VOS_TRIAL 26 = -1.83594
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.40087e-05
+vn                  =  1.59979e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  9.52721e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59989e+00
+vn                  =  3.56194e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59906e+00
+vn                  =  5.67197e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.05692e-03
+vn                  =  1.59776e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58448e+00
+vn                  =  9.07437e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.83080e-02
+vn                  =  1.58519e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58354e+00
+vn                  =  1.21456e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.22802e+00
+vn                  =  1.58089e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.76655e-01
+vn                  =  1.58663e+00
+VOS_TRIAL 27 = 3.24219
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.31783e-03
+vn                  =  1.59532e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  3.56754e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  1.26957e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59987e+00
+vn                  =  5.57966e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59935e+00
+vn                  =  3.77540e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59172e+00
+vn                  =  5.98876e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.26096e+00
+vn                  =  1.57497e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.10255e-02
+vn                  =  1.58411e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.78437e-01
+vn                  =  1.58782e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.13259e-01
+vn                  =  1.58621e+00
+VOS_TRIAL 28 = 0.585938
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.52135e-03
+vn                  =  1.59825e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  4.06271e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.45445e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59983e+00
+vn                  =  6.82670e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59910e+00
+vn                  =  5.50479e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58241e+00
+vn                  =  1.22408e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.07392e-02
+vn                  =  1.58236e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.55587e+00
+vn                  =  1.54444e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.64721e-01
+vn                  =  1.58668e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.22030e+00
+vn                  =  1.58193e+00
+VOS_TRIAL 29 = 0.820313
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59989e+00
+vn                  =  4.11364e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.24810e-06
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.96384e-05
+vn                  =  1.59991e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58719e+00
+vn                  =  7.37421e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.04351e-04
+vn                  =  1.59962e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.26275e-03
+vn                  =  1.59859e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.42876e-03
+vn                  =  1.58981e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.73324e-01
+vn                  =  1.58688e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.53017e+00
+vn                  =  1.55765e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.14905e+00
+vn                  =  1.58235e+00
+VOS_TRIAL 30 = -5.27344
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.69685e-05
+vn                  =  1.59986e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  5.55158e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59991e+00
+vn                  =  3.05281e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59857e+00
+vn                  =  1.08783e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.97934e-04
+vn                  =  1.59903e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.58585e-01
+vn                  =  1.58446e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59110e+00
+vn                  =  6.09237e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58559e+00
+vn                  =  1.38383e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.54194e+00
+vn                  =  1.42317e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.13779e+00
+vn                  =  1.56832e+00
+VOS_TRIAL 31 = 3.78906
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.96847e-04
+vn                  =  1.59934e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59997e+00
+vn                  =  1.48940e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  1.13891e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59985e+00
+vn                  =  6.61777e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59857e+00
+vn                  =  1.22224e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.12138e-02
+vn                  =  1.58320e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58457e+00
+vn                  =  9.25521e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.57308e+00
+vn                  =  1.56420e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.47495e-01
+vn                  =  1.58764e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.43648e+00
+vn                  =  1.58710e+00
+VOS_TRIAL 32 = 1.44531
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.93740e-05
+vn                  =  1.59983e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.24029e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59983e+00
+vn                  =  6.48602e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58313e+00
+vn                  =  1.09534e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.08364e-04
+vn                  =  1.59929e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.42339e-03
+vn                  =  1.59639e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.21583e-01
+vn                  =  1.58749e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58193e+00
+vn                  =  1.15525e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.42456e+00
+vn                  =  1.57133e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.41681e-01
+vn                  =  1.58497e+00
+VOS_TRIAL 33 = 4.41406
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59979e+00
+vn                  =  9.67297e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.29489e-06
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.23871e-05
+vn                  =  1.59993e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.12237e-04
+vn                  =  1.59896e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59823e+00
+vn                  =  1.61260e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.14558e-01
+vn                  =  1.58568e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58370e+00
+vn                  =  9.24493e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58310e+00
+vn                  =  9.54000e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.42862e+00
+vn                  =  1.57084e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.01113e-01
+vn                  =  1.58491e+00
+VOS_TRIAL 34 = -3.71094
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.85852e-05
+vn                  =  1.59993e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59994e+00
+vn                  =  1.36409e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59942e+00
+vn                  =  3.21209e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.73750e-04
+vn                  =  1.59963e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.64155e-02
+vn                  =  1.58399e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59794e+00
+vn                  =  2.00291e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58335e+00
+vn                  =  1.33322e-02
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.57615e+00
+vn                  =  1.50172e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.11252e+00
+vn                  =  1.58727e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.72033e-01
+vn                  =  1.58646e+00
+VOS_TRIAL 35 = 7.61719
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59968e+00
+vn                  =  1.53397e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.62353e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.47752e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.81774e-04
+vn                  =  1.59964e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58336e+00
+vn                  =  1.12096e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.04555e-03
+vn                  =  1.59869e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.84297e-03
+vn                  =  1.59243e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.28207e-01
+vn                  =  1.58632e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.32830e+00
+vn                  =  1.58064e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.10674e-01
+vn                  =  1.58729e+00
+VOS_TRIAL 36 = -2.69531
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.09016e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59992e+00
+vn                  =  1.96762e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58945e+00
+vn                  =  7.20311e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.85908e-05
+vn                  =  1.59985e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.80422e-04
+vn                  =  1.59929e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.02771e-03
+vn                  =  1.59490e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.20530e+00
+vn                  =  1.57386e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.89388e-03
+vn                  =  1.58232e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.12259e-01
+vn                  =  1.58625e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.28594e-01
+vn                  =  1.58534e+00
+VOS_TRIAL 37 = 9.33594
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.06543e-03
+vn                  =  1.59691e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59997e+00
+vn                  =  2.03156e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  1.00995e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59989e+00
+vn                  =  4.43568e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59950e+00
+vn                  =  2.69788e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59631e+00
+vn                  =  3.47613e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.54470e+00
+vn                  =  1.56752e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  9.06650e-03
+vn                  =  1.58427e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.67632e-01
+vn                  =  1.58617e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.16006e+00
+vn                  =  1.58573e+00
+VOS_TRIAL 38 = 0.507812
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.14232e-05
+vn                  =  1.59995e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59992e+00
+vn                  =  2.21488e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.11156e+00
+vn                  =  1.58360e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.24060e-05
+vn                  =  1.59987e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.30010e-04
+vn                  =  1.59955e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.05898e-03
+vn                  =  1.59864e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.23458e-03
+vn                  =  1.59531e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.02733e-02
+vn                  =  1.58325e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.12505e-01
+vn                  =  1.58579e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.73948e-01
+vn                  =  1.58689e+00
+VOS_TRIAL 39 = 9.96094
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.50557e-03
+vn                  =  1.58922e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  3.93838e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  1.32072e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59987e+00
+vn                  =  5.31003e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59947e+00
+vn                  =  2.93098e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59714e+00
+vn                  =  2.85959e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58610e+00
+vn                  =  7.61605e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.07066e-01
+vn                  =  1.58683e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.51613e+00
+vn                  =  1.56124e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.11230e+00
+vn                  =  1.58327e+00
+VOS_TRIAL 40 = 0.351562
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59988e+00
+vn                  =  4.79830e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.54906e-07
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.25256e-05
+vn                  =  1.59994e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.56655e-03
+vn                  =  1.59486e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59949e+00
+vn                  =  2.78336e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59692e+00
+vn                  =  3.04978e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.57821e+00
+vn                  =  1.45569e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.41730e-02
+vn                  =  1.58489e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.08006e+00
+vn                  =  1.58644e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.00837e-01
+vn                  =  1.58744e+00
+VOS_TRIAL 41 = -4.57031
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.08517e-03
+vn                  =  1.59861e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  5.38977e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59993e+00
+vn                  =  1.81493e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59980e+00
+vn                  =  8.76039e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59883e+00
+vn                  =  8.69895e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58696e+00
+vn                  =  1.09625e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.34318e-03
+vn                  =  1.59096e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.55858e-01
+vn                  =  1.58697e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.51453e+00
+vn                  =  1.57411e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.02162e+00
+vn                  =  1.58623e+00
+VOS_TRIAL 42 = 0.976562
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59997e+00
+vn                  =  3.73501e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.26080e-05
+vn                  =  1.59996e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59987e+00
+vn                  =  5.97419e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.14789e-04
+vn                  =  1.59930e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59873e+00
+vn                  =  1.01162e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  8.85589e-02
+vn                  =  1.58600e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58893e+00
+vn                  =  7.49323e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58609e+00
+vn                  =  9.93517e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.41151e+00
+vn                  =  1.57745e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.06919e-01
+vn                  =  1.58685e+00
+VOS_TRIAL 43 = -13.6328
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59564e-05
+vn                  =  1.59994e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59993e+00
+vn                  =  1.47175e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59900e+00
+vn                  =  6.41219e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.23187e-04
+vn                  =  1.59974e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.51401e-03
+vn                  =  1.59628e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58519e+00
+vn                  =  8.57806e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.83296e-01
+vn                  =  1.58978e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58649e+00
+vn                  =  1.14975e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.55014e+00
+vn                  =  1.57489e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.29333e+00
+vn                  =  1.58807e+00
+VOS_TRIAL 44 = 8.16406
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.27761e-04
+vn                  =  1.59945e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59996e+00
+vn                  =  2.10590e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  1.30739e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59982e+00
+vn                  =  8.13959e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59750e+00
+vn                  =  2.41502e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.77035e-03
+vn                  =  1.59305e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58765e+00
+vn                  =  9.70256e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.44032e-01
+vn                  =  1.58677e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.52428e+00
+vn                  =  1.57745e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.07162e+00
+vn                  =  1.58727e+00
+VOS_TRIAL 45 = 1.60156
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59937e+00
+vn                  =  3.58574e-04
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.17971e-06
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.64428e-05
+vn                  =  1.59994e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.51999e-04
+vn                  =  1.59969e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.37210e-02
+vn                  =  1.58277e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59746e+00
+vn                  =  2.59547e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58576e+00
+vn                  =  1.19130e-01
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.51355e+00
+vn                  =  1.57802e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.16943e-01
+vn                  =  1.58699e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.08157e+00
+vn                  =  1.58706e+00
+VOS_TRIAL 46 = -2.30469
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  6.10600e-05
+vn                  =  1.59985e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  7.57170e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59989e+00
+vn                  =  4.16379e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59154e+00
+vn                  =  5.92344e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.23663e-04
+vn                  =  1.59927e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.90626e-03
+vn                  =  1.59376e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.29245e+00
+vn                  =  1.56834e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.20085e-02
+vn                  =  1.58351e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.78541e-01
+vn                  =  1.58715e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.88200e-01
+vn                  =  1.58487e+00
+VOS_TRIAL 47 = 4.33594
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59078e+00
+vn                  =  7.13867e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.21013e-08
+vn                  =  1.59998e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.82342e-06
+vn                  =  1.59997e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  4.19835e-05
+vn                  =  1.59990e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.62478e-04
+vn                  =  1.59954e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.76151e-03
+vn                  =  1.59740e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.06988e+00
+vn                  =  1.58813e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.98824e-03
+vn                  =  1.58777e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  2.88993e-02
+vn                  =  1.58566e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  3.52627e-01
+vn                  =  1.58817e+00
+VOS_TRIAL 48 = -0.664062
+
+Circuit: * post-layout rc-pex comparator mc (mc_ss_k8, seed=5300, n=50, vcm=0.483v)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.91734e-05
+vn                  =  1.59985e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59995e+00
+vn                  =  9.09020e-06
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59989e+00
+vn                  =  4.27634e-05
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.59815e+00
+vn                  =  1.79928e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  5.58333e-04
+vn                  =  1.59906e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.14936e-01
+vn                  =  1.58272e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58404e+00
+vn                  =  9.99162e-03
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.58662e+00
+vn                  =  1.26965e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  1.38810e+00
+vn                  =  1.58314e+00
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 128
+vp                  =  7.23368e-01
+vn                  =  1.58506e+00
+VOS_TRIAL 49 = 3.86719
+ngspice-47 done

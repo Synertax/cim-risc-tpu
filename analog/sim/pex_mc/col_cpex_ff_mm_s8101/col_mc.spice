@@ -1,0 +1,87 @@
+* Post-Layout Full-Column PEX WFS MC (col_cpex_ff_mm, seed=8101, N=4, PRE slew=0.05ns)
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice ff_mm
+.include /foss/designs/Analog/cim_array/layout/work/cim_col_adc_c_pex.spice
+.temp -40
+.option reltol=3e-4 abstol=1e-13 vntol=1e-7 method=gear klu rshunt=1e15
+
+Vvdd VDD 0 1.95
+Vvss VSS 0 0
+Vpre PRE 0 PULSE(1.95 0 10n 0.05n 0.05n 39.950n 50.0n)
+Vw0 W0 0 1.95
+Vw1 W1 0 1.95
+Vw2 W2 0 1.95
+Vw3 W3 0 1.95
+Vw4 W4 0 1.95
+Vw5 W5 0 1.95
+Vw6 W6 0 1.95
+Vw7 W7 0 1.95
+Vw8 W8 0 1.95
+Vw9 W9 0 1.95
+Vw10 W10 0 1.95
+Vw11 W11 0 1.95
+Vw12 W12 0 1.95
+Vw13 W13 0 1.95
+Vw14 W14 0 1.95
+Vw15 W15 0 1.95
+Vact0 ACT0 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact1 ACT1 0 PWL(0 0 102.0n 0 102.1n 1.95)
+Vact2 ACT2 0 PWL(0 0 102.0n 0 102.1n 1.95)
+Vact3 ACT3 0 PWL(0 0 102.0n 0 102.1n 1.95)
+Vact4 ACT4 0 PWL(0 0 152.0n 0 152.1n 1.95)
+Vact5 ACT5 0 PWL(0 0 152.0n 0 152.1n 1.95)
+Vact6 ACT6 0 PWL(0 0 152.0n 0 152.1n 1.95)
+Vact7 ACT7 0 PWL(0 0 202.0n 0 202.1n 1.95)
+Vact8 ACT8 0 PWL(0 0)
+Vact9 ACT9 0 PWL(0 0)
+Vact10 ACT10 0 PWL(0 0)
+Vact11 ACT11 0 PWL(0 0)
+Vact12 ACT12 0 PWL(0 0)
+Vact13 ACT13 0 PWL(0 0)
+Vact14 ACT14 0 PWL(0 0)
+Vact15 ACT15 0 PWL(0 0)
+X1 PRE ACT0 W0 ACT1 W1 ACT2 W2 ACT3 W3 ACT4 W4 ACT5 W5 ACT6 W6 ACT7 W7 ACT8 W8 ACT9 W9 ACT10 W10 ACT11 W11 ACT12 W12 ACT13 W13 ACT14 W14 ACT15 W15 Q3 Q2 Q1 Q0 EOC VSS VDD cim_col_adc
+.save v(eoc) v(q3) v(q2) v(q1) v(q0)
+.control
+  set noaskquit
+  let trial = 0
+  dowhile trial < 4
+    if trial > 0
+      mc_source
+    end
+    tran 50p 250.0n 0 100p uic
+    meas tran te_0 WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b3_0 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b2_0 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b1_0 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b0_0 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    echo COL_MC $&trial 0 $&te_0 $&b3_0 $&b2_0 $&b1_0 $&b0_0
+    meas tran te_1 WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b3_1 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b2_1 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b1_1 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b0_1 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    echo COL_MC $&trial 1 $&te_1 $&b3_1 $&b2_1 $&b1_1 $&b0_1
+    meas tran te_2 WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+    meas tran b3_2 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+    meas tran b2_2 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+    meas tran b1_2 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+    meas tran b0_2 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+    echo COL_MC $&trial 4 $&te_2 $&b3_2 $&b2_2 $&b1_2 $&b0_2
+    meas tran te_3 WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+    meas tran b3_3 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+    meas tran b2_3 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+    meas tran b1_3 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+    meas tran b0_3 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+    echo COL_MC $&trial 7 $&te_3 $&b3_3 $&b2_3 $&b1_3 $&b0_3
+    meas tran te_4 WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+    meas tran b3_4 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+    meas tran b2_4 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+    meas tran b1_4 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+    meas tran b0_4 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+    echo COL_MC $&trial 8 $&te_4 $&b3_4 $&b2_4 $&b1_4 $&b0_4
+    destroy all
+    let trial = trial + 1
+  end
+  quit
+.endc
+.end

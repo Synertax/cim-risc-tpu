@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 760" width="1040" height="760" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Drawn to scale from 01_floorplan_pdn.log PLACED coordinates: 1 px = 4 um, y flipped -->
+  <rect width="1040" height="760" fill="#0d1117"/>
+  <text x="365" y="26" fill="#e6edf3" font-size="17" font-weight="700" text-anchor="middle">Floorplan: cim_soc_top (to scale)</text>
+
+  <!-- die & core -->
+  <rect x="40" y="40" width="650" height="650" fill="#161b22" stroke="#8b949e" stroke-width="2"/>
+  <rect x="50" y="50" width="630" height="630" fill="none" stroke="#30363d" stroke-dasharray="5 4"/>
+
+  <!-- std-cell sea label -->
+  <text x="365" y="330" fill="#8b949e" font-size="14" text-anchor="middle" font-weight="600">STANDARD-CELL LOGIC</text>
+  <text x="365" y="350" fill="#8b949e" font-size="12" text-anchor="middle">CIM controller · 2 KB weight store</text>
+  <text x="365" y="367" fill="#8b949e" font-size="12" text-anchor="middle">(16,384 flip-flops) · arbiters · MMIO</text>
+
+  <!-- analog bay -->
+  <rect x="99.5" y="50.5" width="531" height="60" fill="#2d0f12" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="7 3"/>
+  <text x="365" y="122" fill="#3fb950" font-size="11" text-anchor="middle" font-weight="600">ISOLATED ANALOG BAY · own AVDD/AVSS supply · p+/n+ guard ring</text>
+  <g fill="#da3633" stroke="#ff7b72" stroke-width="1.2">
+    <rect x="116.1" y="65.3" width="115.3" height="34.4"/>
+    <rect x="243.7" y="65.3" width="115.3" height="34.4"/>
+    <rect x="371.2" y="65.3" width="115.3" height="34.4"/>
+    <rect x="498.7" y="65.3" width="115.3" height="34.4"/>
+  </g>
+  <g fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">
+    <text x="173.7" y="80">CIM bank 0</text><text x="301.3" y="80">CIM bank 1</text>
+    <text x="428.8" y="80">CIM bank 2</text><text x="556.3" y="80">CIM bank 3</text>
+  </g>
+  <g fill="#ffd8d3" font-size="9.5" text-anchor="middle">
+    <text x="173.7" y="93">16×4 analog</text><text x="301.3" y="93">16×4 analog</text>
+    <text x="428.8" y="93">16×4 analog</text><text x="556.3" y="93">16×4 analog</text>
+  </g>
+
+  <!-- digital hard macros -->
+  <rect x="55" y="136.3" width="153.3" height="155.9" fill="#1a7f37" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="131.6" y="206" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">RISC-V CPU</text>
+  <text x="131.6" y="223" fill="#d2f4d9" font-size="11" text-anchor="middle">RV32I + CIM ISA</text>
+
+  <rect x="55" y="331.3" width="144.5" height="147.2" fill="#6e40c9" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="127.2" y="400" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">SFU</text>
+  <text x="127.2" y="417" fill="#e8dcff" font-size="11" text-anchor="middle">softmax · vector ops</text>
+
+  <rect x="222.4" y="600.3" width="70" height="70" fill="#116466" stroke="#2bd4c8" stroke-width="1.5"/>
+  <text x="257.4" y="635" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">2D DMA</text>
+
+  <!-- SRAMs -->
+  <g fill="#0c4a8a" stroke="#58a6ff" stroke-width="1.5">
+    <rect x="504.3" y="135.7" width="170.8" height="104.1"/>
+    <rect x="504.3" y="279.2" width="170.8" height="104.1"/>
+    <rect x="504.3" y="422.7" width="170.8" height="104.1"/>
+    <rect x="504.3" y="566.1" width="170.8" height="104.1"/>
+    <rect x="55" y="570.9" width="119.9" height="99.4"/>
+    <rect x="340" y="570.9" width="119.9" height="99.4"/>
+  </g>
+  <g fill="#fff" font-size="12" font-weight="700" text-anchor="middle">
+    <text x="589.7" y="185">IMEM bank 0</text><text x="589.7" y="328">IMEM bank 1</text>
+    <text x="589.7" y="472">DMEM bank 0</text><text x="589.7" y="615">DMEM bank 1</text>
+    <text x="115" y="618">Scratchpad 0</text><text x="400" y="618">Scratchpad 1</text>
+  </g>
+  <g fill="#cfe5ff" font-size="10.5" text-anchor="middle">
+    <text x="589.7" y="201">2 KB OpenRAM</text><text x="589.7" y="344">2 KB OpenRAM</text>
+    <text x="589.7" y="488">2 KB OpenRAM</text><text x="589.7" y="631">2 KB OpenRAM</text>
+    <text x="115" y="634">1 KB OpenRAM</text><text x="400" y="634">1 KB OpenRAM</text>
+  </g>
+
+  <!-- scale bar -->
+  <line x1="40" y1="715" x2="165" y2="715" stroke="#e6edf3" stroke-width="2"/>
+  <line x1="40" y1="709" x2="40" y2="721" stroke="#e6edf3" stroke-width="2"/>
+  <line x1="165" y1="709" x2="165" y2="721" stroke="#e6edf3" stroke-width="2"/>
+  <text x="102" y="738" fill="#e6edf3" font-size="12" text-anchor="middle">500 µm</text>
+  <text x="690" y="712" fill="#8b949e" font-size="12" text-anchor="end">die 2.6 mm × 2.6 mm</text>
+
+  <!-- legend -->
+  <g font-size="13" fill="#e6edf3">
+    <text x="730" y="62" font-size="15" font-weight="700">What's on the chip</text>
+    <rect x="730" y="82" width="16" height="16" fill="#da3633"/><text x="756" y="95">Analog compute-in-memory</text>
+    <text x="756" y="112" fill="#8b949e" font-size="11.5">4 custom banks = 16×16 array</text>
+    <rect x="730" y="130" width="16" height="16" fill="#1a7f37"/><text x="756" y="143">CPU (custom RISC-V)</text>
+    <text x="756" y="160" fill="#8b949e" font-size="11.5">5-stage pipeline + CIM instructions</text>
+    <rect x="730" y="178" width="16" height="16" fill="#6e40c9"/><text x="756" y="191">Special-function unit</text>
+    <text x="756" y="208" fill="#8b949e" font-size="11.5">softmax, element-wise ops</text>
+    <rect x="730" y="226" width="16" height="16" fill="#116466"/><text x="756" y="239">2D DMA engine</text>
+    <text x="756" y="256" fill="#8b949e" font-size="11.5">strided tensor moves</text>
+    <rect x="730" y="274" width="16" height="16" fill="#0c4a8a"/><text x="756" y="287">SRAM (OpenRAM)</text>
+    <text x="756" y="304" fill="#8b949e" font-size="11.5">4 KB IMEM · 4 KB DMEM · 2 KB scratchpad</text>
+    <rect x="730" y="322" width="16" height="16" fill="#161b22" stroke="#8b949e"/><text x="756" y="335">Standard-cell logic</text>
+    <text x="756" y="352" fill="#8b949e" font-size="11.5">~114k cells, auto-placed &amp; routed</text>
+
+    <text x="730" y="400" font-size="15" font-weight="700">Why this arrangement</text>
+    <text x="730" y="425" font-size="12" fill="#c9d1d9">• Analog banks sit alone along the top edge,</text>
+    <text x="730" y="442" font-size="12" fill="#c9d1d9">  behind a guard ring, so digital switching</text>
+    <text x="730" y="459" font-size="12" fill="#c9d1d9">  noise can't couple into the capacitors.</text>
+    <text x="730" y="484" font-size="12" fill="#c9d1d9">• Banks get a separate analog supply</text>
+    <text x="730" y="501" font-size="12" fill="#c9d1d9">  (AVDD/AVSS), with no digital power</text>
+    <text x="730" y="518" font-size="12" fill="#c9d1d9">  rails crossing the bay.</text>
+    <text x="730" y="543" font-size="12" fill="#c9d1d9">• Memories line the east edge, near the</text>
+    <text x="730" y="560" font-size="12" fill="#c9d1d9">  CPU fetch path and the DMA.</text>
+    <text x="730" y="585" font-size="12" fill="#c9d1d9">• Top metal (met5) carries only power;</text>
+    <text x="730" y="602" font-size="12" fill="#c9d1d9">  signals use met1–met4.</text>
+  </g>
+</svg>

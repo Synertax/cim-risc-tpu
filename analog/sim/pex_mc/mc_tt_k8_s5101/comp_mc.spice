@@ -1,0 +1,54 @@
+* Post-Layout RC-PEX Comparator MC (mc_tt_k8, seed=5101, N=50, Vcm=0.547V)
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt_mm
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+.include /foss/designs/Analog/cim_array/layout/work/cim_comp_p_rc_pex.spice
+.temp 27
+.option reltol=3e-4 abstol=1e-13 vntol=1e-7 method=gear klu rshunt=1e15
+
+Vvdd VDD 0 1.8
+Vvss VSS 0 0
+Vclkb CLKB 0 PULSE(1.8 0 1.5n 40p 40p 2.5n 10n)
+Vpre SWPRE 0 PULSE(1.8 0 0.8n 40p 40p 8n 10n)
+Vinp_src INP_SRC 0 DC 0
+Vinn_src INN_SRC 0 DC 0.5470
+Sp INP_SRC INP SWPRE 0 SWMOD
+Sn INN_SRC INN SWPRE 0 SWMOD
+.model SWMOD SW(vt=0.9 vh=0.1 ron=50 roff=1e12)
+Cinp INP 0 175f
+Cinn INN 0 175f
+XCOMP INP INN CLKB OUTPB OUTNB VDD VSS cim_comp_p
+XINV_P OUTPB VSS VSS VDD VDD OUTP_B sky130_fd_sc_hd__inv_2
+XINV_N OUTNB VSS VSS VDD VDD OUTN_B sky130_fd_sc_hd__inv_2
+.save v(outp_b) v(outn_b)
+.control
+  set noaskquit
+  let trial = 0
+  dowhile trial < 50
+    if trial > 0
+      mc_source
+    end
+    let lo = -0.040
+    let hi =  0.040
+    let step = 0
+    dowhile step < 10
+      let mid = 0.5 * (lo + hi)
+      let vinp_v = 0.54700 + mid
+      alter Vinp_src = $&vinp_v
+      tran 20p 3.9n 0 50p uic
+      meas tran vp FIND v(outp_b) AT=3.8n
+      meas tran vn FIND v(outn_b) AT=3.8n
+      if vp > 0.900
+        let hi = mid
+      else
+        let lo = mid
+      end
+      destroy all
+      let step = step + 1
+    end
+    let vos_mv = 0.5 * (lo + hi) * 1000
+    echo VOS_TRIAL $&trial = $&vos_mv
+    let trial = trial + 1
+  end
+  quit
+.endc
+.end

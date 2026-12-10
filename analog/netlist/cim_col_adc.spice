@@ -1,0 +1,255 @@
+** sch_path: /foss/designs/Analog/cim_array/cim_col_adc.sch
+**.subckt cim_col_adc PRE ACT0 ACT1 ACT2 ACT3 ACT4 ACT5 ACT6 ACT7 ACT8 ACT9 ACT10 ACT11 ACT12 ACT13 ACT14 ACT15 W0 W1 W2 W3 W4 W5
+*+ W6 W7 W8 W9 W10 W11 W12 W13 W14 W15 Q3 Q2 Q1 Q0 EOC VDD VSS
+*.iopin VDD
+*.iopin VSS
+*.ipin PRE
+*.ipin ACT0
+*.ipin ACT1
+*.ipin ACT2
+*.ipin ACT3
+*.ipin ACT4
+*.ipin ACT5
+*.ipin ACT6
+*.ipin ACT7
+*.ipin ACT8
+*.ipin ACT9
+*.ipin ACT10
+*.ipin ACT11
+*.ipin ACT12
+*.ipin ACT13
+*.ipin ACT14
+*.ipin ACT15
+*.ipin W0
+*.ipin W1
+*.ipin W2
+*.ipin W3
+*.ipin W4
+*.ipin W5
+*.ipin W6
+*.ipin W7
+*.ipin W8
+*.ipin W9
+*.ipin W10
+*.ipin W11
+*.ipin W12
+*.ipin W13
+*.ipin W14
+*.ipin W15
+*.opin Q3
+*.opin Q2
+*.opin Q1
+*.opin Q0
+*.opin EOC
+XCOL PRE_SW PREB ACT0 ACT1 ACT2 ACT3 ACT4 ACT5 ACT6 ACT7 ACT8 ACT9 ACT10 ACT11 ACT12 ACT13 ACT14 ACT15 W0 W1 W2 W3 W4 W5 W6 W7 W8
++ W9 W10 W11 W12 W13 W14 W15 CBL VDD VSS cim_col16
+XCOMP CBL VDAC CLKB OUTPB OUTNB VDD VSS cim_comp_p
+XCTRL PRE OUTPB OUTNB PRE_SW PREB CLKB Q3 Q2 Q1 Q0 EOC DAC3 DAC2 DAC1 DAC0 VDD VSS cim_sar_ctrl
+XCDAC PRE_SW PREB DAC3 DAC2 DAC1 DAC0 VDAC VDD VSS cim_cdac4
+**.ends
+
+* expanding   symbol:  cim_col16.sym # of pins=37
+** sym_path: /foss/designs/Analog/cim_array/cim_col16.sym
+** sch_path: /foss/designs/Analog/cim_array/cim_col16.sch
+.subckt cim_col16 PRE_SW PREB ACT0 ACT1 ACT2 ACT3 ACT4 ACT5 ACT6 ACT7 ACT8 ACT9 ACT10 ACT11 ACT12 ACT13 ACT14 ACT15 W0 W1 W2 W3 W4
++ W5 W6 W7 W8 W9 W10 W11 W12 W13 W14 W15 CBL VDD VSS
+*.iopin VDD
+*.iopin VSS
+*.ipin PRE_SW
+*.ipin PREB
+*.ipin ACT0
+*.ipin W0
+*.ipin ACT1
+*.ipin W1
+*.ipin ACT2
+*.ipin W2
+*.ipin ACT3
+*.ipin W3
+*.ipin ACT4
+*.ipin W4
+*.ipin ACT5
+*.ipin W5
+*.ipin ACT6
+*.ipin W6
+*.ipin ACT7
+*.ipin W7
+*.ipin ACT8
+*.ipin W8
+*.ipin ACT9
+*.ipin W9
+*.ipin ACT10
+*.ipin W10
+*.ipin ACT11
+*.ipin W11
+*.ipin ACT12
+*.ipin W12
+*.ipin ACT13
+*.ipin W13
+*.ipin ACT14
+*.ipin W14
+*.ipin ACT15
+*.ipin W15
+*.iopin CBL
+XCELL0 ACT0 W0 PREB CBL VDD VSS cim_cell
+XCELL1 ACT1 W1 PREB CBL VDD VSS cim_cell
+XCELL2 ACT2 W2 PREB CBL VDD VSS cim_cell
+XCELL3 ACT3 W3 PREB CBL VDD VSS cim_cell
+XCELL4 ACT4 W4 PREB CBL VDD VSS cim_cell
+XCELL5 ACT5 W5 PREB CBL VDD VSS cim_cell
+XCELL6 ACT6 W6 PREB CBL VDD VSS cim_cell
+XCELL7 ACT7 W7 PREB CBL VDD VSS cim_cell
+XCELL8 ACT8 W8 PREB CBL VDD VSS cim_cell
+XCELL9 ACT9 W9 PREB CBL VDD VSS cim_cell
+XCELL10 ACT10 W10 PREB CBL VDD VSS cim_cell
+XCELL11 ACT11 W11 PREB CBL VDD VSS cim_cell
+XCELL12 ACT12 W12 PREB CBL VDD VSS cim_cell
+XCELL13 ACT13 W13 PREB CBL VDD VSS cim_cell
+XCELL14 ACT14 W14 PREB CBL VDD VSS cim_cell
+XCELL15 ACT15 W15 PREB CBL VDD VSS cim_cell
+XM_PRE CBL PRE_SW VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
++ sd=0 mult=1
+XC_OFF PREB CBL VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=4 m=4
+XC_DUM VSS CBL VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=44 m=44
+.ends
+
+
+* expanding   symbol:  cim_comp_p.sym # of pins=7
+** sym_path: /foss/designs/Analog/cim_array/cim_comp_p.sym
+** sch_path: /foss/designs/Analog/cim_array/cim_comp_p.sch
+.subckt cim_comp_p INP INN CLKB OUTPB OUTNB VDD VSS
+*.iopin VDD
+*.iopin VSS
+*.ipin CLKB
+*.ipin INP
+*.ipin INN
+*.opin OUTPB
+*.opin OUTNB
+XM0 TAIL CLKB VDD VDD sky130_fd_pr__pfet_01v8 L=0.2 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM0B TAIL CLKB VDD VDD sky130_fd_pr__pfet_01v8 L=0.2 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM1 FN INP TAIL VDD sky130_fd_pr__pfet_01v8 L=0.45 W=15.0 nf=6 ad=2.175 as=2.9 pd=16.74 ps=22.32 nrd=0.0193333333333333
++ nrs=0.0193333333333333 sa=0 sb=0 sd=0 mult=1
+XM2 FP INN TAIL VDD sky130_fd_pr__pfet_01v8 L=0.45 W=15.0 nf=6 ad=2.175 as=2.9 pd=16.74 ps=22.32 nrd=0.0193333333333333
++ nrs=0.0193333333333333 sa=0 sb=0 sd=0 mult=1
+XMR1 FN CLKB VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1.5 nf=1 ad=0.435 as=0.435 pd=3.58 ps=3.58 nrd=0.193333333333333
++ nrs=0.193333333333333 sa=0 sb=0 sd=0 mult=1
+XMR2 FP CLKB VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1.5 nf=1 ad=0.435 as=0.435 pd=3.58 ps=3.58 nrd=0.193333333333333
++ nrs=0.193333333333333 sa=0 sb=0 sd=0 mult=1
+XMP1 OUTPB FP VDD VDD sky130_fd_pr__pfet_01v8 L=0.2 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XMP2 OUTNB FN VDD VDD sky130_fd_pr__pfet_01v8 L=0.2 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XMP3 OUTPB OUTNB VDD VDD sky130_fd_pr__pfet_01v8 L=0.3 W=4.0 nf=2 ad=0.58 as=1.16 pd=4.58 ps=9.16 nrd=0.0725 nrs=0.0725 sa=0 sb=0
++ sd=0 mult=1
+XMP4 OUTNB OUTPB VDD VDD sky130_fd_pr__pfet_01v8 L=0.3 W=4.0 nf=2 ad=0.58 as=1.16 pd=4.58 ps=9.16 nrd=0.0725 nrs=0.0725 sa=0 sb=0
++ sd=0 mult=1
+XMN3 OUTPB OUTNB YN VSS sky130_fd_pr__nfet_01v8 L=0.3 W=4.0 nf=2 ad=0.58 as=1.16 pd=4.58 ps=9.16 nrd=0.0725 nrs=0.0725 sa=0 sb=0
++ sd=0 mult=1
+XMN4 OUTNB OUTPB YP VSS sky130_fd_pr__nfet_01v8 L=0.3 W=4.0 nf=2 ad=0.58 as=1.16 pd=4.58 ps=9.16 nrd=0.0725 nrs=0.0725 sa=0 sb=0
++ sd=0 mult=1
+XMN1 YN FP VSS VSS sky130_fd_pr__nfet_01v8 L=0.3 W=4.0 nf=2 ad=0.58 as=1.16 pd=4.58 ps=9.16 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XMN2 YP FN VSS VSS sky130_fd_pr__nfet_01v8 L=0.3 W=4.0 nf=2 ad=0.58 as=1.16 pd=4.58 ps=9.16 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+.ends
+
+
+* expanding   symbol:  cim_sar_ctrl.sym # of pins=17
+** sym_path: /foss/designs/Analog/cim_array/cim_sar_ctrl.sym
+** sch_path: /foss/designs/Analog/cim_array/cim_sar_ctrl.sch
+.subckt cim_sar_ctrl PRE OUTPB OUTNB PRE_SW PREB CLKB Q3 Q2 Q1 Q0 EOC DAC3 DAC2 DAC1 DAC0 VDD VSS
+*.iopin VDD
+*.iopin VSS
+*.ipin PRE
+*.opin PRE_SW
+*.opin PREB
+*.opin CLKB
+*.ipin OUTPB
+*.ipin OUTNB
+*.opin EOC
+*.opin Q3
+*.opin DAC3
+*.opin Q2
+*.opin DAC2
+*.opin Q1
+*.opin DAC1
+*.opin Q0
+*.opin DAC0
+XBUF_PRE PRE VSS VSS VDD VDD PRE_SW sky130_fd_sc_hd__buf_8
+XDLY_PRE PRE_SW VSS VSS VDD VDD PRE_DLY sky130_fd_sc_hd__buf_2
+XNOR_PREB PRE_DLY PRE_SW VSS VSS VDD VDD PREB sky130_fd_sc_hd__nor2_8
+XINV_EOC EOC VSS VSS VDD VDD EOCB sky130_fd_sc_hd__inv_1
+XAND_RUN PREB EOCB VSS VSS VDD VDD RUN sky130_fd_sc_hd__and2_4
+XAND_DLY RUN VALIDB VSS VSS VDD VDD DLY0 sky130_fd_sc_hd__and2_4
+XDLY1 DLY0 VSS VSS VDD VDD net1 sky130_fd_sc_hd__dlygate4sd3_1
+XAND_RST1 net1 DLY0 VSS VSS VDD VDD net2 sky130_fd_sc_hd__and2_4
+XDLY2 net2 VSS VSS VDD VDD DLY_OUT sky130_fd_sc_hd__dlygate4sd2_1
+XNAND_CLKB RUN DLY0 DLY_OUT VSS VSS VDD VDD CLKB sky130_fd_sc_hd__nand3_4
+XINV_OP OUTPB VSS VSS VDD VDD OUTP_BUF sky130_fd_sc_hd__inv_2
+XINV_ON OUTNB VSS VSS VDD VDD OUTN_BUF sky130_fd_sc_hd__inv_2
+XFF_DUM VSS OUTN_BUF VSS VSS VSS VDD VDD net3 sky130_fd_sc_hd__dfrtp_1
+XNOR_VALB OUTP_BUF OUTN_BUF VSS VSS VDD VDD VALIDB sky130_fd_sc_hd__nor2_8
+XINV_VAL VALIDB VSS VSS VDD VDD VALID sky130_fd_sc_hd__inv_4
+XFF_S3 VALIDB VSS PREB VSS VSS VDD VDD S3 sky130_fd_sc_hd__dfstp_4
+XFF_S2 VALIDB S3 PREB VSS VSS VDD VDD S2 sky130_fd_sc_hd__dfrtp_4
+XFF_S1 VALIDB S2 PREB VSS VSS VDD VDD S1 sky130_fd_sc_hd__dfrtp_1
+XFF_S0 VALIDB S1 PREB VSS VSS VDD VDD S0 sky130_fd_sc_hd__dfrtp_1
+XFF_EOC VALIDB S0 PREB VSS VSS VDD VDD EOC sky130_fd_sc_hd__dfrtp_1
+XCLK_Q3 S3 VALID VSS VSS VDD VDD CLK_Q3 sky130_fd_sc_hd__and2_1
+XFF_Q3 CLK_Q3 OUTP_BUF PREB VSS VSS VDD VDD Q3 sky130_fd_sc_hd__dfrtp_1
+XO21_DAC3 Q3 S3 PREB VSS VSS VDD VDD DAC3 sky130_fd_sc_hd__o21ai_4
+XCLK_Q2 S2 VALID VSS VSS VDD VDD CLK_Q2 sky130_fd_sc_hd__and2_1
+XFF_Q2 CLK_Q2 OUTP_BUF PREB VSS VSS VDD VDD Q2 sky130_fd_sc_hd__dfrtp_1
+XO21_DAC2 Q2 S2 PREB VSS VSS VDD VDD DAC2 sky130_fd_sc_hd__o21ai_4
+XCLK_Q1 S1 VALID VSS VSS VDD VDD CLK_Q1 sky130_fd_sc_hd__and2_1
+XFF_Q1 CLK_Q1 OUTP_BUF PREB VSS VSS VDD VDD Q1 sky130_fd_sc_hd__dfrtp_1
+XO21_DAC1 Q1 S1 PREB VSS VSS VDD VDD DAC1 sky130_fd_sc_hd__o21ai_2
+XCLK_Q0 S0 VALID VSS VSS VDD VDD CLK_Q0 sky130_fd_sc_hd__and2_1
+XFF_Q0 CLK_Q0 OUTP_BUF PREB VSS VSS VDD VDD Q0 sky130_fd_sc_hd__dfrtp_1
+XO21_DAC0 Q0 S0 PREB VSS VSS VDD VDD DAC0 sky130_fd_sc_hd__o21ai_2
+.ends
+
+
+* expanding   symbol:  cim_cdac4.sym # of pins=9
+** sym_path: /foss/designs/Analog/cim_array/cim_cdac4.sym
+** sch_path: /foss/designs/Analog/cim_array/cim_cdac4.sch
+.subckt cim_cdac4 PRE_SW PREB B3 B2 B1 B0 VDAC VDD VSS
+*.iopin VDD
+*.iopin VSS
+*.ipin PRE_SW
+*.ipin PREB
+*.ipin B3
+*.ipin B2
+*.ipin B1
+*.ipin B0
+*.iopin VDAC
+XDRV_B3 B3 VSS VSS VDD VDD DRV_B3 sky130_fd_sc_hd__inv_12
+XC_B3 DRV_B3 VDAC VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=64 m=64
+XDRV_B2 B2 VSS VSS VDD VDD DRV_B2 sky130_fd_sc_hd__inv_12
+XC_B2 DRV_B2 VDAC VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=32 m=32
+XDRV_B1 B1 VSS VSS VDD VDD DRV_B1 sky130_fd_sc_hd__inv_4
+XC_B1 DRV_B1 VDAC VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=16 m=16
+XDRV_B0 B0 VSS VSS VDD VDD DRV_B0 sky130_fd_sc_hd__inv_4
+XC_B0 DRV_B0 VDAC VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=8 m=8
+XC_DUM VSS VDAC VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=56 m=56
+XM_PRE VDAC PRE_SW VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
++ sd=0 mult=1
+.ends
+
+
+* expanding   symbol:  cim_cell.sym # of pins=6
+** sym_path: /foss/designs/Analog/cim_array/cim_cell.sym
+** sch_path: /foss/designs/Analog/cim_array/cim_cell.sch
+.subckt cim_cell ACT W PREB CBL VDD VSS
+*.iopin VDD
+*.iopin VSS
+*.ipin ACT
+*.ipin W
+*.ipin PREB
+*.iopin CBL
+XAND ACT W PREB VSS VSS VDD VDD DRV sky130_fd_sc_hd__and3_1
+XCC DRV CBL VSS sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield mult=8 m=8
+.ends
+
+.end

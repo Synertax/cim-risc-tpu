@@ -1,0 +1,8 @@
+NN GLS V2 DONE: total=73741 | 16-sample L1+L2 cycles: exact=12984, sar5_wfs=25048 | forces=0, xz_errs=0
+/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/04_tb_nn_gls_v2.sv:176: $finish called at 2064958000 (1ps)
+=== ZERO-RTL POST-ROUTE NN BENCHMARK EVALUATION ===
+GLS Exact INT8 CIM            : Top-1=16/16 (100.0%) | FP32_Agree=100.0% | RMSE=1.3180 | CosSim=0.9685 | SQNR=6.33 dB
+GLS 5b WFS Phys Bank + ZSkip  : Top-1=16/16 (100.0%) | FP32_Agree=100.0% | RMSE=1.3180 | CosSim=0.9685 | SQNR=6.33 dB
+GLS SFU Softmax S0 MAE=0.0381 (gls=[27648, 736, 573, 1007, 573, 522, 1215, 491])
+GLS WFS 5b cycles (L1+L2)=25048 vs RTL=20952
+NN_GOLDEN_CHECK PASSED (GLS Exact, WFS5b Phys Bank, SFU Softmax 100% bit-exact vs RTL & 100% Top-1 vs FP32!)

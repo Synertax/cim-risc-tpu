@@ -1,0 +1,40 @@
+  Class: sky130_sram_1kbyte_1rw1r_32x256_8 instances:   2
+  Class: sky130_fd_sc_hd__o22ai_2 instances: 373
+  Class: sky130_fd_sc_hd__nor2_8 instances: 258
+  Class: sky130_fd_sc_hd__xnor3_1 instances: 300
+  Class: sky130_fd_sc_hd__o221ai_1 instances: 228
+  Class: sky130_fd_sc_hd__and4_4 instances:  16
+  Class: sky130_fd_sc_hd__a32o_4 instances:   5
+  Class: sky130_fd_sc_hd__a2bb2o_1 instances:  13
+  Class: sky130_fd_sc_hd__a21oi_2 instances: 883
+  Class: sky130_fd_sc_hd__o211ai_2 instances: 258
+  Class: sky130_fd_sc_hd__o2bb2a_1 instances:  42
+  Class: sky130_fd_sc_hd__a22oi_2 instances: 104
+  Class: sky130_fd_sc_hd__nand3_2 instances: 1494
+  Class: sky130_fd_sc_hd__or4_4 instances:  20
+  Class: sky130_fd_sc_hd__o41ai_4 instances:  31
+  Class: sky130_fd_sc_hd__dfxtp_2 instances:   2
+  Class: sky130_fd_sc_hd__o211a_1 instances: 239
+  Class: sky130_fd_sc_hd__a31o_1 instances: 154
+  Class: sky130_fd_sc_hd__decap_12 instances:   1
+  Class: sky130_fd_sc_hd__a21boi_2 instances:  32
+  Class: sky130_fd_sc_hd__o21a_1 instances: 751
+  Class: sky130_fd_sc_hd__o221a_2 instances:  64
+  Class: sky130_fd_sc_hd__nand2_1 instances: 21731
+  Class: sky130_fd_sc_hd__a41o_2 instances:  32
+  Class: sky130_fd_sc_hd__and2_2 instances:   8
+  Class: sky130_fd_sc_hd__dfrtp_1 instances: 945
+  Class: sky130_fd_sc_hd__clkinvlp_4 instances:  45
+  Class: sky130_fd_sc_hd__dlclkp_4 instances: 1025
+  Class: sky130_fd_sc_hd__maj3_4 instances:   6
+Circuit contains 114872 nets.
+
+Circuit 1 contains 114345 devices, Circuit 2 contains 114345 devices.
+Circuit 1 contains 114872 nets,    Circuit 2 contains 114872 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work/04e_netgen_lvs.rpt" disabled
+LVS Done.

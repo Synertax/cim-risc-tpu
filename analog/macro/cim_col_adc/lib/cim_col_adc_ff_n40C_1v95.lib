@@ -1,0 +1,742 @@
+library (cim_col_adc_ff_n40C_1v95) {
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  capacitive_load_unit (1, pf);
+  pulling_resistance_unit : "1kohm";
+  leakage_power_unit : "1nW";
+  nom_process : 1.000;
+  nom_voltage : 1.950;
+  nom_temperature : -40.0;
+  input_threshold_pct_rise : 50;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  output_threshold_pct_fall : 50;
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_rise : 80;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_fall : 80;
+  operating_conditions ("ff_n40C_1v95") {
+    process : 1.000;
+    voltage : 1.950;
+    temperature : -40.0;
+  }
+  default_operating_conditions : "ff_n40C_1v95";
+  lu_table_template (cim_delay_2x2) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.050, 1.000");
+    index_2 ("0.005, 0.050");
+  }
+  lu_table_template (cim_const_2x2) {
+    variable_1 : constrained_pin_transition;
+    variable_2 : related_pin_transition;
+    index_1 ("0.050, 1.000");
+    index_2 ("0.050, 1.000");
+  }
+  power_lut_template (cim_pwr_1x1) {
+    variable_1 : input_transition_time;
+    index_1 ("0.500");
+  }
+
+  cell (cim_col_adc) {
+    area : 12760.56;
+    dont_touch : true;
+    dont_use : true;
+    is_macro_cell : true;
+    cell_leakage_power : 2.00;
+    pg_pin (VDD) { pg_type : primary_power; voltage_name : VDD; }
+    pg_pin (VSS) { pg_type : primary_ground; voltage_name : VSS; }
+    pin (PRE) {
+      direction : input;
+      clock : true;
+      capacitance : 0.0120;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      max_transition : 1.000;
+      min_pulse_width_high : 1.200;
+      min_pulse_width_low : 10.500;
+      internal_power () {
+        fall_power (cim_pwr_1x1) { values ("10.420"); }
+        rise_power (cim_pwr_1x1) { values ("1.563"); }
+      }
+    }
+    pin (ACT0) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT1) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT2) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT3) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT4) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT5) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT6) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT7) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT8) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT9) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT10) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT11) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT12) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT13) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT14) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (ACT15) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W0) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W1) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W2) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W3) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W4) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W5) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W6) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W7) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W8) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W9) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W10) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W11) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W12) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W13) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W14) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (W15) {
+      direction : input;
+      capacitance : 0.0030;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : setup_falling;
+        rise_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+        fall_constraint (cim_const_2x2) { values ("0.300, 0.400", "0.400, 0.500"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : hold_falling;
+        rise_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+        fall_constraint (cim_const_2x2) { values ("9.900, 10.000", "10.000, 10.100"); }
+      }
+    }
+    pin (Q3) {
+      direction : output;
+      max_capacitance : 0.060;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : falling_edge;
+        timing_sense : negative_unate;
+        cell_rise (cim_delay_2x2) { values ("1.250, 1.410", "1.350, 1.510"); }
+        rise_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : clear;
+        timing_sense : negative_unate;
+        cell_fall (cim_delay_2x2) { values ("0.500, 0.620", "0.600, 0.720"); }
+        fall_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+    }
+    pin (Q2) {
+      direction : output;
+      max_capacitance : 0.060;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : falling_edge;
+        timing_sense : negative_unate;
+        cell_rise (cim_delay_2x2) { values ("3.000, 3.160", "3.100, 3.260"); }
+        rise_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : clear;
+        timing_sense : negative_unate;
+        cell_fall (cim_delay_2x2) { values ("0.500, 0.620", "0.600, 0.720"); }
+        fall_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+    }
+    pin (Q1) {
+      direction : output;
+      max_capacitance : 0.060;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : falling_edge;
+        timing_sense : negative_unate;
+        cell_rise (cim_delay_2x2) { values ("4.800, 4.960", "4.900, 5.060"); }
+        rise_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : clear;
+        timing_sense : negative_unate;
+        cell_fall (cim_delay_2x2) { values ("0.500, 0.620", "0.600, 0.720"); }
+        fall_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+    }
+    pin (Q0) {
+      direction : output;
+      max_capacitance : 0.060;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : falling_edge;
+        timing_sense : negative_unate;
+        cell_rise (cim_delay_2x2) { values ("6.600, 6.760", "6.700, 6.860"); }
+        rise_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : clear;
+        timing_sense : negative_unate;
+        cell_fall (cim_delay_2x2) { values ("0.500, 0.620", "0.600, 0.720"); }
+        fall_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+    }
+    pin (EOC) {
+      direction : output;
+      max_capacitance : 0.060;
+      related_power_pin : VDD;
+      related_ground_pin : VSS;
+      timing () {
+        related_pin : "PRE";
+        timing_type : falling_edge;
+        timing_sense : negative_unate;
+        cell_rise (cim_delay_2x2) { values ("7.900, 8.060", "8.000, 8.160"); }
+        rise_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+      timing () {
+        related_pin : "PRE";
+        timing_type : clear;
+        timing_sense : negative_unate;
+        cell_fall (cim_delay_2x2) { values ("0.500, 0.620", "0.600, 0.720"); }
+        fall_transition (cim_delay_2x2) { values ("0.100, 0.260", "0.140, 0.300"); }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+* diag
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_pr/spice/sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield.model.spice
+.include /foss/designs/Analog/cim_array/netlist/cim_col_adc.spice
+.temp 27
+.option reltol=2e-4 abstol=1e-13 vntol=1e-7 chgtol=1e-16 method=gear klu rshunt=1e15
+Vvdd VDD 0 1.8
+Vvss VSS 0 0
+Vpre PRE 0 PULSE(1.8 0 10n 50p 50p 40n 50n)
+Vw0 W0 0 1.8
+Vw1 W1 0 1.8
+Vw2 W2 0 1.8
+Vw3 W3 0 1.8
+Vw4 W4 0 1.8
+Vw5 W5 0 1.8
+Vw6 W6 0 1.8
+Vw7 W7 0 1.8
+Vw8 W8 0 1.8
+Vw9 W9 0 1.8
+Vw10 W10 0 1.8
+Vw11 W11 0 1.8
+Vw12 W12 0 1.8
+Vw13 W13 0 1.8
+Vw14 W14 0 1.8
+Vw15 W15 0 1.8
+Va0 ACT0 0 1.8
+Va1 ACT1 0 1.8
+Va2 ACT2 0 1.8
+Va3 ACT3 0 1.8
+Va4 ACT4 0 0
+Va5 ACT5 0 0
+Va6 ACT6 0 0
+Va7 ACT7 0 0
+Va8 ACT8 0 0
+Va9 ACT9 0 0
+Va10 ACT10 0 0
+Va11 ACT11 0 0
+Va12 ACT12 0 0
+Va13 ACT13 0 0
+Va14 ACT14 0 0
+Va15 ACT15 0 0
+X1 PRE ACT0 ACT1 ACT2 ACT3 ACT4 ACT5 ACT6 ACT7 ACT8 ACT9 ACT10 ACT11 ACT12 ACT13 ACT14 ACT15 W0 W1 W2 W3 W4 W5 W6 W7 W8 W9 W10 W11 W12 W13 W14 W15 B3 B2 B1 B0 EOC VDD VSS cim_col_adc
+.tran 20p 25n 0 50p uic
+.control
+  set noaskquit
+  run
+  foreach t 9.5n 10.2n 10.5n 11.0n 11.5n 12.0n 13.0n 14.0n 15.0n 16.0n 17.0n 18.0n 19.0n 21.0n
+    meas tran cbl FIND v(x1.cbl) AT=
+    meas tran vdac FIND v(x1.vdac) AT=
+    meas tran clkb FIND v(x1.clkb) AT=
+    meas tran outp FIND v(x1.outp) AT=
+    meas tran b3 FIND v(b3) AT=
+    meas tran b2 FIND v(b2) AT=
+    meas tran b1 FIND v(b1) AT=
+    meas tran b0 FIND v(b0) AT=
+    echo T= CBL=$&cbl VDAC=$&vdac CLKB=$&clkb OUTP=$&outp B=$&b3/$&b2/$&b1/$&b0
+  end
+  quit
+.endc
+.end

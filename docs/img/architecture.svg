@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="600" fill="#0d1117"/>
+  <text x="550" y="32" fill="#e6edf3" font-size="18" font-weight="700" text-anchor="middle">System architecture</text>
+
+  <!-- IMEM -->
+  <rect x="40" y="70" width="170" height="70" rx="8" fill="#0c4a8a" stroke="#58a6ff"/>
+  <text x="125" y="100" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Instruction memory</text>
+  <text x="125" y="120" fill="#cfe5ff" font-size="12" text-anchor="middle">4 KB · 2× OpenRAM</text>
+
+  <!-- CPU -->
+  <rect x="260" y="60" width="250" height="90" rx="8" fill="#1a7f37" stroke="#3fb950"/>
+  <text x="385" y="88" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">RISC-V CPU (RV32I)</text>
+  <text x="385" y="108" fill="#d2f4d9" font-size="12" text-anchor="middle">5-stage pipeline · forwarding</text>
+  <text x="385" y="126" fill="#d2f4d9" font-size="12" text-anchor="middle">+ 7 custom CIM instructions</text>
+  <line x1="210" y1="105" x2="258" y2="105" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- bus -->
+  <rect x="40" y="200" width="620" height="34" rx="6" fill="#21262d" stroke="#30363d"/>
+  <text x="350" y="222" fill="#c9d1d9" font-size="13" font-weight="600" text-anchor="middle">Memory-mapped bus + per-bank arbiters (CPU / DMA / SFU)</text>
+  <line x1="385" y1="150" x2="385" y2="198" stroke="#8b949e" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- under-bus blocks -->
+  <rect x="40" y="290" width="140" height="80" rx="8" fill="#0c4a8a" stroke="#58a6ff"/>
+  <text x="110" y="324" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Data memory</text>
+  <text x="110" y="344" fill="#cfe5ff" font-size="12" text-anchor="middle">4 KB · 2× OpenRAM</text>
+
+  <rect x="200" y="290" width="140" height="80" rx="8" fill="#0c4a8a" stroke="#58a6ff"/>
+  <text x="270" y="324" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Scratchpads</text>
+  <text x="270" y="344" fill="#cfe5ff" font-size="12" text-anchor="middle">2× 1 KB ping-pong</text>
+
+  <rect x="360" y="290" width="140" height="80" rx="8" fill="#116466" stroke="#2bd4c8"/>
+  <text x="430" y="324" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">2D DMA</text>
+  <text x="430" y="344" fill="#d0fbf7" font-size="12" text-anchor="middle">strided tile moves</text>
+
+  <rect x="520" y="290" width="140" height="80" rx="8" fill="#6e40c9" stroke="#a371f7"/>
+  <text x="590" y="318" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">SFU</text>
+  <text x="590" y="338" fill="#e8dcff" font-size="12" text-anchor="middle">softmax · ReLU</text>
+  <text x="590" y="355" fill="#e8dcff" font-size="12" text-anchor="middle">vector add / max</text>
+  <g stroke="#8b949e" stroke-width="2">
+    <line x1="110" y1="236" x2="110" y2="288" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="270" y1="236" x2="270" y2="288" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="430" y1="236" x2="430" y2="288" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="590" y1="236" x2="590" y2="288" marker-end="url(#a)" marker-start="url(#a)"/>
+  </g>
+
+  <!-- CIM accelerator -->
+  <rect x="710" y="55" width="360" height="510" rx="10" fill="#1c1409" stroke="#d29922" stroke-width="1.5"/>
+  <text x="890" y="82" fill="#f2cc60" font-size="15" font-weight="700" text-anchor="middle">CIM accelerator (16×16)</text>
+
+  <rect x="735" y="100" width="310" height="62" rx="6" fill="#3d2c0b" stroke="#d29922"/>
+  <text x="890" y="125" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Weight store: 8 sub-banks × 256 B</text>
+  <text x="890" y="145" fill="#f5deb0" font-size="11.5" text-anchor="middle">16,384 flip-flops · swap models without reloading</text>
+
+  <rect x="735" y="180" width="310" height="62" rx="6" fill="#3d2c0b" stroke="#d29922"/>
+  <text x="890" y="205" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Bit-plane sequencer + weight flip</text>
+  <text x="890" y="225" fill="#f5deb0" font-size="11.5" text-anchor="middle">INT8 → 1-bit planes · skips all-zero planes</text>
+
+  <rect x="735" y="262" width="310" height="140" rx="6" fill="#2d0f12" stroke="#ff7b72"/>
+  <text x="890" y="285" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">4× analog CIM banks (custom layout)</text>
+  <g fill="#da3633" stroke="#ff7b72">
+    <rect x="750" y="298" width="66" height="54" rx="4"/><rect x="824" y="298" width="66" height="54" rx="4"/>
+    <rect x="898" y="298" width="66" height="54" rx="4"/><rect x="972" y="298" width="66" height="54" rx="4"/>
+  </g>
+  <g fill="#fff" font-size="11" text-anchor="middle" font-weight="600">
+    <text x="783" y="321">bank 0</text><text x="857" y="321">bank 1</text><text x="931" y="321">bank 2</text><text x="1005" y="321">bank 3</text>
+  </g>
+  <g fill="#ffd8d3" font-size="10" text-anchor="middle">
+    <text x="783" y="338">4 columns</text><text x="857" y="338">4 columns</text><text x="931" y="338">4 columns</text><text x="1005" y="338">4 columns</text>
+  </g>
+  <text x="890" y="372" fill="#ffd8d3" font-size="11.5" text-anchor="middle">each column: 16 capacitor cells → charge sum</text>
+  <text x="890" y="389" fill="#ffd8d3" font-size="11.5" text-anchor="middle">→ 4-bit SAR ADC</text>
+
+  <rect x="735" y="420" width="310" height="62" rx="6" fill="#3d2c0b" stroke="#d29922"/>
+  <text x="890" y="445" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Digital recovery + shift-and-add</text>
+  <text x="890" y="465" fill="#f5deb0" font-size="11.5" text-anchor="middle">undo weight flip · 16 × 32-bit accumulators</text>
+
+  <rect x="735" y="497" width="310" height="50" rx="6" fill="#21262d" stroke="#30363d"/>
+  <text x="890" y="527" fill="#c9d1d9" font-size="12" text-anchor="middle">Results → CPU (cim.rd) → SFU / next layer</text>
+
+  <g stroke="#d29922" stroke-width="2">
+    <line x1="890" y1="162" x2="890" y2="178" marker-end="url(#a)"/>
+    <line x1="890" y1="242" x2="890" y2="260" marker-end="url(#a)"/>
+    <line x1="890" y1="402" x2="890" y2="418" marker-end="url(#a)"/>
+    <line x1="890" y1="482" x2="890" y2="495" marker-end="url(#a)"/>
+  </g>
+
+  <!-- CPU to CIM -->
+  <path d="M510 95 H700" stroke="#3fb950" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+  <text x="605" y="86" fill="#3fb950" font-size="12" font-weight="600" text-anchor="middle">cim.ldw / lda / mac / rd</text>
+  <path d="M660 217 H700" stroke="#8b949e" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="680" y="252" fill="#8b949e" font-size="11" text-anchor="middle">DMA</text>
+  <text x="680" y="266" fill="#8b949e" font-size="11" text-anchor="middle">weights</text>
+
+  <!-- notes -->
+  <rect x="40" y="410" width="620" height="155" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="60" y="438" fill="#e6edf3" font-size="14" font-weight="700">How a neural-network layer runs</text>
+  <g fill="#c9d1d9" font-size="12.5">
+    <text x="60" y="464">1. DMA streams INT8 weights into one of 8 on-chip weight sub-banks.</text>
+    <text x="60" y="486">2. CPU loads 16 activations and issues cim.mac (non-blocking).</text>
+    <text x="60" y="508">3. Analog banks compute 256 1-bit multiply-adds per step, in charge.</text>
+    <text x="60" y="530">4. Digital logic shifts and adds 64 bit-planes into exact INT8×INT8 dot products.</text>
+    <text x="60" y="552">5. CPU reads results, applies ReLU / requantize; SFU does softmax.</text>
+  </g>
+</svg>

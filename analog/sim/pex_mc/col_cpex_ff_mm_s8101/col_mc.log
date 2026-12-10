@@ -1,0 +1,170 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * post-layout full-column pex wfs mc (col_cpex_ff_mm, seed=8101, n=4, pre slew=0.05ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 4656
+te_0                =  1.70147e-08
+b3_0                =  2.49263e-04
+b2_0                =  8.48344e-04
+b1_0                =  4.58785e-04
+b0_0                =  -4.27497e-03
+COL_MC 0 0 1.70147E-08 0.000249263 0.000848344 0.000458785 -0.00427497
+te_1                =  6.71343e-08
+b3_1                =  1.72307e-04
+b2_1                =  8.22304e-04
+b1_1                =  4.37614e-04
+b0_1                =  1.93756e+00
+COL_MC 0 1 6.71343E-08 0.000172307 0.000822304 0.000437614 1.93756
+te_2                =  1.17345e-07
+b3_2                =  2.46659e-04
+b2_2                =  1.95347e+00
+b1_2                =  4.58152e-04
+b0_2                =  -4.30586e-03
+COL_MC 0 4 1.17345E-07 0.000246659 1.95347 0.000458152 -0.00430586
+te_3                =  1.67792e-07
+b3_3                =  1.72655e-04
+b2_3                =  1.95342e+00
+b1_3                =  1.95239e+00
+b0_3                =  1.93770e+00
+COL_MC 0 7 1.67792E-07 0.000172655 1.95341 1.95239 1.9377
+te_4                =  2.18263e-07
+b3_4                =  1.95104e+00
+b2_4                =  8.56207e-04
+b1_4                =  4.59405e-04
+b0_4                =  -4.08663e-03
+COL_MC 0 8 2.18263E-07 1.95104 0.000856207 0.000459404 -0.00408663
+
+Circuit: * post-layout full-column pex wfs mc (col_cpex_ff_mm, seed=8101, n=4, pre slew=0.05ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 4676
+te_0                =  1.71301e-08
+b3_0                =  2.45110e-04
+b2_0                =  8.43725e-04
+b1_0                =  4.47195e-04
+b0_0                =  -3.03275e-03
+COL_MC 1 0 1.71301E-08 0.00024511 0.000843725 0.000447195 -0.00303275
+te_1                =  6.72429e-08
+b3_1                =  1.64565e-04
+b2_1                =  8.13526e-04
+b1_1                =  4.42542e-04
+b0_1                =  1.94113e+00
+COL_MC 1 1 6.72429E-08 0.000164564 0.000813526 0.000442542 1.94113
+te_2                =  1.17449e-07
+b3_2                =  2.52457e-04
+b2_2                =  1.95355e+00
+b1_2                =  4.51521e-04
+b0_2                =  -2.92471e-03
+COL_MC 1 4 1.17449E-07 0.000252457 1.95355 0.000451521 -0.00292471
+te_3                =  1.67872e-07
+b3_3                =  1.61991e-04
+b2_3                =  1.95347e+00
+b1_3                =  1.95255e+00
+b0_3                =  1.94108e+00
+COL_MC 1 7 1.67872E-07 0.000161991 1.95347 1.95255 1.94108
+te_4                =  2.18336e-07
+b3_4                =  1.95106e+00
+b2_4                =  8.44756e-04
+b1_4                =  4.42736e-04
+b0_4                =  -3.06990e-03
+COL_MC 1 8 2.18336E-07 1.95106 0.000844756 0.000442736 -0.0030699
+
+Circuit: * post-layout full-column pex wfs mc (col_cpex_ff_mm, seed=8101, n=4, pre slew=0.05ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 4671
+te_0                =  1.71090e-08
+b3_0                =  2.77049e-04
+b2_0                =  9.08505e-04
+b1_0                =  4.85625e-04
+b0_0                =  -2.98559e-03
+COL_MC 2 0 1.7109E-08 0.000277049 0.000908505 0.000485625 -0.00298559
+te_1                =  6.72282e-08
+b3_1                =  1.87256e-04
+b2_1                =  8.77136e-04
+b1_1                =  4.68558e-04
+b0_1                =  1.94169e+00
+COL_MC 2 1 6.72282E-08 0.000187256 0.000877135 0.000468558 1.94169
+te_2                =  1.17432e-07
+b3_2                =  2.77427e-04
+b2_2                =  1.95370e+00
+b1_2                =  4.91740e-04
+b0_2                =  -3.20565e-03
+COL_MC 2 4 1.17432E-07 0.000277427 1.9537 0.00049174 -0.00320565
+te_3                =  1.67857e-07
+b3_3                =  1.90809e-04
+b2_3                =  1.95370e+00
+b1_3                =  1.95257e+00
+b0_3                =  1.94163e+00
+COL_MC 2 7 1.67857E-07 0.000190809 1.9537 1.95257 1.94163
+te_4                =  2.18348e-07
+b3_4                =  1.95113e+00
+b2_4                =  9.21695e-04
+b1_4                =  4.86281e-04
+b0_4                =  -2.84525e-03
+COL_MC 2 8 2.18348E-07 1.95113 0.000921695 0.000486281 -0.00284525
+
+Circuit: * post-layout full-column pex wfs mc (col_cpex_ff_mm, seed=8101, n=4, pre slew=0.05ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 4648
+te_0                =  1.71018e-08
+b3_0                =  2.51033e-04
+b2_0                =  8.68863e-04
+b1_0                =  4.59907e-04
+b0_0                =  -4.17670e-03
+COL_MC 3 0 1.71018E-08 0.000251033 0.000868863 0.000459907 -0.0041767
+te_1                =  6.72252e-08
+b3_1                =  1.52358e-04
+b2_1                =  8.29004e-04
+b1_1                =  4.42707e-04
+b0_1                =  1.93824e+00
+COL_MC 3 1 6.72252E-08 0.000152358 0.000829004 0.000442707 1.93824
+te_2                =  1.17437e-07
+b3_2                =  2.50998e-04
+b2_2                =  1.95352e+00
+b1_2                =  4.60693e-04
+b0_2                =  -4.12533e-03
+COL_MC 3 4 1.17437E-07 0.000250998 1.95352 0.000460693 -0.00412533
+te_3                =  1.67877e-07
+b3_3                =  1.52503e-04
+b2_3                =  1.95344e+00
+b1_3                =  1.95255e+00
+b0_3                =  1.93837e+00
+COL_MC 3 7 1.67876E-07 0.000152503 1.95344 1.95255 1.93837
+te_4                =  2.18344e-07
+b3_4                =  1.95107e+00
+b2_4                =  8.73110e-04
+b1_4                =  4.61975e-04
+b0_4                =  -3.91797e-03
+COL_MC 3 8 2.18343E-07 1.95107 0.00087311 0.000461975 -0.00391797
+ngspice-47 done

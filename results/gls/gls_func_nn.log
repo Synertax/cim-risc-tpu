@@ -1,0 +1,2 @@
+NN BENCH DONE: total=81677 | 16-sample L1+L2 cycles: exact=12984, sar5_wfs=20952 (starts=2048, bl_vios=0), sar6=29112, sar10=15288
+tb/tb_nn_bench.sv:149: $finish called at 816845000 (1ps)

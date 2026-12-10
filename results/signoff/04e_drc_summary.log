@@ -1,0 +1,43 @@
+=== KLayout sky130A_mr.drc (FEOL + BEOL + OFFGRID) Summary ===
+Macro bboxes loaded from DEF+LEF: 13
+  cim_bank_16x4                        (304.520, 2360.960)..(765.690, 2498.720) [u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[0\].u_bank]
+  cim_bank_16x4                        (814.660, 2360.960)..(1275.830, 2498.720) [u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[1\].u_bank]
+  cim_bank_16x4                        (1324.800, 2360.960)..(1785.970, 2498.720) [u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[2\].u_bank]
+  cim_bank_16x4                        (1834.940, 2360.960)..(2296.110, 2498.720) [u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[3\].u_bank]
+  cim_risc_core                        ( 59.800, 1591.200)..(672.865, 2214.985) [u_core]
+  tpu_dma_2d                           (729.560,  78.880)..(1009.560, 358.880) [u_dma]
+  sky130_sram_2kbyte_1rw1r_32x512_8    (1857.020, 652.800)..(2540.120, 1069.340) [u_dmem_b0]
+  sky130_sram_2kbyte_1rw1r_32x512_8    (1857.020,  78.880)..(2540.120, 495.420) [u_dmem_b1]
+  sky130_sram_2kbyte_1rw1r_32x512_8    (1857.020, 1800.640)..(2540.120, 2217.180) [u_imem_b0]
+  sky130_sram_2kbyte_1rw1r_32x512_8    (1857.020, 1226.720)..(2540.120, 1643.260) [u_imem_b1]
+  tpu_sfu                              ( 59.800, 845.920)..(637.825, 1434.665) [u_sfu]
+  sky130_sram_1kbyte_1rw1r_32x256_8    ( 59.800,  78.880)..(539.580, 476.380) [u_spad0]
+  sky130_sram_1kbyte_1rw1r_32x256_8    (1200.140,  78.880)..(1679.920, 476.380) [u_spad1]
+
+--- UNFILLED (top_cell=cim_soc_top_pnr, total_items=0) ---
+  Top_Route_PDN_Fill      : 0
+  Analog_Bay_Guard_Ring   : 0
+  Custom_Macro_Analog     : 0
+  Custom_Macro_Digital    : 0
+  StdCell_Interior        : 0
+  OpenRAM_SRAM            : 0
+
+--- FILLED (top_cell=cim_soc_top_pnr, total_items=0) ---
+  Top_Route_PDN_Fill      : 0
+  Analog_Bay_Guard_Ring   : 0
+  Custom_Macro_Analog     : 0
+  Custom_Macro_Digital    : 0
+  StdCell_Interior        : 0
+  OpenRAM_SRAM            : 0
+
+--- CMP Fill Delta (FILLED - UNFILLED) ---
+  Total delta: 0
+  Delta Top_Route_PDN_Fill      : 0
+  Delta Analog_Bay_Guard_Ring   : 0
+  Delta Custom_Macro_Analog     : 0
+  Delta Custom_Macro_Digital    : 0
+  Delta StdCell_Interior        : 0
+  Delta OpenRAM_SRAM            : 0
+
+NON_OPENRAM_DRC_VIOLATIONS=0 FILLED_DELTA=0 OPENRAM_UNFILLED=0 OPENRAM_FILLED=0
+PNR_STAGE4E_KLAYOUT_DRC PASSED!

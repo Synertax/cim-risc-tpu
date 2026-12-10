@@ -1,0 +1,92 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * cim_bank_16x4 committee-grade distributed-rc 2-cycle sim: ff_n40c_1v95 / hetero_recov
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Warning: sky130_fd_pr__diode_pw2nd_05v5: IKR too small - model effect disabled!
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 1414
+t_pf1               =  8.02815e-09
+t_pf2               =  2.22282e-08
+teoc_c1_0           =  1.61254e-08
+tq3_c1_0            =  2.49273e-08
+vq3_c1_0            =  1.20889e-05
+vq2_c1_0            =  1.14324e-05
+vq1_c1_0            =  1.08590e-05
+vq0_c1_0            =  1.16720e-05
+vmin_vdd_c1_0       =  1.91435e+00 at=  8.65845e-09
+vmax_vss_c1_0       =  3.56633e-02 at=  8.65845e-09
+teoc_c1_1           =  1.64821e-08
+tq3_c1_1            =  2.49218e-08
+vq3_c1_1            =  1.45956e-05
+vq2_c1_1            =  1.29825e-05
+vq1_c1_1            =  1.94999e+00
+vq0_c1_1            =  1.94999e+00
+vmin_vdd_c1_1       =  1.91035e+00 at=  8.65845e-09
+vmax_vss_c1_1       =  3.96166e-02 at=  8.65845e-09
+teoc_c1_2           =  1.67150e-08
+
+Error: measure  tq3_c1_2  when(WHEN) : out of interval
+ meas tran tq3_c1_2 when v(c2_q3)=0.975 rise=1 td=8.00n failed!
+
+vq3_c1_2            =  1.70281e-05
+vq2_c1_2            =  1.94999e+00
+vq1_c1_2            =  1.55719e-05
+vq0_c1_2            =  1.94999e+00
+vmin_vdd_c1_2       =  1.90753e+00 at=  8.65845e-09
+vmax_vss_c1_2       =  4.23996e-02 at=  8.65845e-09
+teoc_c1_3           =  1.76268e-08
+tq3_c1_3            =  1.07419e-08
+vq3_c1_3            =  1.94999e+00
+vq2_c1_3            =  2.24686e-05
+vq1_c1_3            =  2.25034e-05
+vq0_c1_3            =  2.36118e-05
+vmin_vdd_c1_3       =  1.90601e+00 at=  8.65845e-09
+vmax_vss_c1_3       =  4.38983e-02 at=  8.65845e-09
+teoc_c2_0           =  3.17446e-08
+tq3_c2_0            =  2.49273e-08
+vq3_c2_0            =  1.95000e+00
+vq2_c2_0            =  2.04624e-05
+vq1_c2_0            =  2.06953e-05
+vq0_c2_0            =  2.17480e-05
+vmin_vdd_c2_0       =  1.91081e+00 at=  2.28467e-08
+vmax_vss_c2_0       =  3.89273e-02 at=  2.28716e-08
+teoc_c2_1           =  3.17307e-08
+tq3_c2_1            =  2.49218e-08
+vq3_c2_1            =  1.94999e+00
+vq2_c2_1            =  2.14707e-05
+vq1_c2_1            =  2.16194e-05
+vq0_c2_1            =  2.26745e-05
+vmin_vdd_c2_1       =  1.90712e+00 at=  2.28467e-08
+vmax_vss_c2_1       =  4.29618e-02 at=  2.28716e-08
+teoc_c2_2           =  3.03423e-08
+
+Error: measure  tq3_c2_2  when(WHEN) : out of interval
+ meas tran tq3_c2_2 when v(c2_q3)=0.975 rise=1 td=22.20n failed!
+
+vq3_c2_2            =  1.48107e-05
+vq2_c2_2            =  1.40538e-05
+vq1_c2_2            =  1.34825e-05
+vq0_c2_2            =  1.43486e-05
+vmin_vdd_c2_2       =  1.90492e+00 at=  2.28467e-08
+vmax_vss_c2_2       =  4.54032e-02 at=  2.28716e-08
+teoc_c2_3           =  3.17049e-08
+tq3_c2_3            =  2.49073e-08
+vq3_c2_3            =  1.94999e+00
+vq2_c2_3            =  2.23334e-05
+vq1_c2_3            =  2.23898e-05
+vq0_c2_3            =  2.34433e-05
+vmin_vdd_c2_3       =  1.90346e+00 at=  2.28467e-08
+vmax_vss_c2_3       =  4.69596e-02 at=  2.28716e-08
+i_int_c2            =  -2.07930e-11 from=  2.10000e-08 to=  3.52000e-08
+BANK_ENERGY_C2_PJ = 40.5464
+ngspice-47 done

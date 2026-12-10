@@ -1,0 +1,143 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * post-layout pex verification: cpex_tt_27c_1v80 (pre slew=0.05ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 43146
+teoc_0              =  2.09425e-08
+q3_0                =  3.12527e-04
+q2_0                =  1.11713e-03
+q1_0                =  6.16342e-04
+q0_0                =  -3.84546e-03
+i_0                 =  -1.07610e-04 from=  0.00000e+00 to=  5.00002e-08
+teoc_1              =  7.11404e-08
+q3_1                =  2.18974e-04
+q2_1                =  1.08753e-03
+q1_1                =  6.08566e-04
+q0_1                =  1.79188e+00
+i_1                 =  -9.85201e-05 from=  5.00000e-08 to=  1.00000e-07
+teoc_2              =  1.21229e-07
+q3_2                =  3.11623e-04
+q2_2                =  1.11597e-03
+q1_2                =  1.80225e+00
+q0_2                =  -3.84533e-03
+i_2                 =  -9.96597e-05 from=  1.00000e-07 to=  1.50000e-07
+teoc_3              =  1.71399e-07
+q3_3                =  2.18203e-04
+q2_3                =  1.08644e-03
+q1_3                =  1.80225e+00
+q0_3                =  1.79187e+00
+i_3                 =  -1.01939e-04 from=  1.50000e-07 to=  2.00000e-07
+teoc_4              =  2.21464e-07
+q3_4                =  3.11611e-04
+q2_4                =  1.80329e+00
+q1_4                =  6.19155e-04
+q0_4                =  -3.84570e-03
+i_4                 =  -1.00524e-04 from=  2.00000e-07 to=  2.50000e-07
+teoc_5              =  2.71692e-07
+q3_5                =  2.19055e-04
+q2_5                =  1.80327e+00
+q1_5                =  6.11201e-04
+q0_5                =  1.79189e+00
+i_5                 =  -1.02589e-04 from=  2.50000e-07 to=  3.00000e-07
+teoc_6              =  3.21887e-07
+q3_6                =  3.11002e-04
+q2_6                =  1.80328e+00
+q1_6                =  1.80227e+00
+q0_6                =  -3.84110e-03
+i_6                 =  -1.03312e-04 from=  3.00000e-07 to=  3.50000e-07
+teoc_7              =  3.72126e-07
+q3_7                =  2.18363e-04
+q2_7                =  1.80326e+00
+q1_7                =  1.80226e+00
+q0_7                =  1.79188e+00
+i_7                 =  -1.05078e-04 from=  3.50000e-07 to=  4.00000e-07
+teoc_8              =  4.22842e-07
+q3_8                =  1.80096e+00
+q2_8                =  1.11612e-03
+q1_8                =  6.15753e-04
+q0_8                =  -3.84590e-03
+i_8                 =  -1.00845e-04 from=  4.00000e-07 to=  4.50000e-07
+teoc_9              =  4.73554e-07
+q3_9                =  1.80078e+00
+q2_9                =  1.08658e-03
+q1_9                =  6.07551e-04
+q0_9                =  1.79189e+00
+i_9                 =  -1.00967e-04 from=  4.50000e-07 to=  5.00000e-07
+teoc_10             =  5.24768e-07
+q3_10               =  1.80096e+00
+q2_10               =  1.11345e-03
+q1_10               =  1.80226e+00
+q0_10               =  -3.86062e-03
+i_10                =  -1.01463e-04 from=  5.00000e-07 to=  5.50000e-07
+teoc_11             =  5.76155e-07
+q3_11               =  1.80078e+00
+q2_11               =  1.08550e-03
+q1_11               =  1.80225e+00
+q0_11               =  1.79189e+00
+i_11                =  -1.03099e-04 from=  5.50000e-07 to=  6.00000e-07
+teoc_12             =  6.32497e-07
+q3_12               =  1.80096e+00
+q2_12               =  1.80330e+00
+q1_12               =  6.16791e-04
+q0_12               =  -3.83888e-03
+i_12                =  -1.01497e-04 from=  6.00000e-07 to=  6.50000e-07
+teoc_13             =  6.89780e-07
+q3_13               =  1.80079e+00
+q2_13               =  1.80329e+00
+q1_13               =  6.08129e-04
+q0_13               =  1.79192e+00
+i_13                =  -1.03570e-04 from=  6.50000e-07 to=  7.00000e-07
+
+Error: measure  teoc_14  when(WHEN) : out of interval
+ meas tran teoc_14 when v(eoc)=0.900 rise=1 td=710.025n failed!
+
+
+Error: measure  q3_14  find(AT) : out of interval
+ meas tran q3_14 find v(q3) when v(eoc)=0.900 rise=1 td=710.025n failed!
+
+
+Error: measure  q2_14  find(AT) : out of interval
+ meas tran q2_14 find v(q2) when v(eoc)=0.900 rise=1 td=710.025n failed!
+
+
+Error: measure  q1_14  find(AT) : out of interval
+ meas tran q1_14 find v(q1) when v(eoc)=0.900 rise=1 td=710.025n failed!
+
+
+Error: measure  q0_14  find(AT) : out of interval
+ meas tran q0_14 find v(q0) when v(eoc)=0.900 rise=1 td=710.025n failed!
+
+i_14                =  -8.89198e-05 from=  7.00000e-07 to=  7.50000e-07
+
+Error: measure  teoc_15  when(WHEN) : out of interval
+ meas tran teoc_15 when v(eoc)=0.900 rise=1 td=760.025n failed!
+
+
+Error: measure  q3_15  find(AT) : out of interval
+ meas tran q3_15 find v(q3) when v(eoc)=0.900 rise=1 td=760.025n failed!
+
+
+Error: measure  q2_15  find(AT) : out of interval
+ meas tran q2_15 find v(q2) when v(eoc)=0.900 rise=1 td=760.025n failed!
+
+
+Error: measure  q1_15  find(AT) : out of interval
+ meas tran q1_15 find v(q1) when v(eoc)=0.900 rise=1 td=760.025n failed!
+
+
+Error: measure  q0_15  find(AT) : out of interval
+ meas tran q0_15 find v(q0) when v(eoc)=0.900 rise=1 td=760.025n failed!
+
+i_15                =  -9.35247e-05 from=  7.50000e-07 to=  8.00000e-07
+ngspice-47 done

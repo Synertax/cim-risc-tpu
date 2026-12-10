@@ -1,0 +1,5 @@
+===========================================================================
+GLS_TPU_SOC PASSED! CLK=28.00ns, Cycles=4934, DMA+CIM Overlap=9
+SAR10 L1 Error: Uncal=19120 -> Cal=2588 | SFU Softmax sum=32757 (argmax=2), LN sum=0
+===========================================================================
+/foss/designs/Digital/cim_risc_tpu/layout/post_layout_dv/tb_tpu_soc_gls.sv:264: $finish called at 138362000 (1ps)

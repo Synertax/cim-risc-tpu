@@ -1,0 +1,76 @@
+* True Connected Full-Chip RC-PEX ff_mm MC (seed=8300, N=2)
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice ff_mm
+.include /foss/designs/Analog/cim_array/layout/work/cim_col_adc_rc_pex.spice
+.temp -40
+.option reltol=3e-4 abstol=1e-13 vntol=1e-7 method=gear klu rshunt=1e15
+
+Vvdd VDD 0 1.95
+Vvss VSS 0 0
+Vpre PRE 0 PULSE(1.95 0 10n 0.05n 0.05n 39.950n 50.0n)
+Vw0 W0 0 1.95
+Vw1 W1 0 1.95
+Vw2 W2 0 1.95
+Vw3 W3 0 1.95
+Vw4 W4 0 1.95
+Vw5 W5 0 1.95
+Vw6 W6 0 1.95
+Vw7 W7 0 1.95
+Vw8 W8 0 1.95
+Vw9 W9 0 1.95
+Vw10 W10 0 1.95
+Vw11 W11 0 1.95
+Vw12 W12 0 1.95
+Vw13 W13 0 1.95
+Vw14 W14 0 1.95
+Vw15 W15 0 1.95
+Vact0 ACT0 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact1 ACT1 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact2 ACT2 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact3 ACT3 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact4 ACT4 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact5 ACT5 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact6 ACT6 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact7 ACT7 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact8 ACT8 0 PWL(0 0)
+Vact9 ACT9 0 PWL(0 0)
+Vact10 ACT10 0 PWL(0 0)
+Vact11 ACT11 0 PWL(0 0)
+Vact12 ACT12 0 PWL(0 0)
+Vact13 ACT13 0 PWL(0 0)
+Vact14 ACT14 0 PWL(0 0)
+Vact15 ACT15 0 PWL(0 0)
+X1 PRE ACT0 W0 ACT1 W1 ACT2 W2 ACT3 W3 ACT4 W4 ACT5 W5 ACT6 W6 ACT7 W7 ACT8 W8 ACT9 W9 ACT10 W10 ACT11 W11 ACT12 W12 ACT13 W13 ACT14 W14 ACT15 W15 Q3 Q2 Q1 Q0 EOC VSS VDD cim_col_adc
+.save v(eoc) v(q3) v(q2) v(q1) v(q0) v(x1.clkb) v(x1.drv_b2) v(x1.drv_b3)
+.control
+  set noaskquit
+  let trial = 0
+  dowhile trial < 2
+    if trial > 0
+      mc_source
+    end
+    tran 40p 100.0n 0 80p uic
+    meas tran te_0 WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b3_0 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b2_0 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b1_0 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran b0_0 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+    meas tran cf1 WHEN v(x1.clkb)=0.975 FALL=1 TD=10.025n
+    meas tran cf2 WHEN v(x1.clkb)=0.975 FALL=2 TD=10.025n
+    meas tran b2_99 WHEN v(x1.drv_b2)=1.9305 RISE=1 TD=10.025n
+    meas tran b3_01 WHEN v(x1.drv_b3)=0.0195 FALL=1 TD=cf1
+    let mb2 = (cf2 - b2_99) * 1e12
+    let mb3 = (cf2 - b3_01) * 1e12
+    echo FF_SETTLE $&trial $&mb2 $&mb3
+    echo COL_MC $&trial 0 $&te_0 $&b3_0 $&b2_0 $&b1_0 $&b0_0
+    meas tran te_1 WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b3_1 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b2_1 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b1_1 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    meas tran b0_1 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+    echo COL_MC $&trial 8 $&te_1 $&b3_1 $&b2_1 $&b1_1 $&b0_1
+    destroy all
+    let trial = trial + 1
+  end
+  quit
+.endc
+.end

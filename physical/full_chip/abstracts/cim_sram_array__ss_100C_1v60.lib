@@ -1,0 +1,529 @@
+library (cim_sram_array_ss_100C_1v60) {
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  capacitive_load_unit (1, pf);
+  pulling_resistance_unit : "1kohm";
+  nom_process : 1.0;
+  nom_voltage : 1.6;
+  nom_temperature : 100.0;
+  default_max_transition : 1.50;
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_rise : 80;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_fall : 80;
+  input_threshold_pct_rise : 50;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  output_threshold_pct_fall : 50;
+  lu_table_template (delay_1x1) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.5");
+    index_2 ("0.05");
+  }
+  lu_table_template (constraint_1x1) {
+    variable_1 : constrained_pin_transition;
+    variable_2 : related_pin_transition;
+    index_1 ("0.5");
+    index_2 ("0.5");
+  }
+  type (bus_2) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 2;
+    bit_from : 1;
+    bit_to : 0;
+    downto : true;
+  }
+  type (bus_3) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 3;
+    bit_from : 2;
+    bit_to : 0;
+    downto : true;
+  }
+  type (bus_4) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 4;
+    bit_from : 3;
+    bit_to : 0;
+    downto : true;
+  }
+  type (bus_32) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 32;
+    bit_from : 31;
+    bit_to : 0;
+    downto : true;
+  }
+  type (bus_512) {
+    base_type : array;
+    data_type : bit;
+    bit_width : 512;
+    bit_from : 511;
+    bit_to : 0;
+    downto : true;
+  }
+  cell (cim_sram_array) {
+    area : 102400.00;
+    dont_touch : true;
+    dont_use : true;
+    pin (clk) {
+      direction : input;
+      clock : true;
+      capacitance : 0.05;
+    }
+    pin (rst_n) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (cmd_valid) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cmd_op) {
+      bus_type : bus_3;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cmd_bank) {
+      bus_type : bus_3;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cmd_row) {
+      bus_type : bus_4;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cmd_grp) {
+      bus_type : bus_2;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cmd_col) {
+      bus_type : bus_4;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (cmd_accum) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (cmd_rd_quant) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cmd_wdata) {
+      bus_type : bus_32;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (cfg_reg) {
+      bus_type : bus_32;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (dma_cmd_valid) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (dma_cmd_op) {
+      bus_type : bus_3;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (dma_cmd_bank) {
+      bus_type : bus_3;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (dma_cmd_row) {
+      bus_type : bus_4;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (dma_cmd_grp) {
+      bus_type : bus_2;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (dma_cmd_wdata) {
+      bus_type : bus_32;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (dma_cmd_gnt) {
+      direction : output;
+      max_capacitance : 0.25;
+      timing () {
+        related_pin : "clk";
+        timing_type : rising_edge;
+        cell_rise (delay_1x1) { values ("4.500"); }
+        cell_fall (delay_1x1) { values ("4.500"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+      timing () {
+        related_pin : "cmd_valid";
+        timing_sense : negative_unate;
+        cell_rise (delay_1x1) { values ("0.800"); }
+        cell_fall (delay_1x1) { values ("0.800"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+    }
+    pin (sar_enable) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (bitsliced_1b) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (wfs_enable) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (sar_all_eoc) {
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    bus (sar_cal_flat) {
+      bus_type : bus_512;
+      direction : input;
+      capacitance : 0.02;
+      timing () {
+        related_pin : "clk";
+        timing_type : setup_rising;
+        rise_constraint (constraint_1x1) { values ("1.200"); }
+        fall_constraint (constraint_1x1) { values ("1.200"); }
+      }
+      timing () {
+        related_pin : "clk";
+        timing_type : hold_rising;
+        rise_constraint (constraint_1x1) { values ("0.200"); }
+        fall_constraint (constraint_1x1) { values ("0.200"); }
+      }
+    }
+    pin (sar_start) {
+      direction : output;
+      max_capacitance : 0.25;
+      timing () {
+        related_pin : "clk";
+        timing_type : rising_edge;
+        cell_rise (delay_1x1) { values ("4.500"); }
+        cell_fall (delay_1x1) { values ("4.500"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+    }
+    bus (bl_charge_flat) {
+      bus_type : bus_512;
+      direction : output;
+      max_capacitance : 0.25;
+      timing () {
+        related_pin : "clk";
+        timing_type : rising_edge;
+        cell_rise (delay_1x1) { values ("4.500"); }
+        cell_fall (delay_1x1) { values ("4.500"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+    }
+    pin (cim_busy) {
+      direction : output;
+      max_capacitance : 0.25;
+      timing () {
+        related_pin : "clk";
+        timing_type : rising_edge;
+        cell_rise (delay_1x1) { values ("4.500"); }
+        cell_fall (delay_1x1) { values ("4.500"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+    }
+    pin (cim_done) {
+      direction : output;
+      max_capacitance : 0.25;
+      timing () {
+        related_pin : "clk";
+        timing_type : rising_edge;
+        cell_rise (delay_1x1) { values ("4.500"); }
+        cell_fall (delay_1x1) { values ("4.500"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+    }
+    bus (rd_data) {
+      bus_type : bus_32;
+      direction : output;
+      max_capacitance : 0.25;
+      timing () {
+        related_pin : "clk";
+        timing_type : rising_edge;
+        cell_rise (delay_1x1) { values ("4.500"); }
+        cell_fall (delay_1x1) { values ("4.500"); }
+        rise_transition (delay_1x1) { values ("0.300"); }
+        fall_transition (delay_1x1) { values ("0.300"); }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+cocotb:random_isa_vs_iss                         PASS
+equiv_rtl_vs_src:cim_risc_core                   PASS (1712/1840 + regfile cut)
+equiv_rtl_vs_src:regfile                         PASS (1088 points)
+eqy_rtl_vs_src:tpu_dma_2d                        PASS (159 partitions)
+eqy_rtl_vs_src:tpu_sfu                           PASS (581 partitions)
+formal_sby:hazard_unit                           PASS
+gls0_cim                                         PASS
+gls0_nn                                          FAIL (see /foss/designs/Digital/cim_risc_tpu/layout/post_layout_dv/logs/audit_gls0_nn.log)
+gls0_nn_bit_exact                                PASS
+gls0_tpu                                         PASS
+gls_top_sync                                     PASS
+latch_cells:sky130_core_v8_openram               PASS (0)
+latch_cells:sky130_dma_v4_openram                PASS (0)
+latch_cells:sky130_sfu_v9_openram                PASS (0)
+lec:cim_risc_core                                PASS
+lec:tpu_dma_2d                                   PASS
+lec:tpu_sfu                                      PASS
+lint                                             PASS
+rtl_arb                                          PASS
+rtl_cim                                          PASS
+rtl_nn                                           PASS
+rtl_nn_golden                                    PASS
+rtl_tpu                                          PASS
+signoff_phys:cim_risc_core                       PASS (0 DRC/LVS/XOR/ant/disconn)
+signoff_phys:tpu_dma_2d                          PASS (0 DRC/LVS/XOR/ant/disconn)
+signoff_phys:tpu_sfu                             PASS (0 DRC/LVS/XOR/ant/disconn)
+signoff_timing_drv:cim_risc_core                 PASS (9/9, setup>=2.844ns, hold>=0.105ns, slew=1.250ns<=1.50ns, 0 cap)
+signoff_timing_drv:tpu_dma_2d                    PASS (9/9, setup>=6.412ns, hold>=0.107ns, slew=1.100ns<=1.50ns, 0 cap)
+signoff_timing_drv:tpu_sfu                       PASS (9/9, setup>=2.360ns, hold>=0.107ns, slew=1.310ns<=1.50ns, 0 cap)

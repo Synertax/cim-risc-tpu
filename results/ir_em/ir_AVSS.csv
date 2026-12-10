@@ -1,0 +1,5 @@
+Instance,Terminal,Layer,X location,Y location,Voltage
+u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[3\].u_bank,VSS,li1,2065.5250,2406.9600,0.005151
+u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[2\].u_bank,VSS,li1,1555.3850,2406.9600,0.004902
+u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[1\].u_bank,VSS,li1,1045.2450,2406.9600,0.004902
+u_cim_array.gen_phys_cim.u_phys_cim.gen_cim_bank\[0\].u_bank,VSS,li1,535.1050,2406.9600,0.005013

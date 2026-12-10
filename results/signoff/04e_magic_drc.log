@@ -1,0 +1,10 @@
+MAGIC_DRC_TILES=3 (60um Y-overlap across [-10..2610] x [-10..2610])
+  Tile 0: x=[-10um..2610um] y=[-10um..893um]
+  Tile 1: x=[-10um..2610um] y=[833um..1766um]
+  Tile 2: x=[-10um..2610um] y=[1706um..2610um]
+TILE_DRC_DONE 0 count=0
+TILE_DRC_DONE 1 count=0
+TILE_DRC_DONE 2 count=0
+MAGIC_DRC_RAW_COUNT: 0
+MAGIC_DRC_SUMMARY: non_openram=0 openram_interior=0
+MAGIC_DRC_CHECK PASSED!

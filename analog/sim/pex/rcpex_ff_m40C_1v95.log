@@ -1,0 +1,157 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * post-layout pex verification: rcpex_ff_m40c_1v95 (pre slew=0.05ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 24623
+teoc_0              =  1.79075e-08
+q3_0                =  1.17429e-02
+q2_0                =  1.28748e-02
+q1_0                =  1.21594e-02
+q0_0                =  5.06748e-03
+i_0                 =  -1.20923e-04 from=  0.00000e+00 to=  5.00002e-08
+clkb1_0             =  1.13455e-08
+clkb2_0             =  1.30958e-08
+clkb4_0             =  1.66125e-08
+
+Error: measure  clkb5_0  when(WHEN) : out of interval
+ meas tran clkb5_0 when v(x1.clkb)=0.975 fall=5 td=10.025n to=49.0n failed!
+
+cbl_0               =  3.90771e-02
+vdac_0              =  -6.83498e-03
+b2_99               =  1.29579e-08
+b3_01               =  1.29848e-08
+t_psw10             =  1.01400e-08
+t_prb10             =  1.02941e-08
+vdac_c2             =  2.79668e-01
+teoc_1              =  6.80504e-08
+q3_1                =  1.30883e-02
+q2_1                =  1.42917e-02
+q1_1                =  1.35720e-02
+q0_1                =  1.93218e+00
+i_1                 =  -1.02377e-04 from=  5.00000e-08 to=  1.00000e-07
+clkb1_1             =  6.13445e-08
+clkb2_1             =  6.31103e-08
+clkb4_1             =  6.66749e-08
+
+Error: measure  clkb5_1  when(WHEN) : out of interval
+ meas tran clkb5_1 when v(x1.clkb)=0.975 fall=5 td=60.025n to=99.0n failed!
+
+cbl_1               =  1.06744e-01
+vdac_1              =  6.77683e-02
+teoc_2              =  1.18111e-07
+q3_2                =  1.16926e-02
+q2_2                =  1.28279e-02
+q1_2                =  1.94870e+00
+q0_2                =  5.02144e-03
+i_2                 =  -1.03481e-04 from=  1.00000e-07 to=  1.50000e-07
+clkb1_2             =  1.11345e-07
+clkb2_2             =  1.13126e-07
+clkb4_2             =  1.16796e-07
+
+Error: measure  clkb5_2  when(WHEN) : out of interval
+ meas tran clkb5_2 when v(x1.clkb)=0.975 fall=5 td=110.025n to=149.0n failed!
+
+cbl_2               =  1.75728e-01
+vdac_2              =  1.38149e-01
+teoc_3              =  1.68239e-07
+q3_3                =  1.30410e-02
+q2_3                =  1.42479e-02
+q1_3                =  1.94796e+00
+q0_3                =  1.93221e+00
+i_3                 =  -1.05678e-04 from=  1.50000e-07 to=  2.00000e-07
+clkb1_3             =  1.61346e-07
+clkb2_3             =  1.63149e-07
+clkb4_3             =  1.66834e-07
+
+Error: measure  clkb5_3  when(WHEN) : out of interval
+ meas tran clkb5_3 when v(x1.clkb)=0.975 fall=5 td=160.025n to=199.0n failed!
+
+cbl_3               =  2.44501e-01
+vdac_3              =  2.08704e-01
+teoc_4              =  2.18282e-07
+q3_4                =  1.17574e-02
+q2_4                =  1.94864e+00
+q1_4                =  1.21971e-02
+q0_4                =  5.11617e-03
+i_4                 =  -1.04096e-04 from=  2.00000e-07 to=  2.50000e-07
+clkb1_4             =  2.11347e-07
+clkb2_4             =  2.13182e-07
+clkb4_4             =  2.16925e-07
+
+Error: measure  clkb5_4  when(WHEN) : out of interval
+ meas tran clkb5_4 when v(x1.clkb)=0.975 fall=5 td=210.025n to=249.0n failed!
+
+cbl_4               =  3.13683e-01
+vdac_4              =  2.79216e-01
+teoc_5              =  2.68455e-07
+q3_5                =  1.31076e-02
+q2_5                =  1.94833e+00
+q1_5                =  1.36116e-02
+q0_5                =  1.93225e+00
+i_5                 =  -1.06194e-04 from=  2.50000e-07 to=  3.00000e-07
+clkb1_5             =  2.61348e-07
+clkb2_5             =  2.63229e-07
+clkb4_5             =  2.67005e-07
+
+Error: measure  clkb5_5  when(WHEN) : out of interval
+ meas tran clkb5_5 when v(x1.clkb)=0.975 fall=5 td=260.025n to=299.0n failed!
+
+cbl_5               =  3.82793e-01
+vdac_5              =  3.50056e-01
+teoc_6              =  3.18603e-07
+q3_6                =  1.16614e-02
+q2_6                =  1.94871e+00
+q1_6                =  1.94876e+00
+q0_6                =  5.02468e-03
+i_6                 =  -1.06801e-04 from=  3.00000e-07 to=  3.50000e-07
+clkb1_6             =  3.11349e-07
+clkb2_6             =  3.13296e-07
+clkb4_6             =  3.17160e-07
+
+Error: measure  clkb5_6  when(WHEN) : out of interval
+ meas tran clkb5_6 when v(x1.clkb)=0.975 fall=5 td=310.025n to=349.0n failed!
+
+cbl_6               =  4.52302e-01
+vdac_6              =  4.20994e-01
+teoc_7              =  3.68792e-07
+q3_7                =  1.30110e-02
+q2_7                =  1.94840e+00
+q1_7                =  1.94803e+00
+q0_7                =  1.93230e+00
+i_7                 =  -1.08473e-04 from=  3.50000e-07 to=  4.00000e-07
+clkb1_7             =  3.61349e-07
+clkb2_7             =  3.63397e-07
+clkb4_7             =  3.67232e-07
+
+Error: measure  clkb5_7  when(WHEN) : out of interval
+ meas tran clkb5_7 when v(x1.clkb)=0.975 fall=5 td=360.025n to=399.0n failed!
+
+cbl_7               =  5.21647e-01
+vdac_7              =  4.91937e-01
+teoc_8              =  4.19359e-07
+q3_8                =  1.94544e+00
+q2_8                =  1.28116e-02
+q1_8                =  1.21045e-02
+q0_8                =  5.08177e-03
+i_8                 =  -1.04053e-04 from=  4.00000e-07 to=  4.50000e-07
+clkb1_8             =  4.11350e-07
+clkb2_8             =  4.13535e-07
+clkb4_8             =  4.17718e-07
+
+Error: measure  clkb5_8  when(WHEN) : out of interval
+ meas tran clkb5_8 when v(x1.clkb)=0.975 fall=5 td=410.025n to=449.0n failed!
+
+cbl_8               =  5.91271e-01
+vdac_8              =  5.64232e-01
+ngspice-47 done

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" width="1100" height="470" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="470" fill="#0d1117"/>
+  <text x="550" y="32" fill="#e6edf3" font-size="18" font-weight="700" text-anchor="middle">How one analog column computes a dot product</text>
+
+  <!-- Step 1: inputs -->
+  <text x="40" y="70" fill="#f2cc60" font-size="14" font-weight="700">① Split into bits</text>
+  <rect x="40" y="82" width="230" height="150" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="155" y="108" fill="#c9d1d9" font-size="12.5" text-anchor="middle">INT8 activation × INT8 weight</text>
+  <text x="155" y="128" fill="#c9d1d9" font-size="12.5" text-anchor="middle">= 8 × 8 = 64 one-bit "planes"</text>
+  <g font-family="ui-monospace, Consolas, monospace" font-size="13">
+    <text x="70" y="160" fill="#58a6ff">a = 0 1 1 0 1 0 0 1</text>
+    <text x="70" y="182" fill="#3fb950">w = 1 0 0 1 1 1 0 0</text>
+  </g>
+  <text x="155" y="210" fill="#8b949e" font-size="11.5" text-anchor="middle">all-zero planes are skipped</text>
+  <text x="155" y="225" fill="#8b949e" font-size="11.5" text-anchor="middle">(up to 3.7× faster on sparse data)</text>
+  <line x1="272" y1="157" x2="318" y2="157" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Step 2: analog column -->
+  <text x="320" y="70" fill="#ff7b72" font-size="14" font-weight="700">② Multiply in charge (analog)</text>
+  <rect x="320" y="82" width="330" height="270" rx="8" fill="#2d0f12" stroke="#ff7b72"/>
+  <!-- bitline -->
+  <line x1="590" y1="100" x2="590" y2="330" stroke="#ff7b72" stroke-width="3"/>
+  <text x="604" y="118" fill="#ffd8d3" font-size="11">shared</text>
+  <text x="604" y="132" fill="#ffd8d3" font-size="11">bitline</text>
+  <!-- cells -->
+  <g font-size="11" fill="#ffd8d3">
+    <g>
+      <rect x="345" y="105" width="150" height="34" rx="4" fill="#da3633"/>
+      <text x="420" y="126" text-anchor="middle" fill="#fff">cell 0: a₀ AND w₀ → cap</text>
+      <line x1="495" y1="122" x2="588" y2="122" stroke="#ffd8d3"/>
+    </g>
+    <g>
+      <rect x="345" y="149" width="150" height="34" rx="4" fill="#da3633"/>
+      <text x="420" y="170" text-anchor="middle" fill="#fff">cell 1: a₁ AND w₁ → cap</text>
+      <line x1="495" y1="166" x2="588" y2="166" stroke="#ffd8d3"/>
+    </g>
+    <text x="420" y="208" text-anchor="middle" font-size="16">⋮</text>
+    <g>
+      <rect x="345" y="220" width="150" height="34" rx="4" fill="#da3633"/>
+      <text x="420" y="241" text-anchor="middle" fill="#fff">cell 15: a₁₅ AND w₁₅</text>
+      <line x1="495" y1="237" x2="588" y2="237" stroke="#ffd8d3"/>
+    </g>
+  </g>
+  <text x="335" y="285" fill="#ffd8d3" font-size="11.5">Each cell adds a small packet of charge</text>
+  <text x="335" y="302" fill="#ffd8d3" font-size="11.5">when both bits are 1. Bitline voltage</text>
+  <text x="335" y="319" fill="#ffd8d3" font-size="11.5">∝ number of cells that fired: a 16-input</text>
+  <text x="335" y="336" fill="#ffd8d3" font-size="11.5">dot product in one step.</text>
+  <line x1="652" y1="215" x2="698" y2="215" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Step 3: ADC -->
+  <text x="700" y="70" fill="#a371f7" font-size="14" font-weight="700">③ Digitize</text>
+  <rect x="700" y="82" width="170" height="150" rx="8" fill="#1d1433" stroke="#a371f7"/>
+  <text x="785" y="112" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">4-bit SAR ADC</text>
+  <text x="785" y="134" fill="#e8dcff" font-size="12" text-anchor="middle">one per column</text>
+  <text x="785" y="162" fill="#e8dcff" font-size="12" text-anchor="middle">voltage → count 0…8</text>
+  <text x="785" y="190" fill="#8b949e" font-size="11" text-anchor="middle">"weight flip" keeps every</text>
+  <text x="785" y="206" fill="#8b949e" font-size="11" text-anchor="middle">count ≤ 8, so 4 bits stay</text>
+  <text x="785" y="222" fill="#8b949e" font-size="11" text-anchor="middle">exact (no lost precision)</text>
+  <line x1="872" y1="157" x2="918" y2="157" stroke="#8b949e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Step 4: shift-add -->
+  <text x="920" y="70" fill="#3fb950" font-size="14" font-weight="700">④ Shift &amp; add</text>
+  <rect x="920" y="82" width="150" height="150" rx="8" fill="#0f2a17" stroke="#3fb950"/>
+  <text x="995" y="112" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">acc += count</text>
+  <text x="995" y="130" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">« (i + j)</text>
+  <text x="995" y="160" fill="#d2f4d9" font-size="11.5" text-anchor="middle">after 64 planes:</text>
+  <text x="995" y="177" fill="#d2f4d9" font-size="11.5" text-anchor="middle">exact INT8 × INT8</text>
+  <text x="995" y="194" fill="#d2f4d9" font-size="11.5" text-anchor="middle">dot product</text>
+
+  <!-- timing strip -->
+  <text x="700" y="272" fill="#e6edf3" font-size="14" font-weight="700">One plane = 6 clock cycles (168 ns)</text>
+  <g font-size="11.5" text-anchor="middle" fill="#fff">
+    <rect x="700" y="285" width="62" height="36" fill="#1f6feb"/><text x="731" y="308">setup</text>
+    <rect x="762" y="285" width="62" height="36" fill="#da3633"/><text x="793" y="308">precharge</text>
+    <rect x="824" y="285" width="124" height="36" fill="#a40e26"/><text x="886" y="308">evaluate + ADC</text>
+    <rect x="948" y="285" width="62" height="36" fill="#6e40c9"/><text x="979" y="308">re-arm</text>
+    <rect x="1010" y="285" width="60" height="36" fill="#1a7f37"/><text x="1040" y="308">accum.</text>
+  </g>
+  <text x="700" y="345" fill="#8b949e" font-size="11.5">Inputs are frozen for the whole evaluate window, 3× the</text>
+  <text x="700" y="361" fill="#8b949e" font-size="11.5">28 ns the analog bank needs at the slow corner.</text>
+
+  <!-- bottom summary -->
+  <rect x="40" y="385" width="1030" height="62" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="555" y="411" fill="#e6edf3" font-size="13" text-anchor="middle">16 columns × 16 rows = 256 one-bit multiply-adds per step, in ~117 pJ (slow corner) → <tspan font-weight="700" fill="#f2cc60">4.4 TOPS/W</tspan> for the analog core</text>
+  <text x="555" y="433" fill="#8b949e" font-size="12" text-anchor="middle">Verified in post-layout SPICE with extracted capacitance, package inductance and supply droop at 3 corners (48/48 conversions pass)</text>
+</svg>

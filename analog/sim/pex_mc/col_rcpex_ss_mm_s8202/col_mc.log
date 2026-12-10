@@ -1,0 +1,52 @@
+
+Note: Compatibility modes selected: hs a
+
+Warning: m=xx on .subckt line will override multiplier m hierarchy!
+
+
+Circuit: * post-layout full-column pex wfs mc (col_rcpex_ss_mm, seed=8202, n=2, pre slew=1.0ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 1339
+te_0                =  3.30459e-08
+b3_0                =  2.92364e-03
+b2_0                =  3.93597e-03
+b1_0                =  3.19315e-03
+b0_0                =  -6.61663e-04
+COL_MC 0 0 3.30459E-08 0.00292365 0.00393597 0.00319315 -0.000661664
+te_1                =  8.65486e-08
+b3_1                =  1.59971e+00
+b2_1                =  3.97593e-03
+b1_1                =  3.24415e-03
+b0_1                =  -8.94661e-04
+COL_MC 0 8 8.65486E-08 1.59971 0.00397593 0.00324415 -0.000894661
+
+Circuit: * post-layout full-column pex wfs mc (col_rcpex_ss_mm, seed=8202, n=2, pre slew=1.0ns)
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 100.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 1341
+te_0                =  3.30979e-08
+b3_0                =  3.23647e-03
+b2_0                =  4.20382e-03
+b1_0                =  3.57391e-03
+b0_0                =  -1.50489e-03
+COL_MC 1 0 3.30979E-08 0.00323647 0.00420382 0.00357391 -0.00150489
+te_1                =  8.66454e-08
+b3_1                =  1.59971e+00
+b2_1                =  4.27480e-03
+b1_1                =  3.65406e-03
+b0_1                =  -1.79324e-03
+COL_MC 1 8 8.66454E-08 1.59971 0.0042748 0.00365406 -0.00179324
+ngspice-47 done

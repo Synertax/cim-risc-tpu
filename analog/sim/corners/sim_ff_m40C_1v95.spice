@@ -1,0 +1,212 @@
+* CIM Column + 4-bit pMOS WFS SAR ADC corner test: ff_m40C_1v95 (PRE slew=0.05ns)
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice ff
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_pr/spice/sky130_fd_pr__cap_vpp_01p8x01p8_m1m2_noshield.model.spice
+.include /foss/designs/Analog/cim_array/netlist/cim_col_adc.spice
+.temp -40
+.option reltol=2e-4 abstol=1e-13 vntol=1e-7 chgtol=1e-16 method=gear klu rshunt=1e15
+
+Vvdd VDD 0 1.95
+Vvss VSS 0 0
+Vpre PRE 0 PULSE(1.95 0 10n 0.05n 0.05n 39.950n 50.0n)
+Vw0 W0 0 1.95
+Vw1 W1 0 1.95
+Vw2 W2 0 1.95
+Vw3 W3 0 1.95
+Vw4 W4 0 1.95
+Vw5 W5 0 1.95
+Vw6 W6 0 1.95
+Vw7 W7 0 1.95
+Vw8 W8 0 1.95
+Vw9 W9 0 1.95
+Vw10 W10 0 1.95
+Vw11 W11 0 1.95
+Vw12 W12 0 1.95
+Vw13 W13 0 1.95
+Vw14 W14 0 1.95
+Vw15 W15 0 1.95
+Vact0 ACT0 0 PWL(0 0 52.0n 0 52.1n 1.95)
+Vact1 ACT1 0 PWL(0 0 102.0n 0 102.1n 1.95)
+Vact2 ACT2 0 PWL(0 0 152.0n 0 152.1n 1.95)
+Vact3 ACT3 0 PWL(0 0 202.0n 0 202.1n 1.95)
+Vact4 ACT4 0 PWL(0 0 252.0n 0 252.1n 1.95)
+Vact5 ACT5 0 PWL(0 0 302.0n 0 302.1n 1.95)
+Vact6 ACT6 0 PWL(0 0 352.0n 0 352.1n 1.95)
+Vact7 ACT7 0 PWL(0 0 402.0n 0 402.1n 1.95)
+Vact8 ACT8 0 PWL(0 0 452.0n 0 452.1n 1.95)
+Vact9 ACT9 0 PWL(0 0 502.0n 0 502.1n 1.95)
+Vact10 ACT10 0 PWL(0 0 552.0n 0 552.1n 1.95)
+Vact11 ACT11 0 PWL(0 0 602.0n 0 602.1n 1.95)
+Vact12 ACT12 0 PWL(0 0 652.0n 0 652.1n 1.95)
+Vact13 ACT13 0 PWL(0 0 702.0n 0 702.1n 1.95)
+Vact14 ACT14 0 PWL(0 0 752.0n 0 752.1n 1.95)
+Vact15 ACT15 0 PWL(0 0 802.0n 0 802.1n 1.95)
+X1 PRE ACT0 ACT1 ACT2 ACT3 ACT4 ACT5 ACT6 ACT7 ACT8 ACT9 ACT10 ACT11 ACT12 ACT13 ACT14 ACT15 W0 W1 W2 W3 W4 W5 W6 W7 W8 W9 W10 W11 W12 W13 W14 W15 Q3 Q2 Q1 Q0 EOC VDD VSS cim_col_adc
+.save v(pre) v(eoc) v(q3) v(q2) v(q1) v(q0) v(x1.cbl) v(x1.vdac) v(x1.clkb) v(x1.xcomp.tail) i(vvdd)
+.tran 25p 800n 0 50p uic
+.control
+  set noaskquit
+  run
+  meas tran teoc_0 WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+  meas tran q3_0 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+  meas tran q2_0 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+  meas tran q1_0 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+  meas tran q0_0 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=10.025n
+  meas tran tclkb_0 WHEN v(x1.clkb)=0.975 FALL=1 TD=10.025n
+  let tcbl_0 = tclkb_0 - 0.15e-9
+  meas tran cbl_0 FIND v(x1.cbl) AT=tcbl_0
+  meas tran vdac_0 FIND v(x1.vdac) AT=49.0n
+  meas tran i_0 AVG i(vvdd) FROM=0.0n TO=50.0n
+  meas tran teoc_1 WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+  meas tran q3_1 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+  meas tran q2_1 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+  meas tran q1_1 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+  meas tran q0_1 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=60.025n
+  meas tran tclkb_1 WHEN v(x1.clkb)=0.975 FALL=1 TD=60.025n
+  let tcbl_1 = tclkb_1 - 0.15e-9
+  meas tran cbl_1 FIND v(x1.cbl) AT=tcbl_1
+  meas tran vdac_1 FIND v(x1.vdac) AT=99.0n
+  meas tran i_1 AVG i(vvdd) FROM=50.0n TO=100.0n
+  meas tran teoc_2 WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+  meas tran q3_2 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+  meas tran q2_2 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+  meas tran q1_2 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+  meas tran q0_2 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=110.025n
+  meas tran tclkb_2 WHEN v(x1.clkb)=0.975 FALL=1 TD=110.025n
+  let tcbl_2 = tclkb_2 - 0.15e-9
+  meas tran cbl_2 FIND v(x1.cbl) AT=tcbl_2
+  meas tran vdac_2 FIND v(x1.vdac) AT=149.0n
+  meas tran i_2 AVG i(vvdd) FROM=100.0n TO=150.0n
+  meas tran teoc_3 WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+  meas tran q3_3 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+  meas tran q2_3 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+  meas tran q1_3 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+  meas tran q0_3 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=160.025n
+  meas tran tclkb_3 WHEN v(x1.clkb)=0.975 FALL=1 TD=160.025n
+  let tcbl_3 = tclkb_3 - 0.15e-9
+  meas tran cbl_3 FIND v(x1.cbl) AT=tcbl_3
+  meas tran vdac_3 FIND v(x1.vdac) AT=199.0n
+  meas tran i_3 AVG i(vvdd) FROM=150.0n TO=200.0n
+  meas tran teoc_4 WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+  meas tran q3_4 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+  meas tran q2_4 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+  meas tran q1_4 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+  meas tran q0_4 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=210.025n
+  meas tran tclkb_4 WHEN v(x1.clkb)=0.975 FALL=1 TD=210.025n
+  let tcbl_4 = tclkb_4 - 0.15e-9
+  meas tran cbl_4 FIND v(x1.cbl) AT=tcbl_4
+  meas tran vdac_4 FIND v(x1.vdac) AT=249.0n
+  meas tran i_4 AVG i(vvdd) FROM=200.0n TO=250.0n
+  meas tran teoc_5 WHEN v(eoc)=0.975 RISE=1 TD=260.025n
+  meas tran q3_5 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=260.025n
+  meas tran q2_5 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=260.025n
+  meas tran q1_5 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=260.025n
+  meas tran q0_5 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=260.025n
+  meas tran tclkb_5 WHEN v(x1.clkb)=0.975 FALL=1 TD=260.025n
+  let tcbl_5 = tclkb_5 - 0.15e-9
+  meas tran cbl_5 FIND v(x1.cbl) AT=tcbl_5
+  meas tran vdac_5 FIND v(x1.vdac) AT=299.0n
+  meas tran i_5 AVG i(vvdd) FROM=250.0n TO=300.0n
+  meas tran teoc_6 WHEN v(eoc)=0.975 RISE=1 TD=310.025n
+  meas tran q3_6 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=310.025n
+  meas tran q2_6 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=310.025n
+  meas tran q1_6 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=310.025n
+  meas tran q0_6 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=310.025n
+  meas tran tclkb_6 WHEN v(x1.clkb)=0.975 FALL=1 TD=310.025n
+  let tcbl_6 = tclkb_6 - 0.15e-9
+  meas tran cbl_6 FIND v(x1.cbl) AT=tcbl_6
+  meas tran vdac_6 FIND v(x1.vdac) AT=349.0n
+  meas tran i_6 AVG i(vvdd) FROM=300.0n TO=350.0n
+  meas tran teoc_7 WHEN v(eoc)=0.975 RISE=1 TD=360.025n
+  meas tran q3_7 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=360.025n
+  meas tran q2_7 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=360.025n
+  meas tran q1_7 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=360.025n
+  meas tran q0_7 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=360.025n
+  meas tran tclkb_7 WHEN v(x1.clkb)=0.975 FALL=1 TD=360.025n
+  let tcbl_7 = tclkb_7 - 0.15e-9
+  meas tran cbl_7 FIND v(x1.cbl) AT=tcbl_7
+  meas tran vdac_7 FIND v(x1.vdac) AT=399.0n
+  meas tran i_7 AVG i(vvdd) FROM=350.0n TO=400.0n
+  meas tran teoc_8 WHEN v(eoc)=0.975 RISE=1 TD=410.025n
+  meas tran q3_8 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=410.025n
+  meas tran q2_8 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=410.025n
+  meas tran q1_8 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=410.025n
+  meas tran q0_8 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=410.025n
+  meas tran tclkb_8 WHEN v(x1.clkb)=0.975 FALL=1 TD=410.025n
+  let tcbl_8 = tclkb_8 - 0.15e-9
+  meas tran cbl_8 FIND v(x1.cbl) AT=tcbl_8
+  meas tran vdac_8 FIND v(x1.vdac) AT=449.0n
+  meas tran i_8 AVG i(vvdd) FROM=400.0n TO=450.0n
+  meas tran teoc_9 WHEN v(eoc)=0.975 RISE=1 TD=460.025n
+  meas tran q3_9 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=460.025n
+  meas tran q2_9 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=460.025n
+  meas tran q1_9 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=460.025n
+  meas tran q0_9 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=460.025n
+  meas tran tclkb_9 WHEN v(x1.clkb)=0.975 FALL=1 TD=460.025n
+  let tcbl_9 = tclkb_9 - 0.15e-9
+  meas tran cbl_9 FIND v(x1.cbl) AT=tcbl_9
+  meas tran vdac_9 FIND v(x1.vdac) AT=499.0n
+  meas tran i_9 AVG i(vvdd) FROM=450.0n TO=500.0n
+  meas tran teoc_10 WHEN v(eoc)=0.975 RISE=1 TD=510.025n
+  meas tran q3_10 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=510.025n
+  meas tran q2_10 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=510.025n
+  meas tran q1_10 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=510.025n
+  meas tran q0_10 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=510.025n
+  meas tran tclkb_10 WHEN v(x1.clkb)=0.975 FALL=1 TD=510.025n
+  let tcbl_10 = tclkb_10 - 0.15e-9
+  meas tran cbl_10 FIND v(x1.cbl) AT=tcbl_10
+  meas tran vdac_10 FIND v(x1.vdac) AT=549.0n
+  meas tran i_10 AVG i(vvdd) FROM=500.0n TO=550.0n
+  meas tran teoc_11 WHEN v(eoc)=0.975 RISE=1 TD=560.025n
+  meas tran q3_11 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=560.025n
+  meas tran q2_11 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=560.025n
+  meas tran q1_11 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=560.025n
+  meas tran q0_11 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=560.025n
+  meas tran tclkb_11 WHEN v(x1.clkb)=0.975 FALL=1 TD=560.025n
+  let tcbl_11 = tclkb_11 - 0.15e-9
+  meas tran cbl_11 FIND v(x1.cbl) AT=tcbl_11
+  meas tran vdac_11 FIND v(x1.vdac) AT=599.0n
+  meas tran i_11 AVG i(vvdd) FROM=550.0n TO=600.0n
+  meas tran teoc_12 WHEN v(eoc)=0.975 RISE=1 TD=610.025n
+  meas tran q3_12 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=610.025n
+  meas tran q2_12 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=610.025n
+  meas tran q1_12 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=610.025n
+  meas tran q0_12 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=610.025n
+  meas tran tclkb_12 WHEN v(x1.clkb)=0.975 FALL=1 TD=610.025n
+  let tcbl_12 = tclkb_12 - 0.15e-9
+  meas tran cbl_12 FIND v(x1.cbl) AT=tcbl_12
+  meas tran vdac_12 FIND v(x1.vdac) AT=649.0n
+  meas tran i_12 AVG i(vvdd) FROM=600.0n TO=650.0n
+  meas tran teoc_13 WHEN v(eoc)=0.975 RISE=1 TD=660.025n
+  meas tran q3_13 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=660.025n
+  meas tran q2_13 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=660.025n
+  meas tran q1_13 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=660.025n
+  meas tran q0_13 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=660.025n
+  meas tran tclkb_13 WHEN v(x1.clkb)=0.975 FALL=1 TD=660.025n
+  let tcbl_13 = tclkb_13 - 0.15e-9
+  meas tran cbl_13 FIND v(x1.cbl) AT=tcbl_13
+  meas tran vdac_13 FIND v(x1.vdac) AT=699.0n
+  meas tran i_13 AVG i(vvdd) FROM=650.0n TO=700.0n
+  meas tran teoc_14 WHEN v(eoc)=0.975 RISE=1 TD=710.025n
+  meas tran q3_14 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=710.025n
+  meas tran q2_14 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=710.025n
+  meas tran q1_14 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=710.025n
+  meas tran q0_14 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=710.025n
+  meas tran tclkb_14 WHEN v(x1.clkb)=0.975 FALL=1 TD=710.025n
+  let tcbl_14 = tclkb_14 - 0.15e-9
+  meas tran cbl_14 FIND v(x1.cbl) AT=tcbl_14
+  meas tran vdac_14 FIND v(x1.vdac) AT=749.0n
+  meas tran i_14 AVG i(vvdd) FROM=700.0n TO=750.0n
+  meas tran teoc_15 WHEN v(eoc)=0.975 RISE=1 TD=760.025n
+  meas tran q3_15 FIND v(q3) WHEN v(eoc)=0.975 RISE=1 TD=760.025n
+  meas tran q2_15 FIND v(q2) WHEN v(eoc)=0.975 RISE=1 TD=760.025n
+  meas tran q1_15 FIND v(q1) WHEN v(eoc)=0.975 RISE=1 TD=760.025n
+  meas tran q0_15 FIND v(q0) WHEN v(eoc)=0.975 RISE=1 TD=760.025n
+  meas tran tclkb_15 WHEN v(x1.clkb)=0.975 FALL=1 TD=760.025n
+  let tcbl_15 = tclkb_15 - 0.15e-9
+  meas tran cbl_15 FIND v(x1.cbl) AT=tcbl_15
+  meas tran vdac_15 FIND v(x1.vdac) AT=799.0n
+  meas tran i_15 AVG i(vvdd) FROM=750.0n TO=800.0n
+  quit
+.endc
+.end

@@ -1,0 +1,857 @@
+VERSION 5.7 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+
+MACRO cim_bank_16x4
+  CLASS BLOCK ;
+  FOREIGN cim_bank_16x4 0.000 0.000 ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 461.170 BY 137.760 ;
+  SYMMETRY X Y ;
+  PIN PRE
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 235.910 0.000 236.230 1.200 ;
+    END
+  END PRE
+  PIN ACT0
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 238.670 0.000 238.990 1.200 ;
+    END
+  END ACT0
+  PIN ACT1
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 244.190 0.000 244.510 1.200 ;
+    END
+  END ACT1
+  PIN ACT2
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 249.710 0.000 250.030 1.200 ;
+    END
+  END ACT2
+  PIN ACT3
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 255.230 0.000 255.550 1.200 ;
+    END
+  END ACT3
+  PIN ACT4
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 261.210 0.000 261.530 1.200 ;
+    END
+  END ACT4
+  PIN ACT5
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 266.730 0.000 267.050 1.200 ;
+    END
+  END ACT5
+  PIN ACT6
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 272.250 0.000 272.570 1.200 ;
+    END
+  END ACT6
+  PIN ACT7
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 277.770 0.000 278.090 1.200 ;
+    END
+  END ACT7
+  PIN ACT8
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 283.290 0.000 283.610 1.200 ;
+    END
+  END ACT8
+  PIN ACT9
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 288.810 0.000 289.130 1.200 ;
+    END
+  END ACT9
+  PIN ACT10
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 294.330 0.000 294.650 1.200 ;
+    END
+  END ACT10
+  PIN ACT11
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 299.850 0.000 300.170 1.200 ;
+    END
+  END ACT11
+  PIN ACT12
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 305.370 0.000 305.690 1.200 ;
+    END
+  END ACT12
+  PIN ACT13
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 310.890 0.000 311.210 1.200 ;
+    END
+  END ACT13
+  PIN ACT14
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 316.410 0.000 316.730 1.200 ;
+    END
+  END ACT14
+  PIN ACT15
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 322.390 0.000 322.710 1.200 ;
+    END
+  END ACT15
+  PIN C0_W0
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 13.270 0.000 13.590 1.200 ;
+    END
+  END C0_W0
+  PIN C0_W1
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 18.790 0.000 19.110 1.200 ;
+    END
+  END C0_W1
+  PIN C0_W2
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 24.310 0.000 24.630 1.200 ;
+    END
+  END C0_W2
+  PIN C0_W3
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 30.290 0.000 30.610 1.200 ;
+    END
+  END C0_W3
+  PIN C0_W4
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 35.810 0.000 36.130 1.200 ;
+    END
+  END C0_W4
+  PIN C0_W5
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 41.330 0.000 41.650 1.200 ;
+    END
+  END C0_W5
+  PIN C0_W6
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 46.850 0.000 47.170 1.200 ;
+    END
+  END C0_W6
+  PIN C0_W7
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 52.370 0.000 52.690 1.200 ;
+    END
+  END C0_W7
+  PIN C0_W8
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 57.890 0.000 58.210 1.200 ;
+    END
+  END C0_W8
+  PIN C0_W9
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 63.410 0.000 63.730 1.200 ;
+    END
+  END C0_W9
+  PIN C0_W10
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 68.930 0.000 69.250 1.200 ;
+    END
+  END C0_W10
+  PIN C0_W11
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 74.450 0.000 74.770 1.200 ;
+    END
+  END C0_W11
+  PIN C0_W12
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 79.970 0.000 80.290 1.200 ;
+    END
+  END C0_W12
+  PIN C0_W13
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 85.490 0.000 85.810 1.200 ;
+    END
+  END C0_W13
+  PIN C0_W14
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 91.470 0.000 91.790 1.200 ;
+    END
+  END C0_W14
+  PIN C0_W15
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 96.990 0.000 97.310 1.200 ;
+    END
+  END C0_W15
+  PIN C1_W0
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 127.350 0.000 127.670 1.200 ;
+    END
+  END C1_W0
+  PIN C1_W1
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 132.870 0.000 133.190 1.200 ;
+    END
+  END C1_W1
+  PIN C1_W2
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 138.390 0.000 138.710 1.200 ;
+    END
+  END C1_W2
+  PIN C1_W3
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 144.370 0.000 144.690 1.200 ;
+    END
+  END C1_W3
+  PIN C1_W4
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 149.890 0.000 150.210 1.200 ;
+    END
+  END C1_W4
+  PIN C1_W5
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 155.410 0.000 155.730 1.200 ;
+    END
+  END C1_W5
+  PIN C1_W6
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 160.930 0.000 161.250 1.200 ;
+    END
+  END C1_W6
+  PIN C1_W7
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 166.450 0.000 166.770 1.200 ;
+    END
+  END C1_W7
+  PIN C1_W8
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 171.970 0.000 172.290 1.200 ;
+    END
+  END C1_W8
+  PIN C1_W9
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 177.490 0.000 177.810 1.200 ;
+    END
+  END C1_W9
+  PIN C1_W10
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 183.010 0.000 183.330 1.200 ;
+    END
+  END C1_W10
+  PIN C1_W11
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 188.530 0.000 188.850 1.200 ;
+    END
+  END C1_W11
+  PIN C1_W12
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 194.050 0.000 194.370 1.200 ;
+    END
+  END C1_W12
+  PIN C1_W13
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 199.570 0.000 199.890 1.200 ;
+    END
+  END C1_W13
+  PIN C1_W14
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 205.550 0.000 205.870 1.200 ;
+    END
+  END C1_W14
+  PIN C1_W15
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 211.070 0.000 211.390 1.200 ;
+    END
+  END C1_W15
+  PIN C2_W0
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 241.430 0.000 241.750 1.200 ;
+    END
+  END C2_W0
+  PIN C2_W1
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 246.950 0.000 247.270 1.200 ;
+    END
+  END C2_W1
+  PIN C2_W2
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 252.470 0.000 252.790 1.200 ;
+    END
+  END C2_W2
+  PIN C2_W3
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 258.450 0.000 258.770 1.200 ;
+    END
+  END C2_W3
+  PIN C2_W4
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 263.970 0.000 264.290 1.200 ;
+    END
+  END C2_W4
+  PIN C2_W5
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 269.490 0.000 269.810 1.200 ;
+    END
+  END C2_W5
+  PIN C2_W6
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 275.010 0.000 275.330 1.200 ;
+    END
+  END C2_W6
+  PIN C2_W7
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 280.530 0.000 280.850 1.200 ;
+    END
+  END C2_W7
+  PIN C2_W8
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 286.050 0.000 286.370 1.200 ;
+    END
+  END C2_W8
+  PIN C2_W9
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 291.570 0.000 291.890 1.200 ;
+    END
+  END C2_W9
+  PIN C2_W10
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 297.090 0.000 297.410 1.200 ;
+    END
+  END C2_W10
+  PIN C2_W11
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 302.610 0.000 302.930 1.200 ;
+    END
+  END C2_W11
+  PIN C2_W12
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 308.130 0.000 308.450 1.200 ;
+    END
+  END C2_W12
+  PIN C2_W13
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 313.650 0.000 313.970 1.200 ;
+    END
+  END C2_W13
+  PIN C2_W14
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 319.630 0.000 319.950 1.200 ;
+    END
+  END C2_W14
+  PIN C2_W15
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 325.150 0.000 325.470 1.200 ;
+    END
+  END C2_W15
+  PIN C3_W0
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 355.510 0.000 355.830 1.200 ;
+    END
+  END C3_W0
+  PIN C3_W1
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 361.030 0.000 361.350 1.200 ;
+    END
+  END C3_W1
+  PIN C3_W2
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 366.550 0.000 366.870 1.200 ;
+    END
+  END C3_W2
+  PIN C3_W3
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 372.530 0.000 372.850 1.200 ;
+    END
+  END C3_W3
+  PIN C3_W4
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 378.050 0.000 378.370 1.200 ;
+    END
+  END C3_W4
+  PIN C3_W5
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 383.570 0.000 383.890 1.200 ;
+    END
+  END C3_W5
+  PIN C3_W6
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 389.090 0.000 389.410 1.200 ;
+    END
+  END C3_W6
+  PIN C3_W7
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 394.610 0.000 394.930 1.200 ;
+    END
+  END C3_W7
+  PIN C3_W8
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 400.130 0.000 400.450 1.200 ;
+    END
+  END C3_W8
+  PIN C3_W9
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 405.650 0.000 405.970 1.200 ;
+    END
+  END C3_W9
+  PIN C3_W10
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 411.170 0.000 411.490 1.200 ;
+    END
+  END C3_W10
+  PIN C3_W11
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 416.690 0.000 417.010 1.200 ;
+    END
+  END C3_W11
+  PIN C3_W12
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 422.210 0.000 422.530 1.200 ;
+    END
+  END C3_W12
+  PIN C3_W13
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 427.730 0.000 428.050 1.200 ;
+    END
+  END C3_W13
+  PIN C3_W14
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 433.710 0.000 434.030 1.200 ;
+    END
+  END C3_W14
+  PIN C3_W15
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 439.230 0.000 439.550 1.200 ;
+    END
+  END C3_W15
+  PIN C0_Q3
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 99.750 0.000 100.070 1.200 ;
+    END
+  END C0_Q3
+  PIN C0_Q2
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 102.510 0.000 102.830 1.200 ;
+    END
+  END C0_Q2
+  PIN C0_Q1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 105.270 0.000 105.590 1.200 ;
+    END
+  END C0_Q1
+  PIN C0_Q0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 108.030 0.000 108.350 1.200 ;
+    END
+  END C0_Q0
+  PIN C0_EOC
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 110.790 0.000 111.110 1.200 ;
+    END
+  END C0_EOC
+  PIN C1_Q3
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 213.830 0.000 214.150 1.200 ;
+    END
+  END C1_Q3
+  PIN C1_Q2
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 216.590 0.000 216.910 1.200 ;
+    END
+  END C1_Q2
+  PIN C1_Q1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 219.350 0.000 219.670 1.200 ;
+    END
+  END C1_Q1
+  PIN C1_Q0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 222.110 0.000 222.430 1.200 ;
+    END
+  END C1_Q0
+  PIN C1_EOC
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 224.870 0.000 225.190 1.200 ;
+    END
+  END C1_EOC
+  PIN C2_Q3
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 327.910 0.000 328.230 1.200 ;
+    END
+  END C2_Q3
+  PIN C2_Q2
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 330.670 0.000 330.990 1.200 ;
+    END
+  END C2_Q2
+  PIN C2_Q1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 333.430 0.000 333.750 1.200 ;
+    END
+  END C2_Q1
+  PIN C2_Q0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 336.190 0.000 336.510 1.200 ;
+    END
+  END C2_Q0
+  PIN C2_EOC
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 338.950 0.000 339.270 1.200 ;
+    END
+  END C2_EOC
+  PIN C3_Q3
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 441.990 0.000 442.310 1.200 ;
+    END
+  END C3_Q3
+  PIN C3_Q2
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 444.750 0.000 445.070 1.200 ;
+    END
+  END C3_Q2
+  PIN C3_Q1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 447.510 0.000 447.830 1.200 ;
+    END
+  END C3_Q1
+  PIN C3_Q0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 450.270 0.000 450.590 1.200 ;
+    END
+  END C3_Q0
+  PIN C3_EOC
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 453.030 0.000 453.350 1.200 ;
+    END
+  END C3_EOC
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    SHAPE ABUTMENT ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 44.400 461.170 47.600 ;
+    END
+  END VSS
+  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    SHAPE ABUTMENT ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 49.500 461.170 52.700 ;
+        RECT 0.000 81.800 461.170 85.000 ;
+        RECT 0.000 49.500 3.200 85.000 ;
+        RECT 457.970 49.500 461.170 85.000 ;
+    END
+  END VDD
+  OBS
+    LAYER li1 ;
+      RECT 0.000 0.000 461.170 137.760 ;
+    LAYER met1 ;
+      RECT 0.000 0.000 461.170 137.760 ;
+    LAYER met2 ;
+      RECT 0.000 1.200 461.170 137.760 ;
+    LAYER met3 ;
+      RECT 0.000 0.000 461.170 137.760 ;
+    LAYER met4 ;
+      RECT 0.000 0.000 461.170 137.760 ;
+    LAYER met5 ;
+      RECT 3.200 52.700 457.970 81.800 ;
+      RECT 0.000 85.000 461.170 137.760 ;
+  END
+END cim_bank_16x4
+
+END LIBRARY

@@ -1,0 +1,43 @@
+====================================================================================
+1. ACCURACY & SIGNAL QUALITY vs. FP32 EXPECTED OUTPUTS (16-Sample 8-Class Pattern Net)
+====================================================================================
+Execution Mode                     | Top-1 Acc   | FP32 Agree | Logit RMSE | CosSim  | SQNR    
+----------------------------------------------------------------------------------------
+FP32 Golden Reference              | 16/16 (100.0%) |  100.0%   |     0.0000 |  1.0000 |      inf
+RTL Exact INT8 CIM                 | 16/16 (100.0%) |  100.0%   |     1.3180 |  0.9685 |   6.3 dB
+RTL 5b WFS pMOS SAR + ZeroSkip     | 16/16 (100.0%) |  100.0%   |     1.3180 |  0.9685 |   6.3 dB
+RTL 6b SAR (1b-SRAM+1C Cal)        | 16/16 (100.0%) |  100.0%   |     1.3661 |  0.9512 |   6.0 dB
+RTL 10b SAR (Lumped Cal)           | 16/16 (100.0%) |  100.0%   |     1.3213 |  0.9676 |   6.3 dB
+
+Sample 0 Softmax (SFU vs FP32): true=H-Bars, FP32 P[true]=0.9963, RTL SFU P[true]=0.8438, mean abs prob err=0.0381
+
+Sample-by-sample predictions (first 8 / hardest noisy rep):
+ S True     | FP32     Exact    WFS5b    SAR6     SAR10    | FP_Logit   Ex_Log   W5_Log
+ 1 H-Bars   | H-Bars   H-Bars   H-Bars   H-Bars   H-Bars   |     6.75     3.10     3.10
+ 3 V-Bars   | V-Bars   V-Bars   V-Bars   V-Bars   V-Bars   |     6.45     3.45     3.45
+ 5 Cross    | Cross    Cross    Cross    Cross    Cross    |     6.74     3.19     3.19
+ 7 Box      | Box      Box      Box      Box      Box      |     7.02     3.67     3.67
+ 9 Diag-/   | Diag-/   Diag-/   Diag-/   Diag-/   Diag-/   |     6.97     3.54     3.54
+11 Diag-\   | Diag-\   Diag-\   Diag-\   Diag-\   Diag-\   |     7.24     4.77     4.77
+13 Corners  | Corners  Corners  Corners  Corners  Corners  |     7.35     3.18     3.18
+15 Checker  | Checker  Checker  Checker  Checker  Checker  |     6.43     3.54     3.54
+
+====================================================================================
+2. PRELOADED-WEIGHT PERFORMANCE & ENERGY COMPARISON (2-Layer 16x16 MLP, 1024 Ops/Inf)
+====================================================================================
+Measured RTL cycles/inf (W1/W2 preloaded): Exact=811.5 | WFS5b+ZSkip=1309.5 (128.0/128 planes active) | SAR6=1819.5 | SAR10=955.5
+Platform (16x16 Workload, Batch=1)       | Latency/Inf | Throughput  | Energy/Inf | Eff (TOPS/W)
+----------------------------------------------------------------------------------------------
+CIM-TPU (RTL Exact @ 100 MHz, 130nm)     |     8.12 us |   0.13 GOPS |    ~1.0 nJ |  ~1.0 TOPS/W
+CIM-TPU (5b WFS pMOS+ZSkip @100MS/s)     |    13.10 us |   0.08 GOPS |    9.62 nJ |  0.11 TOPS/W
+CIM-TPU (6b SAR 1b-SRAM @ 50MS/s, 130nm) |    18.20 us |   0.06 GOPS |   19.34 nJ |  0.05 TOPS/W
+CIM-TPU (10b SAR v11a @ 25MS/s, 130nm)   |     9.55 us |   0.11 GOPS |    8.46 nJ |  0.12 TOPS/W
+Iso-Scale 16x16 GPU Slice (1.5GHz, 7nm)  | ~0.15-0.40us* | ~2.5-6.8GOPS | ~20-60 nJ* |  ~0.02-0.05*
+Edge GPU (Jetson-class, B=1, ~10 W)      |  ~8-20 us** |  ~0.05 GOPS | ~80,000 nJ |   ~0.00001**
+Desktop GPU (RTX-class, B=1, ~80 W idle) | ~10-25 us** |  ~0.04 GOPS | ~800,000nJ |  ~0.000001**
+Desktop GPU (Batched B=4096 INT8 Tensor) | ~0.001 us/inf |   ~660 TOPS |    ~0.7 nJ |  ~1.5 TOPS/W
+*Iso-scale GPU slice must still read 512 B weights from SRAM/L1 per layer unless register-pinned.
+**Real GPUs at Batch=1 on 16x16 tiny models are 100% kernel-launch + DRAM-latency bound (~5-20 us),
+  whereas weight-stationary CIM executes directly in-memory with sub-10 nJ/inference.
+
+NN_GOLDEN_CHECK PASSED (Exact/WFS5b+ZSkip/SAR6/SAR10 Top-1=100%, WFS5b bit-exact==Exact, CosSim>=0.94)

@@ -1,0 +1,44 @@
+# 16×16 Charge-Domain CIM-RISC TPU Accelerator
+
+## 1. Architecture Overview
+- **Core (`cim_risc_core.sv`):** 5-stage in-order pipelined 32-bit RISC (`IF -> ID -> EX -> MEM -> WB`) with `EX/MEM` & `MEM/WB` forwarding, 1-cycle load-use interlock (`LW` / `CIM.RD`), branch flush in `EX`, and decoupled non-blocking `CIM.MAC` execution.
+- **CIM Array (`cim_sram_array.sv`):** `16 × 16` charge-domain SRAM storing signed weights in 8 sub-banks (`1,024` word-gated `dlclkp_4` ICG cells driving resetless `dfxtp` FFs) and 16 `int8` wordline activations, executing bit-serial capacitive charge redistribution across `INT8×INT8`, `INT4×INT4`, `INT8×INT4`, and `INT4×INT8` modes (`ST_PRECHARGE` → `ST_COMPUTE` → `ST_WAIT_ADC` → `ST_LATCH`).
+- **2D Strided DMA & Ping-Pong Scratchpads (`tpu_dma_2d.sv`):** Transfers 2D strided tiles between `EXT_MEM`, `SPAD0`, `SPAD1`, `DMEM`, and streams weights concurrently into any inactive CIM weight sub-bank (`0x3000_0b00`, `b != active_bank`, paused during `quiet_eval_en` analog integration windows), while writes to `active_bank` or activation buffer (`0x3000_1000`) stall cleanly until `!cim_busy`.
+- **Extended Vector SFU (`tpu_sfu.sv`):** Hardware engine for `GELU`, `SiLU`, `RES_ADD`, 3-pass numerically stable `Softmax` (256-entry `exp(-x)` LUT + exact Q0.15 normalization), 3-pass `LayerNorm` (64-bit variance + integer square root), and `REQUANT_I8`.
+- **16-Column `SAR_ADC10` Mixed-Signal Wrapper (`sar_adc10_col_bank.sv`):** Models per-column asynchronous `EOC` handshakes (`5/6/8/10`-bit SAR), Weight-Flip-Store (WFS) half-rail `[0..8]` unipolar 5-bit pMOS-only readout (bit-exact under an ideal ADC; analog mismatch/truncation scales with bit-plane weight), mismatch injection, and per-column `SAR_CAL_OFF` / `SAR_CAL_GAIN` trims. Software should configure `SAR CTRL` only while `cim_busy == 0` (after `cim.sync`).
+
+## 2. Custom CIM Instructions (`OP_CIM = 7'b0001011`)
+
+| Instruction | Format | `funct3` | Description |
+|---|---|---|---|
+| `cim.cfg rd, rs1, imm` | I | `000` | Writes `cim_cfg = rs1 \| imm[11:0]` (`[4:0]` shift, `[5]` unsigned_act, `[7:6]` adc_mode `00`=exact, `01`=10-bit SAR, `10`=8-bit SAR, `[8]` bit-plane zero-skip enable, `[10:9]` `prec_mode`: `00`=INT8×INT8, `01`=INT4×INT4, `10`=INT8×INT4, `11`=INT4×INT8); returns previous `cim_cfg` in `rd`. |
+| `cim.ldw rs1, rs2, grp[, bank]` | S | `001` | Loads 4 packed `int8` weights from `rs2` into `W[bank][rs1[3:0]][4*grp +: 4]` (`imm[4:2]=bank 0..7`, `imm[1:0]=grp 0..3`). |
+| `cim.lda rs1, rs2, imm` | S | `010` | Loads 4 packed `int8` activations from `rs2` into `act_buf[4*(rs1+imm)[1:0] +: 4]`. |
+| `cim.mac [accum[, bank]]` | I | `011` | Starts non-blocking 16×16 charge-domain MAC on local weight sub-bank `bank` (`imm[3:1]`, 0..7); `imm[0]` (`accum=0` clears `acc`, `1` accumulates). |
+| `cim.rd rd, rs1, imm` | I | `100` | Reads `acc[(rs1+imm)[3:0]]` (stalls automatically if `cim_busy==1`). If `imm[5]==1`, shifts by `cim_cfg[4:0]` and clamps to `[-128, 127]`. |
+| `cim.act.<fn> rd, rs1[, rs2]` | R | `101` | 1-cycle `EX`-stage op (`relu`, `relu_clamp`, `clamp_i8`, `requant_i8`, `pack4`); runs at 1 CPI even while `cim_busy==1`. |
+| `cim.sync` | I | `110` | Pipeline barrier waiting until `cim_busy == 0`. |
+
+## 3. SoC Memory & MMIO Map
+
+| Base Address | Block | Key Offsets |
+|---|---|---|
+| `0x0000_0000` | `DMEM` (4 KB) | Local scalar/stack SRAM |
+| `0x1000_0000` | `EXT_MEM` (16 KB) | Backing external memory model |
+| `0x2000_0000` | `SPAD0` (1 KB) | Ping-pong scratchpad bank 0 |
+| `0x2000_1000` | `SPAD1` (1 KB) | Ping-pong scratchpad bank 1 |
+| `0x3000_0000` | CIM Direct Stream | `0x3000_0brg` = Weight sub-bank `b` (`dst[10:8]`, 0..7), row `r` (`dst[7:4]`), group `g` (`dst[3:2]`) (concurrently accepted for inactive sub-banks `b != active_bank` outside `quiet_eval_en` analog integration windows; active-bank weight writes stall while `cim_busy`); `0x3000_100g` = Activation group `g` (accepted while `!cim_busy`) |
+| `0x4000_0000` | `tpu_dma_2d` | `+0x00` SRC, `+0x04` DST, `+0x08` `{rows, row_words}`, `+0x0C` SRC_STRIDE, `+0x10` DST_STRIDE, `+0x14` CTRL/STAT, `+0x18` BANK_SWAP |
+| `0x4000_0100` | `tpu_sfu` | `+0x00` SRC_A, `+0x04` SRC_B, `+0x08` DST, `+0x0C` LEN, `+0x10` PARAM, `+0x14` CTRL/STAT (`{op[2:0],start}`), `+0x18` STAT0, `+0x1C` STAT1 |
+| `0x4000_0200` | `sar_adc10_col_bank` / `cim_sar_mmio_ctrl` | `+0x00` CTRL (`[0]` en, `[1]` cal, `[2]` mism, `[3]` bitsliced_1b, `[7:4]` lat, `[11:8]` adc_bits `5/6/8/10`, `[12]` wfs_enable, `[13]` `fast_eval_1cyc`, `[14]` `quiet_eval_en`), `+0x04` EOC_STAT, `+0x40..7C` `CAL_OFF[c]`, `+0x80..BC` `CAL_GAIN[c]`, `+0xC0..FC` `CODE[c]` |
+| `0x4000_0300` | Physical CIM Status | Read: `[15:0]` `phys_timeout_sticky`, `[16]` `phys_cim_busy`, `[17]` `USE_PHYS_CIM_BANK`; Write: W1C clear `phys_timeout_sticky` mask (`wdata[15:0]`) |
+
+## 4. Build & Simulate Both Testbenches (`iverilog -g2012`)
+```bash
+python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex
+python3 tools/asm.py programs/test_tpu_full.s -o sim/prog_tpu.hex
+
+iverilog -g2012 -o sim/cim_soc.vvp -f rtl_files.f tb/tb_cim_soc.sv && vvp sim/cim_soc.vvp
+iverilog -g2012 -o sim/tpu_soc.vvp -f rtl_files.f tb/tb_tpu_soc.sv && vvp sim/tpu_soc.vvp
+```
+`rtl_files.f` (repo root) lists the RTL, OpenRAM models and analog macro behavioural models in compile order.
