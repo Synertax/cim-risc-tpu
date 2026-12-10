@@ -131,6 +131,10 @@ Analog and physical flows need the [IIC-OSIC-TOOLS](https://github.com/iic-jku/I
 - **OpenRAM timing models** are typical-corner only.
 - **Global 2× crosstalk stress** fails by 2.9 ns (realistic analog-boundary stress passes).
 
+## License
+
+Released under the [Apache License 2.0](LICENSE). The SkyWater SKY130 PDK and the OpenRAM memory models it builds on carry their own open-source licenses.
+
 ## Tools
 
 Yosys · OpenROAD (OpenRCX, OpenSTA, PSM) · LibreLane · Magic · KLayout · Netgen · ngspice · xschem · Icarus Verilog · cocotb · SymbiYosys · OpenRAM · Python
