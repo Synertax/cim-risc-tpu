@@ -5,21 +5,28 @@
 //              Wrapper instantiating 4x committee-verified Sky130A Hard IP
 //              macros (cim_bank_16x4 -> 16 columns x 16 rows).
 //
-// Silicon & Committee Signoff Rules Enforced (28.0 ns SoC Clock):
-//   1. ST_PRE   (1 cycle = 28.0 ns): PRE=1 (>= 4.50 ns min_pulse_width_high),
-//      latches ACT[15:0] & W[255:0] (>= 1.05 ns setup before PRE falling edge).
-//   2. ST_EVAL0 + ST_EVAL1 (2 cycles = 56.0 ns): PRE=0 (>= 28.70 ns
-//      min_pulse_width_low), ACT & W held 100% frozen (84.0 ns total PRE=0
-//      window >> 28.10 ns hold_falling; zero unlatched bitcell CBL corruption).
-//   3. Non-Overlapping Capture + Rearm (Eliminates Same-Edge PRE^ Clear Race):
-//      - On ST_EVAL1 -> ST_REARM (56.0 ns > 27.60 ns worst-case ss +5sigma t_EOC):
-//        captures Q[3:0] for every column with EOC=1 (clamping EOC=0 stalled
-//        columns to 4'd15 with timeout_vec[c]=1) while KEEPING PRE=0!
-//      - On ST_REARM -> ST_IDLE (+28.0 ns later): drives PRE<=1'b1 and pulses
-//        done<=1'b1, providing a full +28.0 ns non-overlapping guardband
-//        between capture and the PRE rising async clear arc.
-//   4. Dedicated High-Drive Buffer Trees (SYNTHESIS):
-//      - PRE: pre_r -> clkbuf_8 root -> 4x per-bank clkbuf_4 (0.085 pF/bank,
+// One plane takes 3 cycles, and a new one can start on the edge that ends the
+// last. Times in ns at the 28.0 ns SoC clock:
+//
+//            0             28            56            84 = 0 of the next plane
+//   state    |   ST_PRE    |  ST_EVAL0   |  ST_EVAL1   |
+//   PRE      _______/~~~~~~\__________________________________/~~~~~~\____
+//                   14                                        98
+//   ACT, W   X================== held =================X
+//   Q, EOC                       converting      valid X captured, then cleared after 98
+//
+// Silicon & Committee Signoff Rules Enforced (limits are the macro's slow corner):
+//   1. PRE high for half a cycle, 14.0 ns (>= 4.50 ns min_pulse_width_high).
+//   2. ACT[15:0] & W[255:0] load 28.0 ns before PRE falls (>= 1.05 ns setup) and
+//      hold for 56.0 ns after it (>= 28.10 ns hold_falling), so the unlatched
+//      bitcells never see them move during a conversion.
+//   3. Q and EOC are captured 56.0 ns after PRE falls (> 27.60 ns worst-case ss
+//      +5sigma t_EOC). A column without EOC reads 4'd15 with timeout_vec[c]=1.
+//   4. Non-overlapping capture and clear: PRE rising clears Q and EOC, in as
+//      little as 0.52 ns in the fast corner. It rises 14.0 ns after the edge that
+//      captures them, so the clear cannot race the capture flops.
+//   5. Dedicated High-Drive Buffer Trees (SYNTHESIS):
+//      - PRE: and2b_4 gate -> clkbuf_8 root -> 4x per-bank clkbuf_4 (0.085 pF/bank,
 //        < 0.30 ns slew << 1.00 ns PRE max_transition).
 //      - ACT[15:0]: act_r[r] -> 4x per-bank buf_4 (0.055 pF/bank,
 //        < 0.25 ns slew << 1.50 ns max_transition).
@@ -28,25 +35,26 @@ module cim_analog_16x16_wrap (
     input  logic         clk,
     input  logic         rst_n,
 
-    input  logic         start,          // 1-cycle start pulse when !busy
+    input  logic         start,          // Convert act_in / w_in_flat. Taken when ready is high
     input  logic [15:0]  act_in,         // 16-row 1-bit activation plane
     input  logic [255:0] w_in_flat,      // 16 cols x 16 rows WFS-encoded weights (col c = [c*16 +: 16])
 
+    output logic         ready,          // Idle, or in the last cycle of a conversion
     output logic         busy,
-    output logic         done,           // 1-cycle completion pulse (ST_REARM -> ST_IDLE)
-    output logic         eval_done,      // High during ST_REARM (Q/timeout_vec latched, PRE=0)
-    output logic         eval_quiet,     // High during ST_EVAL0 / ST_EVAL1 integration window
+    output logic         done,           // 1-cycle pulse: use q_out_flat / timeout_vec now. Only while ready
+    output logic         eval_quiet,     // This cycle ends on an edge that should be free of digital switching
     output logic [63:0]  q_out_flat,     // 16 cols x 4-bit quantized ADC code (col c = [c*4 +: 4])
     output logic [15:0]  timeout_vec     // 1 per column that hit EOC timeout clamp
 );
-    localparam logic [2:0] ST_IDLE  = 3'd0;
-    localparam logic [2:0] ST_PRE   = 3'd1;
-    localparam logic [2:0] ST_EVAL0 = 3'd2;
-    localparam logic [2:0] ST_EVAL1 = 3'd3;
-    localparam logic [2:0] ST_REARM = 3'd4;
+    localparam logic [1:0] ST_IDLE  = 2'd0;
+    localparam logic [1:0] ST_PRE   = 2'd1;
+    localparam logic [1:0] ST_EVAL0 = 2'd2;
+    localparam logic [1:0] ST_EVAL1 = 2'd3;
 
-    (* fsm_encoding = "binary" *) logic [2:0] state;
+    (* fsm_encoding = "binary" *) logic [1:0] state;
     logic         pre_r;
+    logic         pre_guard_r;
+    logic         q_valid;
     logic [15:0]  act_r;
     logic [255:0] w_r;
 
@@ -55,21 +63,39 @@ module cim_analog_16x16_wrap (
     wire [63:0] bank_q_flat;
     wire [15:0] bank_eoc;
 
-    assign busy       = (state != ST_IDLE);
-    assign eval_done  = (state == ST_REARM);
+    assign ready = (state == ST_IDLE) || (state == ST_EVAL1);
+    assign busy  = (state != ST_IDLE);
+    assign done  = q_valid && ready;
     // Gate digital clocks on the edge where PRE falls (ending ST_PRE) and on the
     // mid-integration edge (ending ST_EVAL0) so integration runs silently.
-    assign eval_quiet = (state == ST_PRE) || (state == ST_EVAL0);
+    assign eval_quiet = !ready;
+
+    // -------------------------------------------------------------------------
+    // PRE falls with pre_r but rises half a cycle later, when pre_guard_r lets
+    // go. The two switch on opposite clock edges, so the gate cannot glitch.
+    // -------------------------------------------------------------------------
+    always_ff @(negedge clk or negedge rst_n) begin
+        if (!rst_n) pre_guard_r <= 1'b0;
+        else        pre_guard_r <= !pre_r;
+    end
 
     // -------------------------------------------------------------------------
     // Dedicated High-Drive PRE & ACT[15:0] Buffer Trees (Zero Slew/Cap DRVs)
     // -------------------------------------------------------------------------
+    (* keep *) wire pre_gated;
 `ifdef SYNTHESIS
     (* keep *) wire pre_root_buf;
+    (* keep *) sky130_fd_sc_hd__and2b_4 u_pre_gate (
+        .A_N (pre_guard_r),
+        .B   (pre_r),
+        .X   (pre_gated)
+    );
     (* keep *) sky130_fd_sc_hd__clkbuf_8 u_pre_root_buf (
-        .A (pre_r),
+        .A (pre_gated),
         .X (pre_root_buf)
     );
+`else
+    assign pre_gated = pre_r && !pre_guard_r;
 `endif
 
     // -------------------------------------------------------------------------
@@ -96,7 +122,7 @@ module cim_analog_16x16_wrap (
                 );
             end
 `else
-            assign bank_pre[gb] = pre_r;
+            assign bank_pre[gb] = pre_gated;
             assign bank_act_flat[gb*16 +: 16] = act_r;
 `endif
 
@@ -147,10 +173,10 @@ module cim_analog_16x16_wrap (
     endgenerate
 
     logic load_en;
-    assign load_en = (state == ST_IDLE) && start;
+    assign load_en = ready && start;
 
     // -------------------------------------------------------------------------
-    // Synchronous Precharge / 2-Cycle Eval / Non-Overlapping Capture & Rearm FSM
+    // Synchronous Precharge / 2-Cycle Eval / Capture FSM
     // -------------------------------------------------------------------------
     integer c;
     always_ff @(posedge clk or negedge rst_n) begin
@@ -159,37 +185,31 @@ module cim_analog_16x16_wrap (
             pre_r       <= 1'b1;
             act_r       <= 16'd0;
             w_r         <= 256'd0;
-            done        <= 1'b0;
+            q_valid     <= 1'b0;
             q_out_flat  <= 64'd0;
             timeout_vec <= 16'd0;
         end else begin
-            done <= 1'b0;
             if (load_en) begin
                 act_r <= act_in;
                 w_r   <= w_in_flat;
             end
+            if (ready) q_valid <= (state == ST_EVAL1);
+
             case (state)
                 ST_IDLE: begin
-                    pre_r <= 1'b1;
-                    if (start) begin
-                        state <= ST_PRE;
-                    end
+                    if (start) state <= ST_PRE;
                 end
 
-                // Hold PRE=1 for 1 full 28 ns cycle with settled ACT/W -> satisfies min_pulse_width_high & setup_falling
                 ST_PRE: begin
                     pre_r <= 1'b0;
                     state <= ST_EVAL0;
                 end
 
-                // Eval cycle 1 (28 ns of PRE=0; ACT/W strictly frozen)
                 ST_EVAL0: begin
-                    pre_r <= 1'b0;
                     state <= ST_EVAL1;
                 end
 
-                // Eval cycle 2 end (56 ns elapsed > 27.60 ns worst-case ss +5sigma t_EOC):
-                // Capture Q & EOC while KEEPING PRE=0 (zero same-edge PRE^ async clear race!)
+                // Capture Q & EOC. PRE is still low and stays low for another half cycle.
                 ST_EVAL1: begin
                     for (c = 0; c < 16; c = c + 1) begin
 `ifndef SYNTHESIS
@@ -206,20 +226,8 @@ module cim_analog_16x16_wrap (
                             timeout_vec[c]       <= 1'b1;
                         end
                     end
-                    pre_r <= 1'b0;
-                    state <= ST_REARM;
-                end
-
-                // Non-overlapping PRE^ rearm (+28 ns after capture): assert PRE=1 and pulse done
-                ST_REARM: begin
                     pre_r <= 1'b1;
-                    done  <= 1'b1;
-                    state <= ST_IDLE;
-                end
-
-                default: begin
-                    pre_r <= 1'b1;
-                    state <= ST_IDLE;
+                    state <= start ? ST_PRE : ST_IDLE;
                 end
             endcase
         end

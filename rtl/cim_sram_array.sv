@@ -13,6 +13,9 @@
 //              - Real 4x cim_bank_16x4 physical analog array via
 //                cim_analog_16x16_wrap when USE_PHYS_CIM_BANK = 1, with sticky
 //                software-visible timeout status (MMIO 0x4000_0300)
+//              - Overlapped analog planes, 3 cycles each: an INT8xINT8 MAC keeps
+//                cim_busy high for 194 cycles (1 to load the first of 64 planes,
+//                64 x 3, and 1 to add the last one)
 // =============================================================================
 module cim_sram_array #(
     parameter bit USE_PHYS_CIM_BANK = 1'b0
@@ -82,7 +85,7 @@ module cim_sram_array #(
     logic               sar_en_latched;
     logic               bitsliced_latched;
     logic               wfs_latched;
-    logic [4:0]         act_pop_r;
+    logic [4:0]         act_pop_r;      // Popcount of the activation plane in the ADCs
 
     always @* begin
         case (cfg_latched[10:9])
@@ -98,11 +101,10 @@ module cim_sram_array #(
 
     // Physical 4x cim_bank_16x4 analog array interface (active when USE_PHYS_CIM_BANK=1 & WFS 1b mode)
     logic         phys_start;
-    logic [15:0]  phys_act_plane;
+    logic         phys_ready;
     logic [255:0] phys_w_plane;
     logic         phys_busy;
     logic         phys_done;
-    logic         phys_eval_done;
     logic [63:0]  phys_q_flat;
     logic [15:0]  phys_timeout_vec;
     logic         use_phys_active;
@@ -163,16 +165,45 @@ module cim_sram_array #(
     logic                skip_w_plane;
     logic                do_acc_clr;
     logic                do_compute;
+    logic                do_capture;
     logic                adc_ready;
     logic                do_adc_acc;
 
     assign w_plane_nz     = |w_col_nz_vec;
     assign skip_act_plane = cfg_latched[8] && !act_plane_nz;
     assign skip_w_plane   = cfg_latched[8] && sar_en_latched && bitsliced_latched && !w_plane_nz;
+
+    // Analog path. Up to three planes are in flight: the one bit_idx / wbit_idx select, whose
+    // weights are being encoded, the one in the ADCs (conv_*), and the one whose codes are
+    // captured and get added next (capt_*). They all move on phys_ready, the last cycle of a
+    // conversion, so nothing in the array switches while the ADCs evaluate. The exception is the
+    // search past empty planes. It runs in the background, except in quiet mode.
+    logic       phys_select;    // The selected plane has not been taken or skipped yet
+    logic       phys_take;      // The ADCs take the selected plane on this clock edge
+    logic       phys_step;      // Move on to the next plane
+    logic       phys_last;      // The selected plane is the last one
+    logic [2:0] conv_bit_idx, conv_wbit_idx;
+    logic [2:0] capt_bit_idx, capt_wbit_idx;
+    logic [4:0] capt_pop;
+    assign phys_select = use_phys_active && ((state == ST_PRECHARGE) || (state == ST_COMPUTE));
+    assign phys_start  = phys_select && !skip_act_plane && !skip_w_plane;
+    assign phys_take   = phys_start && phys_ready;
+    assign phys_step   = phys_take || (phys_select && !phys_start && (phys_ready || !quiet_eval_en));
+    assign phys_last   = (bit_idx == act_max_bit) && (skip_act_plane || (wbit_idx == wgt_max_bit));
+
     assign do_acc_clr     = (state == ST_PRECHARGE) && !accum_latched;
-    assign do_compute     = (state == ST_COMPUTE) && !skip_act_plane && !skip_w_plane;
-    assign adc_ready      = (use_phys_active && phys_eval_done) || (!use_phys_active && !sar_start && sar_all_eoc);
-    assign do_adc_acc     = (state == ST_WAIT_ADC) && adc_ready;
+    assign do_compute     = use_phys_active ? phys_take
+                                            : ((state == ST_COMPUTE) && !skip_act_plane && !skip_w_plane);
+    assign do_capture     = phys_busy && phys_ready;
+    assign adc_ready      = !sar_start && sar_all_eoc; // Behavioural ADC model only
+    assign do_adc_acc     = use_phys_active ? phys_done : ((state == ST_WAIT_ADC) && adc_ready);
+
+    // Bit position and popcount of the plane being accumulated
+    logic [2:0] acc_bit_idx, acc_wbit_idx;
+    logic [4:0] acc_pop;
+    assign acc_bit_idx  = use_phys_active ? capt_bit_idx  : bit_idx;
+    assign acc_wbit_idx = use_phys_active ? capt_wbit_idx : wbit_idx;
+    assign acc_pop      = use_phys_active ? capt_pop      : act_pop_r;
 
     // 1,024 Word-Gated ICG Cells (8 col-pairs x 8 banks x 16 rows): each cell drives 16 weight FFs (<= 26 fanout)
     logic [CIM_SUBBANKS*CIM_ROWS-1:0] w_gclk_pair [0:(CIM_COLS/2)-1];
@@ -224,9 +255,12 @@ module cim_sram_array #(
                 .use_phys_active   (use_phys_active),
                 .do_acc_clr        (do_acc_clr),
                 .do_compute        (do_compute),
+                .do_capture        (do_capture),
                 .do_adc_acc        (do_adc_acc),
                 .act_bit_vec       (act_bit_vec),
-                .act_pop_r         (act_pop_r),
+                .acc_bit_idx       (acc_bit_idx),
+                .acc_wbit_idx      (acc_wbit_idx),
+                .acc_pop           (acc_pop),
                 .phys_q_col        (phys_q_flat[gc*4 +: 4]),
                 .sar_cal_col       (sar_cal_flat[gc*32 +: 32]),
                 .w_col_nz          (w_col_nz_vec[gc]),
@@ -259,19 +293,19 @@ module cim_sram_array #(
                 .clk            (clk),
                 .rst_n          (rst_n),
                 .start          (phys_start),
-                .act_in         (phys_act_plane),
+                .act_in         (act_bit_vec),
                 .w_in_flat      (phys_w_plane),
+                .ready          (phys_ready),
                 .busy           (phys_busy),
                 .done           (phys_done),
-                .eval_done      (phys_eval_done),
                 .eval_quiet     (phys_eval_quiet),
                 .q_out_flat     (phys_q_flat),
                 .timeout_vec    (phys_timeout_vec)
             );
         end else begin : gen_behav_cim
+            assign phys_ready       = 1'b0;
             assign phys_busy        = 1'b0;
             assign phys_done        = 1'b0;
-            assign phys_eval_done   = 1'b0;
             assign phys_eval_quiet  = 1'b0;
             assign phys_q_flat      = 64'd0;
             assign phys_timeout_vec = 16'd0;
@@ -291,10 +325,13 @@ module cim_sram_array #(
             bitsliced_latched   <= 1'b0;
             wfs_latched         <= 1'b0;
             act_pop_r           <= 5'd0;
+            conv_bit_idx        <= 3'd0;
+            conv_wbit_idx       <= 3'd0;
+            capt_bit_idx        <= 3'd0;
+            capt_wbit_idx       <= 3'd0;
+            capt_pop            <= 5'd0;
             cim_done            <= 1'b0;
             sar_start           <= 1'b0;
-            phys_start          <= 1'b0;
-            phys_act_plane      <= 16'd0;
             phys_timeout_sticky <= 16'd0;
             for (r_ff = 0; r_ff < CIM_ROWS; r_ff = r_ff + 1) begin
                 act_buf[r_ff] <= 8'd0;
@@ -302,18 +339,41 @@ module cim_sram_array #(
         end else begin
             cim_done   <= 1'b0;
             sar_start  <= 1'b0;
-            phys_start <= 1'b0;
 
             // Atomic sticky timeout update: clears on new CIM.MAC, applies MMIO W1C, and
-            // simultaneously latches any new timeout bits on ST_WAIT_ADC completion (zero lost W1C!)
+            // simultaneously latches the timeout bits of the plane being accumulated (zero lost W1C!)
             if ((state == ST_IDLE) && wr_active && cmd_valid && (wr_op == CIM_MAC)) begin
                 phys_timeout_sticky <= 16'd0;
             end else begin
                 phys_timeout_sticky <= (phys_timeout_sticky & ~(phys_timeout_clr ? phys_timeout_clr_mask : 16'd0))
-                                       | (((state == ST_WAIT_ADC) && adc_ready && use_phys_active) ? phys_timeout_vec : 16'd0);
+                                       | (phys_done ? phys_timeout_vec : 16'd0);
             end
 
-            case (state)
+            if (do_compute) begin
+                act_pop_r     <= act_pop_comb;
+                conv_bit_idx  <= bit_idx;
+                conv_wbit_idx <= wbit_idx;
+            end
+            if (do_capture) begin
+                capt_pop      <= act_pop_r;
+                capt_bit_idx  <= conv_bit_idx;
+                capt_wbit_idx <= conv_wbit_idx;
+            end
+
+            if (phys_select) begin
+                if (phys_step) begin
+                    if (skip_act_plane || (wbit_idx == wgt_max_bit)) begin
+                        wbit_idx <= 3'd0;
+                        bit_idx  <= bit_idx + 3'd1;
+                    end else begin
+                        wbit_idx <= wbit_idx + 3'd1;
+                    end
+                end
+                // After the last plane, wait for the ADCs unless they are finishing or idle
+                if (!(phys_step && phys_last))      state <= ST_COMPUTE;
+                else if (phys_take || !phys_ready) state <= ST_WAIT_ADC;
+                else                               state <= ST_LATCH;
+            end else case (state)
                 ST_IDLE: begin
                     if (wr_lda_en) begin
                         act_buf[{wr_grp, 2'd0}] <= wr_data[7:0];
@@ -340,7 +400,6 @@ module cim_sram_array #(
                 end
 
                 ST_COMPUTE: begin
-                    act_pop_r <= act_pop_comb;
                     if (skip_act_plane) begin
                         wbit_idx <= 3'd0;
                         if (bit_idx == act_max_bit) state <= ST_LATCH;
@@ -354,11 +413,7 @@ module cim_sram_array #(
                             wbit_idx <= wbit_idx + 3'd1;
                         end
                     end else begin
-                        if (use_phys_active) begin
-                            phys_act_plane <= act_bit_vec;
-                            phys_start     <= 1'b1;
-                            state          <= ST_WAIT_ADC;
-                        end else if (sar_en_latched) begin
+                        if (sar_en_latched) begin
                             sar_start <= 1'b1;
                             state     <= ST_WAIT_ADC;
                         end else if (bit_idx == act_max_bit) begin
@@ -370,7 +425,9 @@ module cim_sram_array #(
                 end
 
                 ST_WAIT_ADC: begin
-                    if (adc_ready) begin
+                    if (use_phys_active) begin
+                        if (phys_ready) state <= ST_LATCH; // The last plane's codes are added there
+                    end else if (adc_ready) begin
                         if (bitsliced_latched) begin
                             if (wbit_idx == wgt_max_bit) begin
                                 wbit_idx <= 3'd0;

@@ -34,12 +34,17 @@ module cim_col_slice #(
     input  logic                use_phys_active,
 
     input  logic                do_acc_clr,
-    input  logic                do_compute,
-    input  logic                do_adc_acc,
+    input  logic                do_compute,     // The ADCs (or the digital adder) take the selected plane
+    input  logic                do_capture,     // The analog wrapper captures the plane in the ADCs
+    input  logic                do_adc_acc,     // Add up the ADC code
 
-    // Activation plane & popcount
+    // Selected activation plane
     input  logic [15:0]         act_bit_vec,
-    input  logic [4:0]          act_pop_r,
+
+    // Bit position & activation popcount of the plane being added up
+    input  logic [2:0]          acc_bit_idx,
+    input  logic [2:0]          acc_wbit_idx,
+    input  logic [4:0]          acc_pop,
 
     // Physical 4-bit SAR ADC code & behavioral 32-bit SAR fallback code
     input  logic [3:0]          phys_q_col,
@@ -47,7 +52,7 @@ module cim_col_slice #(
 
     // Outputs to cim_sram_array & cim_analog_16x16_wrap
     output logic                w_col_nz,
-    output logic [15:0]         phys_w_col,
+    output logic [15:0]         phys_w_col,     // Selected weight plane, WFS-encoded
     output logic [31:0]         bl_charge_col,
     output logic signed [31:0]  acc_out
 );
@@ -113,7 +118,8 @@ module cim_col_slice #(
         end
     endgenerate
 
-    logic               wfs_sub_r;
+    logic               wfs_sub_r;      // Weights are stored flipped: plane in the ADCs
+    logic               wfs_capt_r;     // Same, for the captured plane (analog path)
     logic signed [31:0] acc_r;
     assign acc_out = acc_r;
 
@@ -162,6 +168,7 @@ module cim_col_slice #(
         col_flip = (sar_en_latched && bitsliced_latched && wfs_latched) && (w_ones > 5'd8);
         w_xored  = cur_w_bit ^ {16{col_flip}};
     end
+    assign phys_w_col = w_xored;
 
     // Behavioral bitline charge balanced 13-bit signed adder tree (supports INT4 & INT8)
     logic signed [12:0] bl_t  [0:15];
@@ -219,19 +226,19 @@ module cim_col_slice #(
         sar_val_comb = (USE_PHYS_CIM_BANK && use_phys_active)
                        ? $signed({28'd0, phys_q_col})
                        : $signed(sar_cal_col);
-        if (bitsliced_latched && wfs_latched && wfs_sub_r) begin
-            rec_val_comb = $signed({27'd0, act_pop_r}) - sar_val_comb;
+        if (bitsliced_latched && wfs_latched && ((USE_PHYS_CIM_BANK && use_phys_active) ? wfs_capt_r : wfs_sub_r)) begin
+            rec_val_comb = $signed({27'd0, acc_pop}) - sar_val_comb;
         end else begin
             rec_val_comb = sar_val_comb;
         end
         if (bitsliced_latched) begin
-            shift_amt_comb   = {1'b0, bit_idx} + {1'b0, wbit_idx};
+            shift_amt_comb   = {1'b0, acc_bit_idx} + {1'b0, acc_wbit_idx};
             contrib_sar_comb = rec_val_comb <<< shift_amt_comb;
-            neg_term_comb    = ((bit_idx == act_max_bit) && !cfg_latched[5]) ^ (wbit_idx == wgt_max_bit);
+            neg_term_comb    = ((acc_bit_idx == act_max_bit) && !cfg_latched[5]) ^ (acc_wbit_idx == wgt_max_bit);
         end else begin
-            shift_amt_comb   = {1'b0, bit_idx};
-            contrib_sar_comb = rec_val_comb <<< bit_idx;
-            neg_term_comb    = (bit_idx == act_max_bit) && !cfg_latched[5];
+            shift_amt_comb   = {1'b0, acc_bit_idx};
+            contrib_sar_comb = rec_val_comb <<< acc_bit_idx;
+            neg_term_comb    = (acc_bit_idx == act_max_bit) && !cfg_latched[5];
         end
 
         acc_update = (do_compute && !sar_en_latched) || do_adc_acc;
@@ -253,7 +260,7 @@ module cim_col_slice #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             wfs_sub_r     <= 1'b0;
-            phys_w_col    <= 16'd0;
+            wfs_capt_r    <= 1'b0;
             bl_charge_col <= 32'd0;
             acc_r         <= 32'sd0;
         end else begin
@@ -263,11 +270,10 @@ module cim_col_slice #(
                 acc_r <= $signed(acc_next);
             end
 
+            if (do_capture) wfs_capt_r <= wfs_sub_r;
             if (do_compute) begin
                 wfs_sub_r <= (sar_en_latched && bitsliced_latched) ? col_flip : 1'b0;
-                if (USE_PHYS_CIM_BANK && use_phys_active) begin
-                    phys_w_col <= w_xored;
-                end else if (sar_en_latched) begin
+                if (sar_en_latched && !(USE_PHYS_CIM_BANK && use_phys_active)) begin
                     bl_charge_col <= $unsigned(bl_charge_comb);
                 end
             end

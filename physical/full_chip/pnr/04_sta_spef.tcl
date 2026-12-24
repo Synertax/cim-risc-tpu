@@ -79,6 +79,11 @@ report_checks -from [get_clocks clk] -to [get_clocks PRE_CIM_CLK] -path_delay mi
 puts "2. PRE_CIM_CLK -> clk (Q/EOC setup & Cycle-1 hold at capture FFs):"
 report_checks -from [get_clocks PRE_CIM_CLK] -to [get_clocks clk] -path_delay max -digits 4
 report_checks -from [get_clocks PRE_CIM_CLK] -to [get_clocks clk] -path_delay min -digits 4
+puts "3. PRE_CIM_CLK rise -> clk (asynchronous Q/EOC clear vs the edge that captured them):"
+# OpenSTA skips asynchronous clear arcs by default. Turn them on for this report only.
+set sta_preset_clear_arcs_enabled 1
+report_checks -rise_from [get_clocks PRE_CIM_CLK] -to [get_clocks clk] -path_delay min -digits 4
+set sta_preset_clear_arcs_enabled 0
 
 puts "--- Electrical DRV Checks (Slew / Cap / Fanout / MPW) ---"
 report_check_types -max_slew -max_capacitance -max_fanout -min_pulse_width -violators

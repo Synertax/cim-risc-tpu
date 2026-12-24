@@ -2,7 +2,7 @@
 
 ## 1. Architecture Overview
 - **Core (`cim_risc_core.sv`):** 5-stage in-order pipelined 32-bit RISC (`IF -> ID -> EX -> MEM -> WB`) with `EX/MEM` & `MEM/WB` forwarding, 1-cycle load-use interlock (`LW` / `CIM.RD`), branch flush in `EX`, and decoupled non-blocking `CIM.MAC` execution.
-- **CIM Array (`cim_sram_array.sv`):** `16 × 16` charge-domain SRAM storing signed weights in 8 sub-banks (`1,024` word-gated `dlclkp_4` ICG cells driving resetless `dfxtp` FFs) and 16 `int8` wordline activations, executing bit-serial capacitive charge redistribution across `INT8×INT8`, `INT4×INT4`, `INT8×INT4`, and `INT4×INT8` modes (`ST_PRECHARGE` → `ST_COMPUTE` → `ST_WAIT_ADC` → `ST_LATCH`).
+- **CIM Array (`cim_sram_array.sv`):** `16 × 16` charge-domain SRAM storing signed weights in 8 sub-banks (`1,024` word-gated `dlclkp_4` ICG cells driving resetless `dfxtp` FFs) and 16 `int8` wordline activations, executing bit-serial capacitive charge redistribution across `INT8×INT8`, `INT4×INT4`, `INT8×INT4`, and `INT4×INT8` modes (`ST_PRECHARGE` → `ST_COMPUTE` → `ST_WAIT_ADC` → `ST_LATCH`). An exact digital product keeps `cim_busy` high for 10 cycles with `INT8` activations and 6 with `INT4`. On the analog bank the bit-planes overlap and take 3 cycles each, so a product takes 194 cycles at `INT8×INT8`, 98 with one `INT4` operand and 50 at `INT4×INT4`. Zero-skip removes 3 cycles for each empty bit-plane, less any time spent searching past it.
 - **2D Strided DMA & Ping-Pong Scratchpads (`tpu_dma_2d.sv`):** Transfers 2D strided tiles between `EXT_MEM`, `SPAD0`, `SPAD1`, `DMEM`, and streams weights concurrently into any inactive CIM weight sub-bank (`0x3000_0b00`, `b != active_bank`, paused during `quiet_eval_en` analog integration windows), while writes to `active_bank` or activation buffer (`0x3000_1000`) stall cleanly until `!cim_busy`.
 - **Extended Vector SFU (`tpu_sfu.sv`):** Hardware engine for `GELU`, `SiLU`, `RES_ADD`, 3-pass numerically stable `Softmax` (256-entry `exp(-x)` LUT + exact Q0.15 normalization), 3-pass `LayerNorm` (64-bit variance + integer square root), and `REQUANT_I8`.
 - **16-Column `SAR_ADC10` Mixed-Signal Wrapper (`sar_adc10_col_bank.sv`):** Models per-column asynchronous `EOC` handshakes (`5/6/8/10`-bit SAR), Weight-Flip-Store (WFS) half-rail `[0..8]` unipolar 5-bit pMOS-only readout (bit-exact under an ideal ADC; analog mismatch/truncation scales with bit-plane weight), mismatch injection, and per-column `SAR_CAL_OFF` / `SAR_CAL_GAIN` trims. Software should configure `SAR CTRL` only while `cim_busy == 0` (after `cim.sync`).
@@ -36,6 +36,8 @@
 Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM`. Write the control registers at `0x4000_xxxx` with `sw` only.
 
 **ADC modes on the chip.** The chip top (`cim_soc_top_pnr`) has one ADC mode: the analog bank, with `CTRL` bits `[0]`, `[3]` and `[12]` all set, for example `0x1519`. The 6-, 8- and 10-bit modes, the 5-bit mode without weight flipping, and the registers at `+0x40` and above exist only in the simulation model (`sar_adc10_col_bank`, used by `cim_soc_top`). If software selects one of those modes on the chip, `CTRL[0]` stays 0, products run on the exact digital path, and `adc_mode_err` is set until software writes 1 to it.
+
+**Quiet mode.** With `CTRL[14]` set, the CPU, DMA, SFU and SRAM clocks stop for two of the three cycles of every analog bit-plane, so only one digital clock edge in three reaches them while an analog product runs.
 
 ## 4. Build & Simulate the Testbenches (`iverilog -g2012`)
 ```bash

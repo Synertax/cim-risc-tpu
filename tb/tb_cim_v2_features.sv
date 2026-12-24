@@ -4,7 +4,7 @@
 // Description: Comprehensive v2 RTL verification with physical 4x cim_bank_16x4
 //              array enabled (USE_PHYS_CIM_BANK=1, 28.0 ns SoC clock):
 //                T0: Async-assert, 2-FF sync-deassert rst_sync_n reset timing
-//                T1: Default 2-cyc physical WFS INT8xINT8 MAC speedup (<400 cyc)
+//                T1: Physical WFS INT8xINT8 MAC in 194 cycles
 //                T2: MMIO 0x4000_0200[13], once a 1-cycle evaluation that misses
 //                    timing, reads 0 and changes nothing
 //                T3: Concurrent inactive-subbank DMA streaming during CIM.MAC
@@ -221,10 +221,12 @@ module tb_cim_v2_features;
     integer dig_clk_at_pre_fall;
     integer dig_clk_at_mid_eval;
     integer dma_wr_during_quiet_edge;
-    integer dma_concurrent_bank1_writes;
+    integer dma_bank1_writes;
+    integer conc_bank1_writes [0:15]; // Bank 1 DMA writes that landed during each MAC
     integer dma_active_bank2_stalls;
     integer dma_bank2_post_mac_writes;
     integer illegal_active_bank_dma_wr;
+    integer i_conc;
 
     always @(posedge clk) begin
         if (!rst_n) begin
@@ -233,7 +235,8 @@ module tb_cim_v2_features;
             pre_fall_eval_cnt           <= 0;
             mid_eval_2cyc_cnt           <= 0;
             dma_wr_during_quiet_edge    <= 0;
-            dma_concurrent_bank1_writes <= 0;
+            dma_bank1_writes            <= 0;
+            for (i_conc = 0; i_conc < 16; i_conc = i_conc + 1) conc_bank1_writes[i_conc] <= 0;
             dma_active_bank2_stalls     <= 0;
             dma_bank2_post_mac_writes   <= 0;
             illegal_active_bank_dma_wr  <= 0;
@@ -261,9 +264,11 @@ module tb_cim_v2_features;
                 if (u_dut.u_cim_array.dma_cmd_bank == u_dut.u_cim_array.bank_latched) begin
                     illegal_active_bank_dma_wr <= illegal_active_bank_dma_wr + 1;
                 end else if (u_dut.u_cim_array.dma_cmd_bank == 3'd1 && u_dut.u_cim_array.bank_latched == 3'd0) begin
-                    dma_concurrent_bank1_writes <= dma_concurrent_bank1_writes + 1;
+                    conc_bank1_writes[mac_count] <= conc_bank1_writes[mac_count] + 1;
                 end
             end
+            if (u_dut.u_cim_array.use_dma_wr && (u_dut.u_cim_array.dma_cmd_bank == 3'd1))
+                dma_bank1_writes <= dma_bank1_writes + 1;
             if (!cim_busy && u_dut.u_cim_array.use_dma_wr && (u_dut.u_cim_array.dma_cmd_bank == 3'd2) &&
                 ((mac_count == 4) || ((mac_count == 3) && cim_done))) begin
                 dma_bank2_post_mac_writes <= dma_bank2_post_mac_writes + 1;
@@ -381,12 +386,13 @@ module tb_cim_v2_features;
         emit(enc_i(12'd0, 5'd0, 3'b110, 5'd0, OP_CIM));       // cim.sync
         emit_rd_cols(16);                                     // DMEM[16..31]
 
-        // T3a: Concurrent inactive-subbank DMA (Bank 1 W1_i4) while MAC runs on Bank 0
+        // T3a: Concurrent inactive-subbank DMA (Bank 1 W1_i4 rows 0..7) while MAC runs on Bank 0.
+        //      32 words at 3 cycles each fit inside the 194-cycle MAC; all 64 would not.
         emit_li(5'd6, 32'h0000_1009);
         emit(enc_s(12'h000, 5'd6, 5'd10, 3'b010, OP_STORE));
         emit_li(5'd6, 32'h1000_0200); emit(enc_s(12'h000, 5'd6, 5'd8, 3'b010, OP_STORE));
         emit_li(5'd6, 32'h3000_0100); emit(enc_s(12'h004, 5'd6, 5'd8, 3'b010, OP_STORE)); // Bank 1!
-        emit_li(5'd6, 32'h0010_0004); emit(enc_s(12'h008, 5'd6, 5'd8, 3'b010, OP_STORE));
+        emit_li(5'd6, 32'h0008_0004); emit(enc_s(12'h008, 5'd6, 5'd8, 3'b010, OP_STORE));
         emit_li(5'd6, 32'd16);        emit(enc_s(12'h00C, 5'd6, 5'd8, 3'b010, OP_STORE));
                                       emit(enc_s(12'h010, 5'd6, 5'd8, 3'b010, OP_STORE));
         emit(enc_i(12'h001, 5'd0, 3'b000, 5'd6, OP_ALUI));
@@ -401,6 +407,7 @@ module tb_cim_v2_features;
         emit(enc_s(12'd98*4, 5'd7, 5'd0, 3'b010, OP_STORE));  // DMEM[98]
         emit(enc_i(12'd0, 5'd0, 3'b110, 5'd0, OP_CIM));       // cim.sync
         emit_rd_cols(32);                                     // DMEM[32..47] = Bank 0 uncorrupted
+        emit_dma(32'h1000_0280, 32'h3000_0180, 8, 4, 16, 16); // Bank 1 rows 8..15
 
         // T3b: Active-bank DMA stall safety: MAC on Bank 2 (old W2) while DMA writes W2_NEW -> Bank 2
         emit_li(5'd6, 32'h1000_0600); emit(enc_s(12'h000, 5'd6, 5'd8, 3'b010, OP_STORE));
@@ -554,14 +561,15 @@ module tb_cim_v2_features;
             err_cnt = err_cnt + 1;
         end
 
+        // cim_busy cycles + 1 (the cim_done cycle). Busy = 1 to load the first plane, 3 per plane,
+        // 1 to add the last one: 64 planes for INT8xINT8, 32 for mixed, 16 for INT4xINT4.
         if ((mac_count !== 9) ||
-            (mac_cycles_log[0] >= 400) ||
-            (mac_cycles_log[1] !== mac_cycles_log[0]) ||
-            (mac_cycles_log[4] > 115)  ||
-            (mac_cycles_log[5] > 210)  ||
-            (mac_cycles_log[6] > 210)  ||
-            (mac_cycles_log[7] !== mac_cycles_log[0]) ||
-            (mac_cycles_log[8] > 115)) begin
+            (mac_cycles_log[0] !== 195) || (mac_cycles_log[1] !== 195) ||
+            (mac_cycles_log[2] !== 195) || (mac_cycles_log[3] !== 195) ||
+            (mac_cycles_log[4] !== 51)  ||
+            (mac_cycles_log[5] !== 99)  || (mac_cycles_log[6] !== 99) ||
+            (mac_cycles_log[7] !== 195) ||
+            (mac_cycles_log[8] !== 51)) begin
             $display("FAIL SPEED: mac_count=%0d cycs=[%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d]",
                      mac_count, mac_cycles_log[0], mac_cycles_log[1], mac_cycles_log[2],
                      mac_cycles_log[3], mac_cycles_log[4], mac_cycles_log[5], mac_cycles_log[6],
@@ -569,10 +577,14 @@ module tb_cim_v2_features;
             err_cnt = err_cnt + 1;
         end
 
-        if ((dma_concurrent_bank1_writes !== 128) || (illegal_active_bank_dma_wr !== 0) ||
+        // Bank 1 gets 32 + 32 words around T3a and 64 in T5a. All of T3a's first 32 land during its MAC.
+        // In T5a the quiet MAC leaves the DMA one clock in three, so only part of the 64 land during it.
+        if ((dma_bank1_writes !== 128) || (conc_bank1_writes[2] !== 32) || (conc_bank1_writes[7] < 16) ||
+            (illegal_active_bank_dma_wr !== 0) ||
             (dma_active_bank2_stalls <= 0) || (dma_bank2_post_mac_writes !== 64)) begin
-            $display("FAIL T3 DMA: conc_bank1=%0d illegal=%0d bank2_stalls=%0d bank2_post=%0d",
-                     dma_concurrent_bank1_writes, illegal_active_bank_dma_wr, dma_active_bank2_stalls, dma_bank2_post_mac_writes);
+            $display("FAIL T3 DMA: bank1=%0d conc_T3a=%0d conc_T5a=%0d illegal=%0d bank2_stalls=%0d bank2_post=%0d",
+                     dma_bank1_writes, conc_bank1_writes[2], conc_bank1_writes[7], illegal_active_bank_dma_wr,
+                     dma_active_bank2_stalls, dma_bank2_post_mac_writes);
             err_cnt = err_cnt + 1;
         end
         for (r = 0; r < 16; r = r + 1) begin
@@ -725,8 +737,8 @@ module tb_cim_v2_features;
             $display("  MAC Cycles: 2cyc_i8=%0d, bit13_i8=%0d, conc_b1=%0d, stall_b2=%0d, i4x4=%0d, i4x8=%0d, i8x4=%0d, q1_i8=%0d, q2_i4=%0d",
                      mac_cycles_log[0], mac_cycles_log[1], mac_cycles_log[2], mac_cycles_log[3],
                      mac_cycles_log[4], mac_cycles_log[5], mac_cycles_log[6], mac_cycles_log[7], mac_cycles_log[8]);
-            $display("  Concurrent Bank-1 DMA writes=%0d (illegal=%0d) | Bank-2 active stalls=%0d, post-MAC writes=%0d (W2_NEW exact)",
-                     dma_concurrent_bank1_writes, illegal_active_bank_dma_wr, dma_active_bank2_stalls, dma_bank2_post_mac_writes);
+            $display("  Bank-1 DMA writes during a MAC: T3a=%0d/32, quiet T5a=%0d/64 (illegal=%0d) | Bank-2 active stalls=%0d, post-MAC writes=%0d (W2_NEW exact)",
+                     conc_bank1_writes[2], conc_bank1_writes[7], illegal_active_bank_dma_wr, dma_active_bank2_stalls, dma_bank2_post_mac_writes);
             $display("  Quiet-Eval blocked edges: pre_fall=%0d (dig_edges=%0d), mid_2cyc=%0d (dig_edges=%0d), dma_edges=%0d | Post-reset MAC=16/16",
                      pre_fall_eval_cnt, dig_clk_at_pre_fall, mid_eval_2cyc_cnt, dig_clk_at_mid_eval, dma_wr_during_quiet_edge);
             $display("=====================================================================");
