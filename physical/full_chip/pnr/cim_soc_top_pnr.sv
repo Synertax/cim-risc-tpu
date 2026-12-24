@@ -70,7 +70,7 @@ module cim_soc_top_pnr (
     logic [31:0] sfu_wr_addr, sfu_wr_data;
 
     logic        sar_mmio_we, sar_enable, sar_bitsliced_1b, sar_wfs_enable, sar_all_eoc, sar_start;
-    logic        sar_fast_eval_1cyc, sar_quiet_eval_en, phys_eval_quiet;
+    logic        sar_quiet_eval_en, phys_eval_quiet;
     logic [2:0]  cim_active_bank;
     logic        cim_dma_stall;
     logic [31:0] sar_mmio_rdata;
@@ -494,7 +494,6 @@ module cim_soc_top_pnr (
         .bl_charge_flat       (bl_charge_flat),
         .phys_timeout_clr     (phys_mmio_we),
         .phys_timeout_clr_mask(cpu_wdata[15:0]),
-        .fast_eval_1cyc       (sar_fast_eval_1cyc),
         .quiet_eval_en        (sar_quiet_eval_en),
         .phys_timeout_sticky  (phys_timeout_sticky),
         .phys_cim_busy        (phys_cim_busy),
@@ -562,7 +561,6 @@ module cim_soc_top_pnr (
         .sar_enable     (sar_enable),
         .bitsliced_1b   (sar_bitsliced_1b),
         .wfs_enable     (sar_wfs_enable),
-        .fast_eval_1cyc (sar_fast_eval_1cyc),
         .quiet_eval_en  (sar_quiet_eval_en),
         .adc_mode_err   (adc_mode_err),
         .adc_mode_err_clr(phys_mmio_we && cpu_wdata[18]),

@@ -87,7 +87,6 @@ module cim_soc_top #(
     logic        sar_enable;
     logic        sar_bitsliced_1b;
     logic        sar_wfs_enable;
-    logic        sar_fast_eval_1cyc;
     logic        sar_quiet_eval_en;
     logic        phys_eval_quiet;
     logic [2:0]  cim_active_bank;
@@ -579,7 +578,6 @@ module cim_soc_top #(
         .bl_charge_flat       (bl_charge_flat),
         .phys_timeout_clr     (phys_mmio_we),
         .phys_timeout_clr_mask(cpu_wdata[15:0]),
-        .fast_eval_1cyc       (sar_fast_eval_1cyc),
         .quiet_eval_en        (sar_quiet_eval_en),
         .phys_timeout_sticky  (phys_timeout_sticky),
         .phys_cim_busy        (phys_cim_busy),
@@ -647,7 +645,6 @@ module cim_soc_top #(
         .sar_enable       (sar_enable),
         .bitsliced_1b     (sar_bitsliced_1b),
         .wfs_enable       (sar_wfs_enable),
-        .fast_eval_1cyc   (sar_fast_eval_1cyc),
         .quiet_eval_en    (sar_quiet_eval_en),
         .sar_eoc          (sar_eoc),
         .sar_all_eoc      (sar_all_eoc),

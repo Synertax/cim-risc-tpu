@@ -31,7 +31,6 @@ module cim_analog_16x16_wrap (
     input  logic         start,          // 1-cycle start pulse when !busy
     input  logic [15:0]  act_in,         // 16-row 1-bit activation plane
     input  logic [255:0] w_in_flat,      // 16 cols x 16 rows WFS-encoded weights (col c = [c*16 +: 16])
-    input  wire          fast_eval_1cyc = 1'b0, // 1=capture Q/EOC after 1 eval cycle (28 ns)
 
     output logic         busy,
     output logic         done,           // 1-cycle completion pulse (ST_REARM -> ST_IDLE)
@@ -58,9 +57,9 @@ module cim_analog_16x16_wrap (
 
     assign busy       = (state != ST_IDLE);
     assign eval_done  = (state == ST_REARM);
-    // Gate digital clocks on the edge BEFORE PRE falls (ST_PRE) and, in 2-cycle mode,
-    // on the mid-integration edge (ST_EVAL0) so integration runs silently.
-    assign eval_quiet = (state == ST_PRE) || ((state == ST_EVAL0) && !fast_eval_1cyc);
+    // Gate digital clocks on the edge where PRE falls (ending ST_PRE) and on the
+    // mid-integration edge (ending ST_EVAL0) so integration runs silently.
+    assign eval_quiet = (state == ST_PRE) || (state == ST_EVAL0);
 
     // -------------------------------------------------------------------------
     // Dedicated High-Drive PRE & ACT[15:0] Buffer Trees (Zero Slew/Cap DRVs)
@@ -186,26 +185,7 @@ module cim_analog_16x16_wrap (
                 // Eval cycle 1 (28 ns of PRE=0; ACT/W strictly frozen)
                 ST_EVAL0: begin
                     pre_r <= 1'b0;
-                    if (fast_eval_1cyc) begin
-                        for (c = 0; c < 16; c = c + 1) begin
-`ifndef SYNTHESIS
-                            if (bank_eoc[c] === 1'bx || bank_eoc[c] === 1'bz) begin
-                                q_out_flat[c*4 +: 4] <= 4'bxxxx;
-                                timeout_vec[c]       <= 1'bx;
-                            end else
-`endif
-                            if (bank_eoc[c]) begin
-                                q_out_flat[c*4 +: 4] <= bank_q_flat[c*4 +: 4];
-                                timeout_vec[c]       <= 1'b0;
-                            end else begin
-                                q_out_flat[c*4 +: 4] <= 4'd15;
-                                timeout_vec[c]       <= 1'b1;
-                            end
-                        end
-                        state <= ST_REARM;
-                    end else begin
-                        state <= ST_EVAL1;
-                    end
+                    state <= ST_EVAL1;
                 end
 
                 // Eval cycle 2 end (56 ns elapsed > 27.60 ns worst-case ss +5sigma t_EOC):

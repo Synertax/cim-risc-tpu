@@ -16,7 +16,6 @@ module sar_adc10_col_bank (
     output logic                 sar_enable,
     output logic                 bitsliced_1b,
     output logic                 wfs_enable,
-    output logic                 fast_eval_1cyc,
     output logic                 quiet_eval_en,
     output logic [15:0]          sar_eoc,
     output logic                 sar_all_eoc,
@@ -91,7 +90,6 @@ module sar_adc10_col_bank (
             inject_mismatch <= 1'b0;
             bitsliced_1b    <= 1'b0;
             wfs_enable      <= 1'b0;
-            fast_eval_1cyc  <= 1'b0;
             quiet_eval_en   <= 1'b0;
             conv_cycles_cfg <= 4'd4;
             adc_bits_cfg    <= 4'd10;
@@ -116,7 +114,6 @@ module sar_adc10_col_bank (
                         conv_cycles_cfg <= (mmio_wdata[7:4] == 4'd0) ? 4'd4 : mmio_wdata[7:4];
                         adc_bits_cfg    <= (mmio_wdata[11:8] == 4'd0) ? 4'd10 : mmio_wdata[11:8];
                         wfs_enable      <= mmio_wdata[12];
-                        fast_eval_1cyc  <= mmio_wdata[13];
                         quiet_eval_en   <= mmio_wdata[14];
                     end
                 end else if (mmio_addr[7:6] == 2'b01) begin
@@ -209,7 +206,7 @@ module sar_adc10_col_bank (
 
     always @* begin
         if (mmio_addr == 8'h00) begin
-            mmio_rdata = {17'd0, quiet_eval_en, fast_eval_1cyc, wfs_enable, adc_bits_cfg, conv_cycles_cfg, bitsliced_1b, inject_mismatch, cal_enable, sar_enable};
+            mmio_rdata = {17'd0, quiet_eval_en, 1'b0, wfs_enable, adc_bits_cfg, conv_cycles_cfg, bitsliced_1b, inject_mismatch, cal_enable, sar_enable};
         end else if (mmio_addr == 8'h04) begin
             mmio_rdata = {15'd0, sar_all_eoc, sar_eoc};
         end else if (mmio_addr[7:6] == 2'b01) begin

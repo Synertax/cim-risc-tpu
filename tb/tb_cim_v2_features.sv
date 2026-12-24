@@ -5,7 +5,8 @@
 //              array enabled (USE_PHYS_CIM_BANK=1, 28.0 ns SoC clock):
 //                T0: Async-assert, 2-FF sync-deassert rst_sync_n reset timing
 //                T1: Default 2-cyc physical WFS INT8xINT8 MAC speedup (<400 cyc)
-//                T2: fast_eval_1cyc (MMIO 0x4000_0200[13]) readback & speedup
+//                T2: MMIO 0x4000_0200[13], once a 1-cycle evaluation that misses
+//                    timing, reads 0 and changes nothing
 //                T3: Concurrent inactive-subbank DMA streaming during CIM.MAC
 //                    + active-bank DMA stall safety
 //                T4: INT4xINT4, INT4xINT8, INT8xINT4 precision modes (cfg[10:9])
@@ -250,7 +251,7 @@ module tb_cim_v2_features;
                     if (u_dut.u_cim_array.use_dma_wr)
                         dma_wr_during_quiet_edge <= dma_wr_during_quiet_edge + 1;
                 end
-                if ((phys_state_mon == 3'd2) && !u_dut.sar_fast_eval_1cyc) begin
+                if (phys_state_mon == 3'd2) begin
                     mid_eval_2cyc_cnt <= mid_eval_2cyc_cnt + 1;
                     if (u_dut.u_cim_array.use_dma_wr)
                         dma_wr_during_quiet_edge <= dma_wr_during_quiet_edge + 1;
@@ -278,7 +279,7 @@ module tb_cim_v2_features;
         if (rst_n && u_dut.sar_quiet_eval_en) begin
             if (phys_state_mon == 3'd1)
                 dig_clk_at_pre_fall <= dig_clk_at_pre_fall + 1;
-            if ((phys_state_mon == 3'd2) && !u_dut.sar_fast_eval_1cyc)
+            if (phys_state_mon == 3'd2)
                 dig_clk_at_mid_eval <= dig_clk_at_mid_eval + 1;
         end
     end
@@ -371,11 +372,11 @@ module tb_cim_v2_features;
         emit(enc_i(12'd0, 5'd0, 3'b110, 5'd0, OP_CIM));       // cim.sync
         emit_rd_cols(0);                                      // DMEM[0..15]
 
-        // T2: fast_eval_1cyc = 1 (SAR_CTRL = 0x3009), INT8xINT8 Bank 0
+        // T2: Ask for the removed 1-cycle evaluation (SAR_CTRL = 0x3009), INT8xINT8 Bank 0
         emit_li(5'd6, 32'h0000_3009);
         emit(enc_s(12'h000, 5'd6, 5'd10, 3'b010, OP_STORE));
         emit(enc_i(12'h000, 5'd10, 3'b010, 5'd7, OP_LOAD));
-        emit(enc_s(12'd97*4, 5'd7, 5'd0, 3'b010, OP_STORE));  // DMEM[97] = 0x3009
+        emit(enc_s(12'd97*4, 5'd7, 5'd0, 3'b010, OP_STORE));  // DMEM[97] = 0x1a49 (bit 13 locked at 0)
         emit(enc_i(12'd0, 5'd0, 3'b011, 5'd0, OP_CIM));       // cim.mac 0, bank 0
         emit(enc_i(12'd0, 5'd0, 3'b110, 5'd0, OP_CIM));       // cim.sync
         emit_rd_cols(16);                                     // DMEM[16..31]
@@ -436,11 +437,11 @@ module tb_cim_v2_features;
         emit(enc_i(12'd0, 5'd0, 3'b110, 5'd0, OP_CIM));
         emit_rd_cols(80);                                     // DMEM[80..95]
 
-        // T5a: quiet_eval_en = 1 + fast_eval_1cyc = 1 (SAR_CTRL = 0x7009) + overlapped CPU + DMA
+        // T5a: quiet_eval_en = 1, bit 13 also set (SAR_CTRL = 0x7009) + overlapped CPU + DMA
         emit_li(5'd6, 32'h0000_7009);
         emit(enc_s(12'h000, 5'd6, 5'd10, 3'b010, OP_STORE));
         emit(enc_i(12'h000, 5'd10, 3'b010, 5'd7, OP_LOAD));
-        emit(enc_s(12'd99*4, 5'd7, 5'd0, 3'b010, OP_STORE));  // DMEM[99] = 0x7a49
+        emit(enc_s(12'd99*4, 5'd7, 5'd0, 3'b010, OP_STORE));  // DMEM[99] = 0x5a49 (bit 13 locked at 0)
         emit(enc_i(12'h000, 5'd0, 3'b000, 5'd0, OP_CIM));     // cfg = INT8xINT8
         // Setup concurrent Bank 1 DMA while quiet_eval_en=1 is active on Bank 0
         emit_li(5'd6, 32'h1000_0200); emit(enc_s(12'h000, 5'd6, 5'd8, 3'b010, OP_STORE));
@@ -532,16 +533,16 @@ module tb_cim_v2_features;
             $display("FAIL T1: SAR_CTRL readback expected 0x1a49, got 0x%08x", u_dut.u_dmem_b0.mem[96]);
             err_cnt = err_cnt + 1;
         end
-        if (u_dut.u_dmem_b0.mem[97] !== 32'h0000_3a49) begin
-            $display("FAIL T2: SAR_CTRL readback expected 0x3a49, got 0x%08x", u_dut.u_dmem_b0.mem[97]);
+        if (u_dut.u_dmem_b0.mem[97] !== 32'h0000_1a49) begin
+            $display("FAIL T2: SAR_CTRL readback expected 0x1a49, got 0x%08x", u_dut.u_dmem_b0.mem[97]);
             err_cnt = err_cnt + 1;
         end
         if (u_dut.u_dmem_b0.mem[98][0] !== 1'b1) begin
             $display("FAIL T3a: Expected cim_busy==1 when concurrent Bank-1 DMA finished, got status=0x%08x", u_dut.u_dmem_b0.mem[98]);
             err_cnt = err_cnt + 1;
         end
-        if (u_dut.u_dmem_b0.mem[99] !== 32'h0000_7a49) begin
-            $display("FAIL T5a: SAR_CTRL readback expected 0x7a49, got 0x%08x", u_dut.u_dmem_b0.mem[99]);
+        if (u_dut.u_dmem_b0.mem[99] !== 32'h0000_5a49) begin
+            $display("FAIL T5a: SAR_CTRL readback expected 0x5a49, got 0x%08x", u_dut.u_dmem_b0.mem[99]);
             err_cnt = err_cnt + 1;
         end
         if (u_dut.u_dmem_b0.mem[176] !== 32'h0000_5a49) begin
@@ -555,11 +556,11 @@ module tb_cim_v2_features;
 
         if ((mac_count !== 9) ||
             (mac_cycles_log[0] >= 400) ||
-            (mac_cycles_log[1] >= 340) || (mac_cycles_log[1] >= mac_cycles_log[0]) ||
+            (mac_cycles_log[1] !== mac_cycles_log[0]) ||
             (mac_cycles_log[4] > 115)  ||
             (mac_cycles_log[5] > 210)  ||
             (mac_cycles_log[6] > 210)  ||
-            (mac_cycles_log[7] >= 340) ||
+            (mac_cycles_log[7] !== mac_cycles_log[0]) ||
             (mac_cycles_log[8] > 115)) begin
             $display("FAIL SPEED: mac_count=%0d cycs=[%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d,%0d]",
                      mac_count, mac_cycles_log[0], mac_cycles_log[1], mac_cycles_log[2],
@@ -583,7 +584,7 @@ module tb_cim_v2_features;
                 end
             end
         end
-        if ((pre_fall_eval_cnt !== 80) || (mid_eval_2cyc_cnt !== 16) ||
+        if ((pre_fall_eval_cnt !== 80) || (mid_eval_2cyc_cnt !== 80) ||
             (dig_clk_at_pre_fall !== 0) || (dig_clk_at_mid_eval !== 0) || (dma_wr_during_quiet_edge !== 0)) begin
             $display("FAIL T5 QUIET: pre_fall=%0d (dig_edges=%0d) mid_eval=%0d (dig_edges=%0d) dma_edges=%0d",
                      pre_fall_eval_cnt, dig_clk_at_pre_fall, mid_eval_2cyc_cnt, dig_clk_at_mid_eval, dma_wr_during_quiet_edge);
@@ -721,7 +722,7 @@ module tb_cim_v2_features;
         if (err_cnt == 0) begin
             $display("=====================================================================");
             $display("CIM_V2_FEATURES PASSED! errors=0");
-            $display("  MAC Cycles: 2cyc_i8=%0d, 1cyc_i8=%0d, conc_b1=%0d, stall_b2=%0d, i4x4=%0d, i4x8=%0d, i8x4=%0d, q1_i8=%0d, q2_i4=%0d",
+            $display("  MAC Cycles: 2cyc_i8=%0d, bit13_i8=%0d, conc_b1=%0d, stall_b2=%0d, i4x4=%0d, i4x8=%0d, i8x4=%0d, q1_i8=%0d, q2_i4=%0d",
                      mac_cycles_log[0], mac_cycles_log[1], mac_cycles_log[2], mac_cycles_log[3],
                      mac_cycles_log[4], mac_cycles_log[5], mac_cycles_log[6], mac_cycles_log[7], mac_cycles_log[8]);
             $display("  Concurrent Bank-1 DMA writes=%0d (illegal=%0d) | Bank-2 active stalls=%0d, post-MAC writes=%0d (W2_NEW exact)",

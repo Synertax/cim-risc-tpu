@@ -50,10 +50,9 @@ module cim_sram_array #(
     output logic                 sar_start,
     output logic [16*32-1:0]     bl_charge_flat,
 
-    // Physical 4x cim_bank_16x4 timeout, busy, quiet-eval & speed options
+    // Physical 4x cim_bank_16x4 timeout, busy & quiet-eval
     input  logic                 phys_timeout_clr,
     input  logic [15:0]          phys_timeout_clr_mask,
-    input  wire                  fast_eval_1cyc = 1'b0,
     input  wire                  quiet_eval_en  = 1'b0,
     output logic [15:0]          phys_timeout_sticky,
     output logic                 phys_cim_busy,
@@ -262,7 +261,6 @@ module cim_sram_array #(
                 .start          (phys_start),
                 .act_in         (phys_act_plane),
                 .w_in_flat      (phys_w_plane),
-                .fast_eval_1cyc (fast_eval_1cyc),
                 .busy           (phys_busy),
                 .done           (phys_done),
                 .eval_done      (phys_eval_done),

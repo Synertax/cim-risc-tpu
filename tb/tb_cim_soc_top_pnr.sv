@@ -9,6 +9,7 @@
 //   1. One dense INT8 matrix-vector product per SAR CTRL setting. The results
 //      must be exact in every setting. ADC modes this chip does not have must
 //      also raise adc_mode_err (0x4000_0300 bit 18) and leave CTRL[0] at 0.
+//      CTRL[13], once a one-cycle evaluation, must read 0 and change nothing.
 //   2. adc_mode_err stays set after software selects a good mode again, and
 //      only a write of 1 to bit 18 clears it.
 //   3. The boot loader never writes an instruction word that the fetch port is
@@ -118,7 +119,7 @@ module tb_cim_soc_top_pnr;
     // -------------------------------------------------------------------------
     // Test 1 cases
     // -------------------------------------------------------------------------
-    localparam int N_CASES = 7;
+    localparam int N_CASES = 8;
     logic [15:0] ctrl     [0:N_CASES-1]; // written to SAR CTRL
     logic [15:0] readback [0:N_CASES-1]; // what it must read back as (a zero latency or adc_bits field reads as 4 or 10)
     logic        has_mode [0:N_CASES-1]; // 1 = this chip has the selected mode
@@ -130,6 +131,7 @@ module tb_cim_soc_top_pnr;
         ctrl[4] = 16'h0609; readback[4] = 16'h0648; has_mode[4] = 1'b0; // 6-bit SAR, bit-sliced
         ctrl[5] = 16'h0519; readback[5] = 16'h0518; has_mode[5] = 1'b0; // 5-bit SAR, bit-sliced, no weight flipping
         ctrl[6] = 16'h1A01; readback[6] = 16'h1A40; has_mode[6] = 1'b0; // weight flipping without bit slicing
+        ctrl[7] = 16'h3519; readback[7] = 16'h1519; has_mode[7] = 1'b1; // analog, asking for one-cycle evaluation
     end
 
     integer err_cnt;
@@ -139,6 +141,19 @@ module tb_cim_soc_top_pnr;
             err_cnt = err_cnt + 1;
         end
     endtask
+
+    // Length of each product, counted on the cim_busy pin
+    integer mac_len, mac_n;
+    integer mac_cycles [0:N_CASES-1];
+    initial begin mac_len = 0; mac_n = 0; end
+    always @(posedge clk) begin
+        if (cim_busy === 1'b1) mac_len <= mac_len + 1;
+        else if (mac_len > 0) begin
+            if (mac_n < N_CASES) mac_cycles[mac_n] <= mac_len;
+            mac_n   <= mac_n + 1;
+            mac_len <= 0;
+        end
+    end
 
     // Test 3
     integer imem_clashes;
@@ -224,13 +239,16 @@ module tb_cim_soc_top_pnr;
             bad_cols = 0;
             for (c = 0; c < 16; c = c + 1)
                 if (ext_mem[i + c] !== gold[c]) bad_cols = bad_cols + 1;
-            $display("CTRL 0x%04x: %2d/16 columns exact, first column %0d (want %0d), status 0x%08x",
-                     ctrl[t], 16 - bad_cols, $signed(ext_mem[i]), gold[0], ext_mem[i + 16]);
+            $display("CTRL 0x%04x: %2d/16 columns exact, first column %0d (want %0d), %0d cycles, status 0x%08x",
+                     ctrl[t], 16 - bad_cols, $signed(ext_mem[i]), gold[0], mac_cycles[t], ext_mem[i + 16]);
             check("columns wrong, case", t, bad_cols, 0);
             check("CTRL readback, case", t, ext_mem[i + 18], {16'd0, readback[t]});
             check("status after product, case", t, ext_mem[i + 16], has_mode[t] ? STAT_OK : STAT_MODE_ERR);
             check("status after clearing, case", t, ext_mem[i + 17], STAT_OK);
         end
+
+        check("products run", 0, mac_n, N_CASES);
+        check("cycles with CTRL[13] set", 7, mac_cycles[7], mac_cycles[1]);
 
         life_base = RES_BASE + 32 * N_CASES;
         check("adc_mode_err after selecting a good mode", 0, ext_mem[life_base + 0], STAT_MODE_ERR);
