@@ -17,6 +17,7 @@ module cim_risc_core (
     output logic        dmem_we,
     output logic [31:0] dmem_addr,
     output logic [31:0] dmem_wdata,
+    output logic [3:0]  dmem_wmask,
     input  logic [31:0] dmem_rdata,
 
     // Charge-domain CIM SRAM array interface
@@ -525,6 +526,7 @@ module cim_risc_core (
     logic        ex_mem_is_halt;
     logic        ex_mem_is_cim_rd, ex_mem_is_cim_cfg, ex_mem_is_cim_array_op;
     logic [2:0]  ex_mem_cim_op;
+    logic [2:0]  ex_mem_funct3;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -542,6 +544,7 @@ module cim_risc_core (
             ex_mem_is_cim_cfg      <= 1'b0;
             ex_mem_is_cim_array_op <= 1'b0;
             ex_mem_cim_op          <= 3'd0;
+            ex_mem_funct3          <= 3'd0;
         end else if (kill_ex_stage) begin
             // Squash instruction immediately following HALT so it never enters EX/MEM
             ex_mem_valid           <= 1'b0;
@@ -567,6 +570,7 @@ module cim_risc_core (
             ex_mem_is_cim_cfg      <= id_ex_is_cim_cfg;
             ex_mem_is_cim_array_op <= id_ex_is_cim_array_op;
             ex_mem_cim_op          <= id_ex_cim_op;
+            ex_mem_funct3          <= id_ex_funct3;
         end
     end
 
@@ -578,7 +582,11 @@ module cim_risc_core (
     assign dmem_re    = ex_mem_valid && ex_mem_is_load && !dmem_rd_wait;
     assign dmem_we    = ex_mem_valid && ex_mem_is_store;
     assign dmem_addr  = ex_mem_alu_out;
-    assign dmem_wdata = ex_mem_rs2_val;
+    wire [1:0] bo = ex_mem_alu_out[1:0];
+    assign dmem_wdata = (ex_mem_funct3[1:0]==2'b00) ? {4{ex_mem_rs2_val[7:0]}} : (ex_mem_funct3[1:0]==2'b01) ? {2{ex_mem_rs2_val[15:0]}} : ex_mem_rs2_val;
+    assign dmem_wmask = (ex_mem_funct3[1:0]==2'b00) ? (4'b0001 << bo) : (ex_mem_funct3[1:0]==2'b01) ? (bo[1] ? 4'b1100 : 4'b0011) : 4'b1111;
+    wire [31:0] ld_sh = dmem_rdata >> {bo, 3'b000};
+    wire [31:0] ld_al = (ex_mem_funct3[1:0]==2'b00) ? {{24{ld_sh[7]&~ex_mem_funct3[2]}}, ld_sh[7:0]} : (ex_mem_funct3[1:0]==2'b01) ? {{16{ld_sh[15]&~ex_mem_funct3[2]}}, ld_sh[15:0]} : dmem_rdata;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -609,7 +617,7 @@ module cim_risc_core (
 
     always @* begin
         if (ex_mem_is_load) begin
-            mem_stage_wb_data = dmem_rdata;
+            mem_stage_wb_data = ld_al;
         end else if (ex_mem_is_cim_rd) begin
             mem_stage_wb_data = cim_rd_data;
         end else begin

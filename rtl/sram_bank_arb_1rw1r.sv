@@ -20,6 +20,7 @@ module sram_bank_arb_1rw1r #(
     input  logic          cpu_wr_req,
     input  logic [AW-1:0] cpu_wr_addr,
     input  logic [31:0]   cpu_wr_data,
+    input  logic [3:0]    cpu_wr_mask,
 
     input  logic          dma_wr_req,
     input  logic [AW-1:0] dma_wr_addr,
@@ -77,6 +78,7 @@ module sram_bank_arb_1rw1r #(
     logic          p0_is_dma, p0_is_sfua, p0_is_sfub, p0_rd_en;
     logic [AW-1:0] p0_rd_addr;
     logic          p0_p1_hazard;
+    logic          partial_hz;   // byte/half write hits the word being read: retry the read instead of bypassing
 
     assign any_wr     = cpu_wr_req || dma_wr_req || sfu_wr_req;
     assign dma_wr_gnt = !dma_wr_req || !cpu_wr_req;
@@ -107,19 +109,20 @@ module sram_bank_arb_1rw1r #(
     assign p0_rd_addr = p0_is_dma  ? dma_rd_addr  :
                         p0_is_sfua ? sfu_rda_addr : sfu_rdb_addr;
 
-    assign dma_rd_gnt  = !dma_rd_req  || p1_is_dma  || p0_is_dma;
+    assign dma_rd_gnt  = !dma_rd_req  || (p1_is_dma  && !partial_hz) || p0_is_dma;
     assign dma_rd_p0   = p0_is_dma;
-    assign sfu_rda_gnt = !sfu_rda_req || p1_is_sfua || p0_is_sfua;
+    assign sfu_rda_gnt = !sfu_rda_req || (p1_is_sfua && !partial_hz) || p0_is_sfua;
     assign sfu_rda_p0  = p0_is_sfua;
-    assign sfu_rdb_gnt = !sfu_rdb_req || p1_is_sfub || p0_is_sfub;
+    assign sfu_rdb_gnt = !sfu_rdb_req || (p1_is_sfub && !partial_hz) || p0_is_sfub;
     assign sfu_rdb_p0  = p0_is_sfub;
 
     // Suppress OpenRAM Port 1 on same-address Port 0 write; forward via bypass flop
     assign p0_p1_hazard = any_wr && p1_en && (wr_addr == p1_addr);
+    assign partial_hz   = p0_p1_hazard && (wmask0 != 4'b1111);
 
     assign csb0   = !(any_wr || p0_rd_en);
     assign web0   = !any_wr;
-    assign wmask0 = 4'b1111;
+    assign wmask0 = cpu_wr_req ? cpu_wr_mask : 4'b1111;
     assign addr0  = any_wr ? wr_addr : p0_rd_addr;
     assign din0   = wr_data;
 

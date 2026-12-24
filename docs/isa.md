@@ -33,6 +33,8 @@
 | `0x4000_0200` | `sar_adc10_col_bank` / `cim_sar_mmio_ctrl` | `+0x00` CTRL (`[0]` en, `[1]` cal, `[2]` mism, `[3]` bitsliced_1b, `[7:4]` lat, `[11:8]` adc_bits `5/6/8/10`, `[12]` wfs_enable, `[13]` `fast_eval_1cyc`, `[14]` `quiet_eval_en`), `+0x04` EOC_STAT, `+0x40..7C` `CAL_OFF[c]`, `+0x80..BC` `CAL_GAIN[c]`, `+0xC0..FC` `CODE[c]` |
 | `0x4000_0300` | Physical CIM Status | Read: `[15:0]` `phys_timeout_sticky`, `[16]` `phys_cim_busy`, `[17]` `USE_PHYS_CIM_BANK`; Write: W1C clear `phys_timeout_sticky` mask (`wdata[15:0]`) |
 
+Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM`. Write the control registers at `0x4000_xxxx` with `sw` only.
+
 ## 4. Build & Simulate Both Testbenches (`iverilog -g2012`)
 ```bash
 python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex

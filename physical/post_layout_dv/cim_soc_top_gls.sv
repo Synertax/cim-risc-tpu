@@ -36,6 +36,7 @@ module cim_soc_top #(
     logic [31:0] imem_addr, imem_rdata, imem_rdata_raw;
     logic        cpu_re, cpu_we;
     logic [31:0] cpu_addr, cpu_wdata, cpu_rdata, cpu_rdata_raw;
+    logic [3:0]  cpu_wmask;
 
     logic        cim_cmd_valid;
     logic [2:0]  cim_cmd_op;
@@ -228,7 +229,7 @@ module cim_soc_top #(
 
     sram_bank_arb_1rw1r #(.AW(9)) u_arb_dmem_b0 (
         .clk(dig_clk), .rst_n(rst_sync_n),
-        .cpu_wr_req(cpu_wr_d0), .cpu_wr_addr(cpu_addr[10:2]), .cpu_wr_data(cpu_wdata),
+        .cpu_wr_req(cpu_wr_d0), .cpu_wr_addr(cpu_addr[10:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_d0), .dma_wr_addr(dma_wr_addr[10:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(d0_dma_wg),
         .sfu_wr_req(sfu_wr_d0), .sfu_wr_addr(sfu_wr_addr[10:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(d0_sfu_wg),
         .cpu_rd_req(cpu_rd_d0), .cpu_rd_addr(cpu_addr[10:2]),
@@ -252,7 +253,7 @@ module cim_soc_top #(
 
     sram_bank_arb_1rw1r #(.AW(9)) u_arb_dmem_b1 (
         .clk(dig_clk), .rst_n(rst_sync_n),
-        .cpu_wr_req(cpu_wr_d1), .cpu_wr_addr(cpu_addr[10:2]), .cpu_wr_data(cpu_wdata),
+        .cpu_wr_req(cpu_wr_d1), .cpu_wr_addr(cpu_addr[10:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_d1), .dma_wr_addr(dma_wr_addr[10:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(d1_dma_wg),
         .sfu_wr_req(sfu_wr_d1), .sfu_wr_addr(sfu_wr_addr[10:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(d1_sfu_wg),
         .cpu_rd_req(cpu_rd_d1), .cpu_rd_addr(cpu_addr[10:2]),
@@ -279,7 +280,7 @@ module cim_soc_top #(
 
     sram_bank_arb_1rw1r #(.AW(8)) u_arb_spad0 (
         .clk(dig_clk), .rst_n(rst_sync_n),
-        .cpu_wr_req(cpu_wr_sp0), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata),
+        .cpu_wr_req(cpu_wr_sp0), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_sp0), .dma_wr_addr(dma_wr_addr[9:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(sp0_dma_wg),
         .sfu_wr_req(sfu_wr_sp0), .sfu_wr_addr(sfu_wr_addr[9:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(sp0_sfu_wg),
         .cpu_rd_req(cpu_rd_sp0), .cpu_rd_addr(cpu_addr[9:2]),
@@ -303,7 +304,7 @@ module cim_soc_top #(
 
     sram_bank_arb_1rw1r #(.AW(8)) u_arb_spad1 (
         .clk(dig_clk), .rst_n(rst_sync_n),
-        .cpu_wr_req(cpu_wr_sp1), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata),
+        .cpu_wr_req(cpu_wr_sp1), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_sp1), .dma_wr_addr(dma_wr_addr[9:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(sp1_dma_wg),
         .sfu_wr_req(sfu_wr_sp1), .sfu_wr_addr(sfu_wr_addr[9:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(sp1_sfu_wg),
         .cpu_rd_req(cpu_rd_sp1), .cpu_rd_addr(cpu_addr[9:2]),
@@ -331,7 +332,7 @@ module cim_soc_top #(
 
     sram_bank_arb_1rw1r #(.AW(12)) u_arb_ext (
         .clk(dig_clk), .rst_n(rst_sync_n),
-        .cpu_wr_req(cpu_wr_ext), .cpu_wr_addr(cpu_addr[13:2]), .cpu_wr_data(cpu_wdata),
+        .cpu_wr_req(cpu_wr_ext), .cpu_wr_addr(cpu_addr[13:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_ext), .dma_wr_addr(dma_wr_addr[13:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(ext_dma_wg),
         .sfu_wr_req(sfu_wr_ext), .sfu_wr_addr(sfu_wr_addr[13:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(ext_sfu_wg),
         .cpu_rd_req(cpu_rd_ext), .cpu_rd_addr(cpu_addr[13:2]),
@@ -345,7 +346,10 @@ module cim_soc_top #(
 
     always_ff @(posedge dig_clk) begin
         if (!ext_csb0 && !ext_web0) begin
-            ext_mem[ext_addr0] <= ext_din0;
+            if (ext_wmask0[0]) ext_mem[ext_addr0][7:0] <= ext_din0[7:0];
+            if (ext_wmask0[1]) ext_mem[ext_addr0][15:8] <= ext_din0[15:8];
+            if (ext_wmask0[2]) ext_mem[ext_addr0][23:16] <= ext_din0[23:16];
+            if (ext_wmask0[3]) ext_mem[ext_addr0][31:24] <= ext_din0[31:24];
         end
     end
 
@@ -547,6 +551,7 @@ module cim_soc_top #(
         .dmem_we          (cpu_we),
         .dmem_addr        (cpu_addr),
         .dmem_wdata       (cpu_wdata),
+        .dmem_wmask       (cpu_wmask),
         .dmem_rdata       (cpu_rdata),
         .cim_cmd_valid    (cim_cmd_valid),
         .cim_cmd_op       (cim_cmd_op),
