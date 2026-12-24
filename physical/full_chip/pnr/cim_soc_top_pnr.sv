@@ -102,17 +102,31 @@ module cim_soc_top_pnr (
     // =========================================================================
     // OpenRAM IMEM (2 x 2KB sky130_sram_2kbyte_1rw1r_32x512_8)
     // =========================================================================
+    // Boot loader: IMEM port 0 is unused today; stream the image in from EXT_MEM words 3072..4095
+    logic        boot_busy, boot_v; logic [10:0] boot_ra; logic [9:0] boot_wa;
+    logic        arb_ext_csb1; logic [11:0] arb_ext_addr1;
+    always_ff @(posedge dig_clk or negedge rst_sync_n)
+        if (!rst_sync_n) begin boot_busy <= 1'b1; boot_v <= 1'b0; boot_ra <= 11'd0; boot_wa <= 10'd0; end
+        else if (boot_busy) begin
+            boot_v  <= !boot_ra[10]; boot_wa <= boot_ra[9:0];
+            if (!boot_ra[10]) boot_ra <= boot_ra + 11'd1; else if (!boot_v) boot_busy <= 1'b0;
+        end
+    logic core_rst_n;   // registered: async assert, sync release after the image is loaded
+    always_ff @(posedge dig_clk or negedge rst_sync_n)
+        if (!rst_sync_n) core_rst_n <= 1'b0; else core_rst_n <= !boot_busy;
+    assign ext_csb1  = boot_busy ? boot_ra[10] : arb_ext_csb1;
+    assign ext_addr1 = boot_busy ? {2'b11, boot_ra[9:0]} : arb_ext_addr1;
     logic [31:0] imem_b0_dout1, imem_b1_dout1;
     logic [31:0] imem_b0_dout0_nc, imem_b1_dout0_nc;
     logic        imem_bank_d1;
 
     sky130_sram_2kbyte_1rw1r_32x512_8 u_imem_b0 (
-        .clk0(dig_clk), .csb0(1'b1), .web0(1'b1), .wmask0(4'h0), .addr0(9'd0), .din0(32'd0), .dout0(imem_b0_dout0_nc),
+        .clk0(dig_clk), .csb0(!(boot_v && !boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_raw1), .dout0(imem_b0_dout0_nc),
         .clk1(dig_clk), .csb1(imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b0_dout1)
     );
 
     sky130_sram_2kbyte_1rw1r_32x512_8 u_imem_b1 (
-        .clk0(dig_clk), .csb0(1'b1), .web0(1'b1), .wmask0(4'h0), .addr0(9'd0), .din0(32'd0), .dout0(imem_b1_dout0_nc),
+        .clk0(dig_clk), .csb0(!(boot_v && boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_raw1), .dout0(imem_b1_dout0_nc),
         .clk1(dig_clk), .csb1(~imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b1_dout1)
     );
 
@@ -290,7 +304,7 @@ module cim_soc_top_pnr (
         .sfu_rda_req(sfua_rd_ext), .sfu_rda_addr(sfu_rd_a_addr[13:2]), .sfu_rda_gnt(ext_sfua_rg), .sfu_rda_p0(ext_sfua_p0),
         .sfu_rdb_req(sfub_rd_ext), .sfu_rdb_addr(sfu_rd_b_addr[13:2]), .sfu_rdb_gnt(ext_sfub_rg), .sfu_rdb_p0(ext_sfub_p0),
         .csb0(ext_csb0), .web0(ext_web0), .wmask0(ext_wmask0), .addr0(ext_addr0), .din0(ext_din0), .raw_dout0(ext_raw0),
-        .csb1(ext_csb1), .addr1(ext_addr1), .raw_dout1(ext_raw1),
+        .csb1(arb_ext_csb1), .addr1(arb_ext_addr1), .raw_dout1(ext_raw1),
         .dout0(ext_dout0), .dout1(ext_dout1)
     );
 
@@ -425,7 +439,7 @@ module cim_soc_top_pnr (
     // =========================================================================
     cim_risc_core u_core (
         .clk              (dig_clk),
-        .rst_n            (rst_sync_n),
+        .rst_n            (core_rst_n),
         .imem_addr        (imem_addr),
         .imem_rdata       (imem_rdata),
         .dmem_re          (cpu_re),

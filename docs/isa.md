@@ -24,7 +24,7 @@
 | Base Address | Block | Key Offsets |
 |---|---|---|
 | `0x0000_0000` | `DMEM` (4 KB) | Local scalar/stack SRAM |
-| `0x1000_0000` | `EXT_MEM` (16 KB) | Backing external memory model |
+| `0x1000_0000` | `EXT_MEM` (16 KB) | Backing external memory model. On the chip top (`cim_soc_top_pnr`) the last 4 KB, `0x1000_3000`–`0x1000_3FFF`, holds the boot image: it is copied into IMEM at reset, before the CPU starts |
 | `0x2000_0000` | `SPAD0` (1 KB) | Ping-pong scratchpad bank 0 |
 | `0x2000_1000` | `SPAD1` (1 KB) | Ping-pong scratchpad bank 1 |
 | `0x3000_0000` | CIM Direct Stream | `0x3000_0brg` = Weight sub-bank `b` (`dst[10:8]`, 0..7), row `r` (`dst[7:4]`), group `g` (`dst[3:2]`) (concurrently accepted for inactive sub-banks `b != active_bank` outside `quiet_eval_en` analog integration windows; active-bank weight writes stall while `cim_busy`); `0x3000_100g` = Activation group `g` (accepted while `!cim_busy`) |
