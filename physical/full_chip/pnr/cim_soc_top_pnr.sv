@@ -321,13 +321,14 @@ module cim_soc_top_pnr (
     logic        phys_mmio_we;
     logic [15:0] phys_timeout_sticky;
     logic        phys_cim_busy;
+    logic        adc_mode_err;
 
     logic [31:0] cpu_mmio_rdata_comb, cpu_mmio_rdata_d1;
     always @* begin
         if (cpu_addr[11:8] == 4'h0)      cpu_mmio_rdata_comb = dma_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h1) cpu_mmio_rdata_comb = sfu_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h2) cpu_mmio_rdata_comb = sar_mmio_rdata;
-        else if (cpu_addr[11:8] == 4'h3) cpu_mmio_rdata_comb = {14'd0, 1'b1, phys_cim_busy, phys_timeout_sticky};
+        else if (cpu_addr[11:8] == 4'h3) cpu_mmio_rdata_comb = {13'd0, adc_mode_err, 1'b1, phys_cim_busy, phys_timeout_sticky};
         else                             cpu_mmio_rdata_comb = 32'd0;
     end
 
@@ -563,6 +564,8 @@ module cim_soc_top_pnr (
         .wfs_enable     (sar_wfs_enable),
         .fast_eval_1cyc (sar_fast_eval_1cyc),
         .quiet_eval_en  (sar_quiet_eval_en),
+        .adc_mode_err   (adc_mode_err),
+        .adc_mode_err_clr(phys_mmio_we && cpu_wdata[18]),
         .sar_all_eoc    (sar_all_eoc),
         .sar_cal_flat   (sar_cal_flat),
         .mmio_we        (sar_mmio_we),

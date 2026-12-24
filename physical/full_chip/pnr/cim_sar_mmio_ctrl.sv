@@ -16,6 +16,8 @@ module cim_sar_mmio_ctrl (
     output logic         wfs_enable,
     output logic         fast_eval_1cyc,
     output logic         quiet_eval_en,
+    output logic         adc_mode_err,      // Sticky: software selected an ADC mode this chip does not have
+    input  logic         adc_mode_err_clr,
     output logic         sar_all_eoc,
     output logic [511:0] sar_cal_flat,
 
@@ -29,6 +31,14 @@ module cim_sar_mmio_ctrl (
     logic       inject_mismatch;
     logic [3:0] conv_cycles_cfg;
     logic [3:0] adc_bits_cfg;
+
+    // The chip has one ADC mode: the analog bank, with sar_enable, bitsliced_1b and
+    // wfs_enable all set. The other ADC modes exist only in the simulation model
+    // (sar_adc10_col_bank). Selecting one of them leaves the ADC off, so products run
+    // on the exact digital path, and sets adc_mode_err.
+    logic ctrl_we, bad_adc_mode;
+    assign ctrl_we      = mmio_we && (mmio_addr == 8'h00);
+    assign bad_adc_mode = mmio_wdata[0] && !(mmio_wdata[3] && mmio_wdata[12]);
 
     assign sar_all_eoc  = ~phys_cim_busy;
     assign sar_cal_flat = 512'd0;
@@ -44,16 +54,22 @@ module cim_sar_mmio_ctrl (
             quiet_eval_en   <= 1'b0;
             conv_cycles_cfg <= 4'd4;
             adc_bits_cfg    <= 4'd10;
-        end else if (mmio_we && (mmio_addr == 8'h00)) begin
-            sar_enable      <= mmio_wdata[0];
-            cal_enable      <= mmio_wdata[1];
-            inject_mismatch <= mmio_wdata[2];
-            bitsliced_1b    <= mmio_wdata[3];
-            conv_cycles_cfg <= (mmio_wdata[7:4] == 4'd0) ? 4'd4 : mmio_wdata[7:4];
-            adc_bits_cfg    <= (mmio_wdata[11:8] == 4'd0) ? 4'd10 : mmio_wdata[11:8];
-            wfs_enable      <= mmio_wdata[12];
-            fast_eval_1cyc  <= mmio_wdata[13];
-            quiet_eval_en   <= mmio_wdata[14];
+            adc_mode_err    <= 1'b0;
+        end else begin
+            if (ctrl_we && bad_adc_mode) adc_mode_err <= 1'b1;
+            else if (adc_mode_err_clr)   adc_mode_err <= 1'b0;
+
+            if (ctrl_we) begin
+                sar_enable      <= mmio_wdata[0] && !bad_adc_mode;
+                cal_enable      <= mmio_wdata[1];
+                inject_mismatch <= mmio_wdata[2];
+                bitsliced_1b    <= mmio_wdata[3];
+                conv_cycles_cfg <= (mmio_wdata[7:4] == 4'd0) ? 4'd4 : mmio_wdata[7:4];
+                adc_bits_cfg    <= (mmio_wdata[11:8] == 4'd0) ? 4'd10 : mmio_wdata[11:8];
+                wfs_enable      <= mmio_wdata[12];
+                fast_eval_1cyc  <= mmio_wdata[13];
+                quiet_eval_en   <= mmio_wdata[14];
+            end
         end
     end
 

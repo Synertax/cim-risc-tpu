@@ -31,16 +31,21 @@
 | `0x4000_0000` | `tpu_dma_2d` | `+0x00` SRC, `+0x04` DST, `+0x08` `{rows, row_words}`, `+0x0C` SRC_STRIDE, `+0x10` DST_STRIDE, `+0x14` CTRL/STAT, `+0x18` BANK_SWAP |
 | `0x4000_0100` | `tpu_sfu` | `+0x00` SRC_A, `+0x04` SRC_B, `+0x08` DST, `+0x0C` LEN, `+0x10` PARAM, `+0x14` CTRL/STAT (`{op[2:0],start}`), `+0x18` STAT0, `+0x1C` STAT1 |
 | `0x4000_0200` | `sar_adc10_col_bank` / `cim_sar_mmio_ctrl` | `+0x00` CTRL (`[0]` en, `[1]` cal, `[2]` mism, `[3]` bitsliced_1b, `[7:4]` lat, `[11:8]` adc_bits `5/6/8/10`, `[12]` wfs_enable, `[13]` `fast_eval_1cyc`, `[14]` `quiet_eval_en`), `+0x04` EOC_STAT, `+0x40..7C` `CAL_OFF[c]`, `+0x80..BC` `CAL_GAIN[c]`, `+0xC0..FC` `CODE[c]` |
-| `0x4000_0300` | Physical CIM Status | Read: `[15:0]` `phys_timeout_sticky`, `[16]` `phys_cim_busy`, `[17]` `USE_PHYS_CIM_BANK`; Write: W1C clear `phys_timeout_sticky` mask (`wdata[15:0]`) |
+| `0x4000_0300` | Physical CIM Status | Read: `[15:0]` `phys_timeout_sticky`, `[16]` `phys_cim_busy`, `[17]` `USE_PHYS_CIM_BANK`, `[18]` `adc_mode_err` (chip top only); Write: W1C clear `phys_timeout_sticky` mask (`wdata[15:0]`) and `adc_mode_err` (`wdata[18]`) |
 
 Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM`. Write the control registers at `0x4000_xxxx` with `sw` only.
 
-## 4. Build & Simulate Both Testbenches (`iverilog -g2012`)
+**ADC modes on the chip.** The chip top (`cim_soc_top_pnr`) has one ADC mode: the analog bank, with `CTRL` bits `[0]`, `[3]` and `[12]` all set, for example `0x1519`. The 6-, 8- and 10-bit modes, the 5-bit mode without weight flipping, and the registers at `+0x40` and above exist only in the simulation model (`sar_adc10_col_bank`, used by `cim_soc_top`). If software selects one of those modes on the chip, `CTRL[0]` stays 0, products run on the exact digital path, and `adc_mode_err` is set until software writes 1 to it.
+
+## 4. Build & Simulate the Testbenches (`iverilog -g2012`)
 ```bash
 python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex
 python3 tools/asm.py programs/test_tpu_full.s -o sim/prog_tpu.hex
 
 iverilog -g2012 -o sim/cim_soc.vvp -f rtl_files.f tb/tb_cim_soc.sv && vvp sim/cim_soc.vvp
 iverilog -g2012 -o sim/tpu_soc.vvp -f rtl_files.f tb/tb_tpu_soc.sv && vvp sim/tpu_soc.vvp
+
+# The chip top, booted and checked through its pins
+iverilog -g2012 -o sim/chip_top.vvp -f rtl_files.f physical/full_chip/pnr/cim_sar_mmio_ctrl.sv   physical/full_chip/pnr/cim_soc_top_pnr.sv tb/tb_cim_soc_top_pnr.sv && vvp sim/chip_top.vvp
 ```
 `rtl_files.f` (repo root) lists the RTL, OpenRAM models and analog macro behavioural models in compile order.
