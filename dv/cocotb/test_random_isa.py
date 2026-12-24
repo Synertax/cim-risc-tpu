@@ -5,7 +5,8 @@ Exercises:
   - ALU R-type (ADD, SUB, AND, OR, XOR, SLT, SLTU, SLL, SRL, SRA)
   - ALUI I-type (ADDI, ANDI, ORI, XORI, SLTI, SLTIU, SLLI, SRLI, SRAI)
   - LUI, AUIPC
-  - LW / SW with immediate load-use hazards and RAW/WAR/WAW forwarding chains
+  - LB / LBU / LH / LHU / LW and SB / SH / SW, with immediate load-use hazards
+    and RAW/WAR/WAW forwarding chains
   - Taken / untaken conditional branches (BEQ, BNE, BLT, BGE, BLTU, BGEU)
   - JAL / JALR forward jumps
   - Custom CIM.ACT instructions (relu, relu_clamp, clamp_i8, requant_i8, pack4)
@@ -55,6 +56,27 @@ def enc_b(off, rs2, rs1, f3):
 def enc_j(off, rd):
     o = off & 0x1FFFFF
     return (((o >> 20) & 1) << 31) | (((o >> 1) & 0x3FF) << 21) | (((o >> 11) & 1) << 20) | (((o >> 12) & 0xFF) << 12) | ((rd & 0x1F) << 7) | OP_JAL
+
+
+def load_lanes(word: int, addr: int, f3: int) -> int:
+    """Register value for LB/LH/LW/LBU/LHU from a 32-bit little-endian memory word."""
+    lane = word >> (8 * (addr & 3))
+    if f3 == 0b000:                                   # LB
+        return u32((lane & 0xFF) - 0x100) if (lane & 0x80) else (lane & 0xFF)
+    if f3 == 0b001:                                   # LH
+        return u32((lane & 0xFFFF) - 0x10000) if (lane & 0x8000) else (lane & 0xFFFF)
+    if f3 == 0b100:                                   # LBU
+        return lane & 0xFF
+    if f3 == 0b101:                                   # LHU
+        return lane & 0xFFFF
+    return word                                       # LW
+
+
+def store_lanes(word: int, addr: int, data: int, f3: int) -> int:
+    """Memory word after SB/SH/SW replaces only its own byte lanes."""
+    shift = 8 * (addr & 3)
+    mask = u32({0b000: 0xFF, 0b001: 0xFFFF, 0b010: 0xFFFFFFFF}[f3] << shift)
+    return (word & ~mask & 0xFFFFFFFF) | ((data << shift) & mask)
 
 
 def run_iss(imem: list[int], max_steps: int = 5000):
@@ -110,10 +132,11 @@ def run_iss(imem: list[int], max_steps: int = 5000):
             if rd: regs[rd] = u32(pc + imm_u)
         elif op == OP_LOAD:
             addr = u32(a + imm_i)
-            if rd: regs[rd] = dmem[(addr >> 2) & 0x3FF]
+            if rd: regs[rd] = load_lanes(dmem[(addr >> 2) & 0x3FF], addr, f3)
         elif op == OP_STORE:
             addr = u32(a + imm_s)
-            dmem[(addr >> 2) & 0x3FF] = b
+            slot = (addr >> 2) & 0x3FF
+            dmem[slot] = store_lanes(dmem[slot], addr, b, f3)
         elif op == OP_BRANCH:
             taken = (
                 (f3 == 0 and a == b) or
@@ -174,8 +197,9 @@ def gen_random_program(seed: int, n_insns: int = 160) -> list[int]:
             break
         kind = rng.choices(
             ["alu", "alui", "lui", "auipc", "store", "load_use", "load_br", "load_b2b",
-             "load_sw", "load_jalr", "branch_fwd", "jal_fwd", "jalr_fwd", "cim_act", "cim_stall_fwd"],
-            weights=[18, 15, 4, 4, 10, 8, 6, 6, 6, 4, 8, 4, 4, 9, 8],
+             "load_sw", "load_jalr", "branch_fwd", "jal_fwd", "jalr_fwd", "cim_act", "cim_stall_fwd",
+             "sub_store", "sub_load"],
+            weights=[18, 15, 4, 4, 10, 8, 6, 6, 6, 4, 8, 4, 4, 9, 8, 16, 16],
         )[0]
         if kind in ("jalr_fwd", "load_jalr") and any((pc + d) in jump_targets for d in range(1, 5)):
             kind = "jal_fwd"
@@ -203,6 +227,17 @@ def gen_random_program(seed: int, n_insns: int = 160) -> list[int]:
         elif kind == "store":
             slot = rng.randint(0, 31) * 4
             imem[pc] = enc_s(slot, rs2, dmem_base, 0b010, OP_STORE); pc += 1
+        elif kind == "sub_store":
+            f3 = rng.choice([0b000, 0b001])  # SB, SH (SH stays halfword-aligned)
+            off = rng.randint(0, 31) * 4 + (rng.randint(0, 3) if f3 == 0b000 else rng.choice([0, 2]))
+            imem[pc] = enc_s(off, rs2, dmem_base, f3, OP_STORE); pc += 1
+        elif kind == "sub_load":
+            f3 = rng.choice([0b000, 0b001, 0b100, 0b101])  # LB, LH, LBU, LHU
+            off = rng.randint(0, 31) * 4 + (rng.randint(0, 3) if f3 in (0b000, 0b100) else rng.choice([0, 2]))
+            ld_rd = rng.choice([1, 2, 3, 4, 5, 6, 7, 8])
+            imem[pc] = enc_i(off, dmem_base, f3, ld_rd, OP_LOAD); pc += 1
+            if rng.random() < 0.6:  # often consume the loaded value straight away
+                imem[pc] = enc_r(0, rng.choice(pool), ld_rd, rng.choice([0, 4, 6, 7]), rng.choice(pool), OP_ALU); pc += 1
         elif kind == "load_use":
             slot = rng.randint(0, 31) * 4
             ld_rd = rng.choice([1, 2, 3, 4, 5, 6, 7, 8])
@@ -493,10 +528,10 @@ async def test_cim_rd_and_backward_loop(dut):
 
 @cocotb.test()
 async def test_random_isa_vs_iss(dut):
-    """Run 8 independent randomized RV32I+CIM programs and compare vs Python ISS."""
+    """Run 40 independent randomized RV32I+CIM programs and compare vs Python ISS."""
     cocotb.start_soon(Clock(dut.clk, 28, unit="ns").start())
 
-    for seed in range(1, 9):
+    for seed in range(1, 41):
         imem = gen_random_program(seed=100 + seed, n_insns=160)
         exp_regs, exp_dmem = run_iss(imem)
 
