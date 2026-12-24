@@ -10,8 +10,10 @@
 //      must be exact in every setting. ADC modes this chip does not have must
 //      also raise adc_mode_err (0x4000_0300 bit 18) and leave CTRL[0] at 0.
 //      CTRL[13], once a one-cycle evaluation, must read 0 and change nothing.
-//      One more analog product ends in an empty activation plane, which is
-//      skipped while the plane before it still converts.
+//      Three more analog products with zero-skip cover the edges of the search
+//      for the next plane: empty activation planes at the top, then at the
+//      bottom after a change of precision, and an empty weight plane at the
+//      end, skipped while the plane before it still converts.
 //   2. adc_mode_err stays set after software selects a good mode again, and
 //      only a write of 1 to bit 18 clears it.
 //   3. The boot loader never writes an instruction word that the fetch port is
@@ -110,24 +112,26 @@ module tb_cim_soc_top_pnr;
     endfunction
 
     // Cycles product t may keep cim_busy high. Digital: 1 per activation bit, plus 2. Analog: 3 per
-    // plane, plus 1 to load the first and 1 to add the last. Skipping an empty plane costs at most 1.
+    // plane, plus 1 to load the first and 1 to add the last. With zero-skip, empty activation planes
+    // cost nothing and an empty weight plane costs at most 1.
     function automatic integer cycle_budget(input integer t);
-        integer ab, wb, r, c, planes, skips;
-        logic any_a, any_w;
-        planes = 0; skips = 0;
+        integer ab, wb, r, c, a_planes, w_planes, w_empty;
+        logic any;
+        a_planes = 0; w_planes = 0; w_empty = 0;
         for (ab = 0; ab < (p_cfg[t][9] ? 4 : 8); ab = ab + 1) begin
-            any_a = 1'b0;
-            for (r = 0; r < 16; r = r + 1) any_a = any_a | act[t][r][ab];
-            if (p_cfg[t][8] && !any_a) skips = skips + 1;
-            else for (wb = 0; wb < ((p_cfg[t][10] ^ p_cfg[t][9]) ? 4 : 8); wb = wb + 1) begin
-                any_w = 1'b0;
-                for (r = 0; r < 16; r = r + 1) for (c = 0; c < 16; c = c + 1) any_w = any_w | wgt[p_bank[t]][r][c][wb];
-                if (p_cfg[t][8] && !any_w) skips = skips + 1;
-                else                       planes = planes + 1;
-            end
+            any = !p_cfg[t][8];
+            for (r = 0; r < 16; r = r + 1) any = any | act[t][r][ab];
+            if (any) a_planes = a_planes + 1;
         end
-        if (p_analog[t]) cycle_budget = 2 + 3 * planes + skips;
-        else             cycle_budget = 2 + (p_cfg[t][9] ? 4 : 8);
+        for (wb = 0; wb < ((p_cfg[t][10] ^ p_cfg[t][9]) ? 4 : 8); wb = wb + 1) begin
+            any = !p_cfg[t][8];
+            for (r = 0; r < 16; r = r + 1) for (c = 0; c < 16; c = c + 1) any = any | wgt[p_bank[t]][r][c][wb];
+            if (any) w_planes = w_planes + 1;
+            else     w_empty  = w_empty + 1;
+        end
+        if (!p_analog[t])       cycle_budget = 2 + (p_cfg[t][9] ? 4 : 8);
+        else if (a_planes == 0) cycle_budget = 2;
+        else                    cycle_budget = 2 + 3 * a_planes * w_planes + w_empty;
     endfunction
 
     // -------------------------------------------------------------------------
@@ -318,9 +322,19 @@ module tb_cim_soc_top_pnr;
         directed(16'h0519, 16'h0518, 1'b0, STAT_MODE_ERR);  // 5-bit SAR, bit-sliced, no weight flipping
         directed(16'h1A01, 16'h1A40, 1'b0, STAT_MODE_ERR);  // weight flipping without bit slicing
         directed(16'h3519, 16'h1519, 1'b1, STAT_OK);        // analog, asking for one-cycle evaluation
-        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // analog, INT4xINT4 with zero-skip, activation bit 3 empty
+        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // INT4xINT4 with zero-skip, activation bit 3 empty
         p_cfg[n_prod-1] = 11'h300;
         for (r = 0; r < 16; r = r + 1) act[n_prod-1][r] = 8'h07;
+        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // INT8xINT8 with zero-skip, only activation bits 4 and 5 used
+        p_cfg[n_prod-1] = 11'h100;
+        for (r = 0; r < 16; r = r + 1) act[n_prod-1][r] = 8'h30;
+        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // INT8xINT8 with zero-skip, weight bit 7 empty in bank 7
+        p_cfg[n_prod-1] = 11'h100;
+        p_bank[n_prod-1] = 3'd7;
+        for (r = 0; r < 16; r = r + 1) begin                // nothing negative, so a lost plane cannot cancel out
+            act[n_prod-1][r] = act[0][r] & 8'h7F;
+            for (c = 0; c < 16; c = c + 1) wgt[7][r][c] = wgt[7][r][c] & 8'h7F;
+        end
         build_program();
         life_base = RES_BASE + 32 * n_prod;
         li(5'd5, 32'h0000_0A01);     sw(5'd5, 5'd1, 12'h000);  // unsupported mode...
@@ -385,7 +399,7 @@ module tb_cim_soc_top_pnr;
             $display("CHIP_TOP FAILED: %0d errors", err_cnt);
             $fatal(1);
         end
-        $display("CHIP_TOP PASSED: 9 directed and %0d random products over %0d boots from pins", n_random, boots + 1);
+        $display("CHIP_TOP PASSED: 11 directed and %0d random products over %0d boots from pins", n_random, boots + 1);
         $finish;
     end
 endmodule : tb_cim_soc_top_pnr

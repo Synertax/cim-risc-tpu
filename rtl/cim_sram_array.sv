@@ -9,13 +9,15 @@
 //                every physical column bitline to [0..8] (<= VDD/2) for pMOS-only
 //                SAR ADC readout with exact digital popcount recovery
 //              - Bit-Plane Zero-Skipping (cim_cfg[8]): skips all-zero activation
-//                or weight bit-planes in 1 cycle with 100% bit-exact math
+//                or weight bit-planes in 1 cycle with 100% bit-exact math. On the
+//                analog path, empty activation planes cost no cycle at all
 //              - Real 4x cim_bank_16x4 physical analog array via
 //                cim_analog_16x16_wrap when USE_PHYS_CIM_BANK = 1, with sticky
 //                software-visible timeout status (MMIO 0x4000_0300)
 //              - Overlapped analog planes, 3 cycles each: an INT8xINT8 MAC keeps
 //                cim_busy high for 194 cycles (1 to load the first of 64 planes,
-//                64 x 3, and 1 to add the last one)
+//                64 x 3, and 1 to add the last one). The activation bit changes
+//                fastest, so the weights and their flip flags change only 8 times
 // =============================================================================
 module cim_sram_array #(
     parameter bit USE_PHYS_CIM_BANK = 1'b0
@@ -163,6 +165,40 @@ module cim_sram_array #(
     logic [15:0] act_tree_vec;
     assign act_tree_vec = act_bit_vec & {16{(state == ST_COMPUTE) && !use_phys_active}};
 
+    // Activation planes an analog MAC has to convert: those within its precision, without the
+    // empty ones if zero-skip is on. In ST_IDLE this looks ahead to the MAC about to start.
+    logic       zero_skip_now, act_int4_now;
+    logic [7:0] act_nz;         // Planes with at least one 1
+    logic [7:0] act_on;         // Planes to convert
+    logic [2:0] act_first;      // Lowest of them
+    logic [2:0] act_next;       // Next one above bit_idx
+    logic       act_end;        // There is none above bit_idx
+    integer     b_on, r_on;
+
+    assign zero_skip_now = (state == ST_IDLE) ? cfg_reg[8] : cfg_latched[8];
+    assign act_int4_now  = (state == ST_IDLE) ? cfg_reg[9] : cfg_latched[9];
+    always @* begin
+        for (b_on = 0; b_on < 8; b_on = b_on + 1) begin
+            act_nz[b_on] = 1'b0;
+            for (r_on = 0; r_on < CIM_ROWS; r_on = r_on + 1)
+                act_nz[b_on] = act_nz[b_on] | act_buf[r_on][b_on];
+        end
+        act_on = (zero_skip_now ? act_nz : 8'hFF) & (act_int4_now ? 8'h0F : 8'hFF);
+
+        act_first = 3'd0;
+        act_next  = 3'd0;
+        act_end   = 1'b1;
+        for (b_on = 7; b_on >= 0; b_on = b_on - 1) begin
+            if (act_on[b_on]) begin
+                act_first = b_on[2:0];
+                if (b_on[2:0] > bit_idx) begin
+                    act_next = b_on[2:0];
+                    act_end  = 1'b0;
+                end
+            end
+        end
+    end
+
     // Per-column zero-skip detection & FSM control strobes for 16x cim_col_slice
     logic [CIM_COLS-1:0] w_col_nz_vec;
     logic                w_plane_nz;
@@ -182,7 +218,10 @@ module cim_sram_array #(
     // weights are being encoded, the one in the ADCs (conv_*), and the one whose codes are
     // captured and get added next (capt_*). They all move on phys_ready, the last cycle of a
     // conversion, so nothing in the array switches while the ADCs evaluate. The exception is the
-    // search past empty planes. It runs in the background, except in quiet mode.
+    // search past empty weight planes. It runs in the background, except in quiet mode.
+    //
+    // For each weight bit, all activation bits are visited before moving on. The 256 weight wires
+    // and the 16 flip flags then stay put for up to 8 conversions.
     logic       phys_select;    // The selected plane has not been taken or skipped yet
     logic       phys_take;      // The ADCs take the selected plane on this clock edge
     logic       phys_step;      // Move on to the next plane
@@ -191,10 +230,10 @@ module cim_sram_array #(
     logic [2:0] capt_bit_idx, capt_wbit_idx;
     logic [4:0] capt_pop;
     assign phys_select = use_phys_active && ((state == ST_PRECHARGE) || (state == ST_COMPUTE));
-    assign phys_start  = phys_select && !skip_act_plane && !skip_w_plane;
+    assign phys_start  = phys_select && (act_on != 8'd0) && !skip_w_plane;
     assign phys_take   = phys_start && phys_ready;
     assign phys_step   = phys_take || (phys_select && !phys_start && (phys_ready || !quiet_eval_en));
-    assign phys_last   = (bit_idx == act_max_bit) && (skip_act_plane || (wbit_idx == wgt_max_bit));
+    assign phys_last   = (act_on == 8'd0) || ((wbit_idx == wgt_max_bit) && (skip_w_plane || act_end));
 
     assign do_acc_clr     = (state == ST_PRECHARGE) && !accum_latched;
     assign do_compute     = use_phys_active ? phys_take
@@ -367,11 +406,11 @@ module cim_sram_array #(
 
             if (phys_select) begin
                 if (phys_step) begin
-                    if (skip_act_plane || (wbit_idx == wgt_max_bit)) begin
-                        wbit_idx <= 3'd0;
-                        bit_idx  <= bit_idx + 3'd1;
-                    end else begin
+                    if (skip_w_plane || act_end) begin
+                        bit_idx  <= act_first;
                         wbit_idx <= wbit_idx + 3'd1;
+                    end else begin
+                        bit_idx  <= act_next;
                     end
                 end
                 // After the last plane, wait for the ADCs unless they are finishing or idle
@@ -392,7 +431,7 @@ module cim_sram_array #(
                         sar_en_latched    <= sar_enable;
                         bitsliced_latched <= bitsliced_1b;
                         wfs_latched       <= wfs_enable;
-                        bit_idx           <= 3'd0;
+                        bit_idx           <= (USE_PHYS_CIM_BANK && sar_enable && bitsliced_1b && wfs_enable) ? act_first : 3'd0;
                         wbit_idx          <= 3'd0;
                         state             <= ST_PRECHARGE;
                     end
