@@ -122,12 +122,12 @@ module cim_soc_top_pnr (
 
     sky130_sram_2kbyte_1rw1r_32x512_8 u_imem_b0 (
         .clk0(dig_clk), .csb0(!(boot_v && !boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_raw1), .dout0(imem_b0_dout0_nc),
-        .clk1(dig_clk), .csb1(imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b0_dout1)
+        .clk1(dig_clk), .csb1(boot_busy || imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b0_dout1)
     );
 
     sky130_sram_2kbyte_1rw1r_32x512_8 u_imem_b1 (
         .clk0(dig_clk), .csb0(!(boot_v && boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_raw1), .dout0(imem_b1_dout0_nc),
-        .clk1(dig_clk), .csb1(~imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b1_dout1)
+        .clk1(dig_clk), .csb1(boot_busy || !imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b1_dout1)
     );
 
     always_ff @(posedge dig_clk or negedge rst_sync_n) begin

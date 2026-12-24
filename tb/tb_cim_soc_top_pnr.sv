@@ -11,6 +11,9 @@
 //      also raise adc_mode_err (0x4000_0300 bit 18) and leave CTRL[0] at 0.
 //   2. adc_mode_err stays set after software selects a good mode again, and
 //      only a write of 1 to bit 18 clears it.
+//   3. The boot loader never writes an instruction word that the fetch port is
+//      reading. OpenRAM does not define that case. This is the one check on
+//      signals inside the chip, at the pins of the two instruction SRAMs.
 //
 // Build: iverilog -g2012 -f rtl_files.f physical/full_chip/pnr/cim_sar_mmio_ctrl.sv
 //        physical/full_chip/pnr/cim_soc_top_pnr.sv tb/tb_cim_soc_top_pnr.sv
@@ -137,6 +140,16 @@ module tb_cim_soc_top_pnr;
         end
     endtask
 
+    // Test 3
+    integer imem_clashes;
+    initial imem_clashes = 0;
+    always @(posedge clk) begin
+        if (!u_dut.u_imem_b0.csb0 && !u_dut.u_imem_b0.csb1 && (u_dut.u_imem_b0.addr0 == u_dut.u_imem_b0.addr1))
+            imem_clashes <= imem_clashes + 1;
+        if (!u_dut.u_imem_b1.csb0 && !u_dut.u_imem_b1.csb1 && (u_dut.u_imem_b1.addr0 == u_dut.u_imem_b1.addr1))
+            imem_clashes <= imem_clashes + 1;
+    end
+
     integer i, r, c, t, seed, cycles, bad_cols, life_base;
     logic signed [7:0]  w [0:15][0:15];
     logic signed [7:0]  a [0:15];
@@ -223,6 +236,8 @@ module tb_cim_soc_top_pnr;
         check("adc_mode_err after selecting a good mode", 0, ext_mem[life_base + 0], STAT_MODE_ERR);
         check("adc_mode_err after clearing timeouts", 0,     ext_mem[life_base + 1], STAT_MODE_ERR);
         check("adc_mode_err after writing 1 to it", 0,       ext_mem[life_base + 2], STAT_OK);
+
+        check("instruction words read while being written", 0, imem_clashes, 0);
 
         if (err_cnt != 0) begin
             $display("CHIP_TOP FAILED: %0d errors", err_cnt);
