@@ -38,7 +38,7 @@ module cim_col_slice #(
     input  logic                do_capture,     // The analog wrapper captures the plane in the ADCs
     input  logic                do_adc_acc,     // Add up the ADC code
 
-    // Selected activation plane
+    // Selected activation plane, for the digital adder tree only. Zero when the tree is not in use
     input  logic [15:0]         act_bit_vec,
 
     // Bit position & activation popcount of the plane being added up

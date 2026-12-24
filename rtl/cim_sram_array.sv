@@ -158,6 +158,11 @@ module cim_sram_array #(
         act_plane_nz = |act_bit_vec;
     end
 
+    // Hold the digital adder trees at zero unless they are adding, so they do not switch during
+    // analog products or while operands are being loaded
+    logic [15:0] act_tree_vec;
+    assign act_tree_vec = act_bit_vec & {16{(state == ST_COMPUTE) && !use_phys_active}};
+
     // Per-column zero-skip detection & FSM control strobes for 16x cim_col_slice
     logic [CIM_COLS-1:0] w_col_nz_vec;
     logic                w_plane_nz;
@@ -257,7 +262,7 @@ module cim_sram_array #(
                 .do_compute        (do_compute),
                 .do_capture        (do_capture),
                 .do_adc_acc        (do_adc_acc),
-                .act_bit_vec       (act_bit_vec),
+                .act_bit_vec       (act_tree_vec),
                 .acc_bit_idx       (acc_bit_idx),
                 .acc_wbit_idx      (acc_wbit_idx),
                 .acc_pop           (acc_pop),

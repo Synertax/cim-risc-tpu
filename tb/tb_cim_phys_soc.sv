@@ -10,12 +10,15 @@
 //   1. Full 16x16 signed int8 GEMM via RISC-V CPU + DMA + WFS 1-bit bit-sliced
 //      mode through all 16 physical analog columns (100% bit-exact vs golden) +
 //      software MMIO 0x4000_0300 status verification (USE_PHYS=1, timeout=0)
+//      1b: the digital adder trees must stay at zero during analog MACs
 //   2. Sparse ReLU Bit-Plane Zero-Skipping (cim_cfg[8]=1) through 4x real banks
 //      (100% bit-exact + >2.5x speedup) + mid-MAC SAR CTRL MMIO write immunity
 //      2b repeats it with quiet_eval_en=1: no array register may switch on an
 //      edge that quiet mode keeps free of digital activity
 //      2c repeats it with column 5's EOC stuck low: software must see bit 5 of
 //      the status register set, and cleared again by the next MAC
+//      2d runs the dense GEMM on the exact digital path, then loads new
+//      activations: the adder trees may only move during the MAC itself
 //   3. Standalone cim_analog_16x16_wrap hardware 2-cycle (56 ns) EOC timeout &
 //      headroom saturation clamp test on mixed valid (k=0..8) + stalled (k=13..15),
 //      plus spurious start-while-busy rejection & back-to-back clean recovery
@@ -117,6 +120,7 @@ module tb_cim_phys_soc;
     logic [31:0] phys_mmio_stat;
     integer k_test, t3_got_done;
     integer quiet_cyc, quiet_edges, quiet_switches;
+    integer tree_busy_cyc, tree_idle_cyc, dig_cyc;
     integer t3_cyc, t3_sent, t3_got, t3_last_sent, t3_late;
 
     // Macro pin limits, checked on the SoC's banks during tests 1-2 and on the wrapper during 3c
@@ -143,6 +147,22 @@ module tb_cim_phys_soc;
         end
     endgenerate
 
+    // Tests 1b and 2d: cycles in which any column's digital adder tree has a non-zero sum, during
+    // analog MACs and between MACs
+    wire [15:0] tree_nz;
+    genvar gtn;
+    generate
+        for (gtn = 0; gtn < 16; gtn = gtn + 1) begin : gen_tree_nz
+            assign tree_nz[gtn] = (u_dut.u_cim_array.gen_col[gtn].u_col.bl_charge_comb !== 32'sd0);
+        end
+    endgenerate
+    initial begin tree_busy_cyc = 0; tree_idle_cyc = 0; end
+    always @(posedge clk)
+        if (rst_n && (tree_nz !== 16'd0)) begin
+            if (!cim_busy)                                 tree_idle_cyc = tree_idle_cyc + 1;
+            else if (u_dut.u_cim_array.use_phys_active) tree_busy_cyc = tree_busy_cyc + 1;
+        end
+
     // Test 2b: array registers that switch on an edge where quiet mode stops the digital clock
     wire        array_quiet = u_dut.sar_quiet_eval_en && u_dut.phys_eval_quiet;
     wire [69:0] array_regs  = {u_dut.u_cim_array.bit_idx, u_dut.u_cim_array.wbit_idx,
@@ -165,6 +185,7 @@ module tb_cim_phys_soc;
             dense_cyc     <= 0;
             sparse_cyc    <= 0;
             quiet_cyc     <= 0;
+            dig_cyc       <= 0;
             mac_idx       <= 0;
             phys_starts   <= 0;
             phys_timeouts <= 0;
@@ -178,6 +199,7 @@ module tb_cim_phys_soc;
                 if (mac_idx == 0)      dense_cyc  <= cur_mac_cyc;
                 else if (mac_idx == 1) sparse_cyc <= cur_mac_cyc;
                 else if (mac_idx == 2) quiet_cyc  <= cur_mac_cyc;
+                else if (mac_idx == 5) dig_cyc    <= cur_mac_cyc;
                 mac_idx     <= mac_idx + 1;
                 cur_mac_cyc <= 0;
             end
@@ -312,6 +334,22 @@ module tb_cim_phys_soc;
             emit(enc_s(12'd132 + c * 4, 5'd12, 5'd0, 3'b010, OP_STORE)); // DMEM[33..34]
         end
 
+        // Test 2d: exact digital MAC (SAR CTRL = 0) with the dense activations, then load the sparse ones
+        emit(enc_s(12'h000, 5'd0, 5'd7, 3'b010, OP_STORE));
+        emit(enc_i(12'h000, 5'd0, CIM_CFG, 5'd0, OP_CIM));
+        for (grp = 0; grp < 4; grp = grp + 1) begin
+            packed_w = {a_dense[grp*4+3], a_dense[grp*4+2], a_dense[grp*4+1], a_dense[grp*4+0]};
+            emit_li(5'd9, packed_w);
+            emit(enc_s(grp[11:0], 5'd9, 5'd0, CIM_LDA, OP_CIM));
+        end
+        emit(enc_i(12'd2, 5'd0, CIM_MAC, 5'd0, OP_CIM));
+        for (c = 0; c < 16; c = c + 1) begin
+            emit(enc_i(c[11:0], 5'd0, CIM_RD, 5'd10, OP_CIM));
+            emit(enc_s((64 + c) * 4, 5'd10, 5'd0, 3'b010, OP_STORE)); // DMEM[64..79]
+        end
+        emit_li(5'd9, 32'h0505_0505);
+        for (grp = 0; grp < 4; grp = grp + 1) emit(enc_s(grp[11:0], 5'd9, 5'd0, CIM_LDA, OP_CIM));
+
         emit(32'h0000_0073); // HALT
 
         // Release reset & run full SoC!
@@ -347,6 +385,10 @@ module tb_cim_phys_soc;
                 $display("FAIL TEST2b quiet sparse col %2d: exp=%0d got=%0d", c, gold_sparse[c], $signed(u_dut.u_dmem_b0.mem[48 + c]));
                 err_cnt = err_cnt + 1;
             end
+            if ($signed(u_dut.u_dmem_b0.mem[64 + c]) !== gold_dense[c]) begin
+                $display("FAIL TEST2d digital col %2d: exp=%0d got=%0d", c, gold_dense[c], $signed(u_dut.u_dmem_b0.mem[64 + c]));
+                err_cnt = err_cnt + 1;
+            end
         end
         phys_mmio_stat = u_dut.u_dmem_b0.mem[32];
         if (phys_mmio_stat !== 32'h0002_0000) begin
@@ -358,7 +400,7 @@ module tb_cim_phys_soc;
                      u_dut.u_dmem_b0.mem[33], u_dut.u_dmem_b0.mem[34]);
             err_cnt = err_cnt + 1;
         end
-        // 64 dense planes, then 2 of 8 activation planes x 8 weight planes in each of 4 sparse MACs
+        // 64 dense planes, 2 of 8 activation planes x 8 weight planes in each of 4 sparse MACs
         if (phys_starts !== 128) begin
             $display("FAIL: Expected 128 physical 4-bank conversions, got %0d", phys_starts);
             err_cnt = err_cnt + 1;
@@ -372,6 +414,16 @@ module tb_cim_phys_soc;
         // and only three of them can be skipped while it runs.
         if (dense_cyc !== 194 || sparse_cyc !== 52) begin
             $display("FAIL: Expected 194 dense and 52 sparse cycles, got dense=%0d sparse=%0d", dense_cyc, sparse_cyc);
+            err_cnt = err_cnt + 1;
+        end
+        if (tree_busy_cyc !== 0) begin
+            $display("FAIL TEST1b: digital adder trees busy in %0d analog cycles (exp 0)", tree_busy_cyc);
+            err_cnt = err_cnt + 1;
+        end else begin
+            $display("PASS TEST1b (No Wasted Work): digital adder trees at zero during analog MACs");
+        end
+        if (dig_cyc !== 10 || tree_idle_cyc !== 0) begin
+            $display("FAIL TEST2d: digital MAC took %0d cycles (exp 10), adder trees moved in %0d idle cycles (exp 0)", dig_cyc, tree_idle_cyc);
             err_cnt = err_cnt + 1;
         end
         if (quiet_edges === 0 || quiet_switches !== 0) begin
@@ -390,6 +442,7 @@ module tb_cim_phys_soc;
                  quiet_cyc, quiet_switches, quiet_edges);
         $display("PASS TEST2c (Column 5 EOC Stuck Low): status=0x%08x, then 0x%08x after the next MAC",
                  u_dut.u_dmem_b0.mem[33], u_dut.u_dmem_b0.mem[34]);
+        $display("PASS TEST2d (Exact Digital GEMM): 16/16 cols exact | %0d cycles | adder trees at zero outside the MAC", dig_cyc);
 
         // ---------------------------------------------------------------------
         // Test 3: Direct Hardware 2-Cycle (56 ns) EOC Timeout Clamp on Illegal k=13..15
