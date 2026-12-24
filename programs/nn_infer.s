@@ -227,7 +227,7 @@ w_sfu_gelu:
 
     // Requantize Q8.8 -> int8 (>>> 2) & pack 16 hidden activations into 4 words at s7
     li   t3, 0x200000C0
-    addi t5, x0, 2           // shift=2
+    addi t5, x0, 4           // shift=4 (hidden scale 1/16, no clipping)
     addi s8, x0, 0           // grp = 0..3
     addi s9, x0, 4
 l1_pack_grp:
@@ -326,7 +326,7 @@ l2_mac_sync:
     li   t3, 0x20000000
 l2_rd_loop:
     cim.rd t0, t2, 0
-    srai   t0, t0, 5
+    srai   t0, t0, 3
     sw     t0, 0(t3)
     addi   t3, t3, 4
     addi   t2, t2, 1

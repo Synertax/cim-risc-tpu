@@ -138,8 +138,8 @@ def main():
     # Quantize to RTL fixed point:
     #   X_q  = round(x * 64),   W1_q = round(W1 * 128)  -> acc1 >>> 5 is Q8.8 (* 256)
     #   b1_q = round(b1 * 256)                          -> Q8.8
-    #   H_q  = clamp_i8(gelu_q8 >>> 2)                  -> scale 64
-    #   W2_q = round(W2 * 128), b2_q = round(b2 * 256)  -> acc2 >>> 5 + b2_q is Q8.8 (* 256)
+    #   H_q  = clamp_i8(gelu_q8 >>> 4)                  -> scale 16 (range +/-7.9; |H| peaks at 5.35, so nothing clips)
+    #   W2_q = round(W2 * 128), b2_q = round(b2 * 256)  -> acc2 >>> 3 + b2_q is Q8.8 (* 256)
     W1_q = [[clamp_i8(W1[r][c] * 128.0) for c in range(16)] for r in range(16)]
     b1_q = [int(round(b1[c] * 256.0)) for c in range(16)]
     W2_q = [[clamp_i8(W2[r][c] * 128.0) for c in range(16)] for r in range(16)]
@@ -167,10 +167,10 @@ def main():
             z = a + (a >> 1) + (a >> 3)
             sig = max(0, min(256, 128 + (z >> 2)))
             g_q8 = (a * sig) >> 8
-            rq = max(-128, min(127, g_q8 >> 2))
+            rq = max(-128, min(127, g_q8 >> 4))
             hq.append(rq)
         acc2 = [sum(hq[r] * W2_q[r][c] for r in range(16)) for c in range(16)]
-        log_q = [(acc2[c] >> 5) + b2_q[c] for c in range(16)]
+        log_q = [(acc2[c] >> 3) + b2_q[c] for c in range(16)]
         int8_logits.append(log_q)
         int8_preds.append(max(range(8), key=lambda k: log_q[k]))
 
