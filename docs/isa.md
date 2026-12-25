@@ -44,7 +44,13 @@ Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM
 3. The DMA loads the next activations meanwhile. It also waits for the product.
 4. When both are done, `cim.mac` can start the next product, while SFU `GELU` writes to the packed view. Its bytes are ready to be used as activations.
 
-Start the next product only after the transfer has finished, or it reads the new results. `cim.rd` still works at any time and goes before the window. `programs/nn_infer.s` shows the whole loop.
+Start the next product, or change the shift with `cim.cfg`, only after the transfer has finished. The window always shows the current results with the current shift. `cim.rd` still works at any time and goes before the window. `programs/nn_infer.s` shows the whole loop.
+
+Three combinations give wrong results without an error:
+
+- **Softmax into the packed view.** Softmax reads its intermediate values back from the destination, and the packed view cannot be read, so all results are 0. Write to a plain scratchpad address, then pack with `REQUANT_I8` or a DMA transfer.
+- **A DMA transfer with the result window as destination.** The DMA takes it for a weight address and overwrites weights in sub-bank 0.
+- **`sb` or `sh` to a control register.** The byte or halfword is repeated over the whole register.
 
 **ADC modes on the chip.** The chip top (`cim_soc_top_pnr`) has one ADC mode: the analog bank, with `CTRL` bits `[0]`, `[3]` and `[12]` all set, for example `0x1519`. The 6-, 8- and 10-bit modes, the 5-bit mode without weight flipping, and the registers at `+0x40` and above exist only in the simulation model (`sar_adc10_col_bank`, used by `cim_soc_top`). If software selects one of those modes on the chip, `CTRL[0]` stays 0, products run on the exact digital path, and `adc_mode_err` is set until software writes 1 to it.
 
