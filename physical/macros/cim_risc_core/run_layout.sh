@@ -11,12 +11,13 @@ cd "$LAYOUT_DIR"
 
 bash ./build_rtl.sh
 
+RUN_TAG="${RUN_TAG:-sky130_core_v9_byte_enable}"
 librelane \
   --manual-pdk \
   --pdk-root /foss/pdks \
   -p sky130A \
   -s sky130_fd_sc_hd \
-  --run-tag sky130_core_v8_openram \
+  --run-tag "$RUN_TAG" \
   --overwrite \
   --condensed \
   --hide-progress-bar \

@@ -13,7 +13,7 @@ PDK_SRAM="/foss/pdks/sky130A/libs.ref/sky130_sram_macros/lib"
 LIB_SRAM_1K="$(pdk_lib $PDK_SRAM/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib)"
 LIB_SRAM_2K="$(pdk_lib $PDK_SRAM/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib)"
 
-CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v8_openram}"
+CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v9_byte_enable}"
 DMA_RUN="${DMA_RUN:-layout/tpu_dma_2d/runs/sky130_dma_v4_openram}"
 SFU_RUN="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}"
 

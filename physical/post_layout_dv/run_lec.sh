@@ -51,6 +51,6 @@ PY
 
 run_lec "tpu_dma_2d"    "sky130_dma_v4_openram"  "sky130_dma_v4_openram"
 run_lec "tpu_sfu"       "sky130_sfu_v10_openram" "sky130_sfu_v10_openram"
-run_lec "cim_risc_core" "sky130_core_v8_openram" "sky130_core_v8_openram"
+run_lec "cim_risc_core" "sky130_core_v9_byte_enable" "sky130_core_v9_byte_enable"
 
 echo "ALL 3 KEPLER-FORMAL LEC CHECKS PASSED!"

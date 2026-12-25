@@ -109,6 +109,8 @@ vvp sim/cim_soc.vvp            # expect: ALL TESTS PASSED! Cycles=2256
 
 The CPU, DMA and SFU are each hardened with LibreLane (`run_layout.sh` + `config.yaml`) into GDS + LEF + Liberty, then checked with logical equivalence (netlist vs. RTL) – see `results/gls/lec_*.log`.
 
+The CPU has its own `cim_risc_core.sdc`. LibreLane assumes every input arrives 20 % into the period, but the SRAMs launch read data on the falling clock edge, so on the chip it reaches the CPU 23 ns into the 28 ns cycle. Without that number the tool builds a slow load path and does not report it.
+
 ## Step 8 – Full-chip place and route (`physical/full_chip/pnr/`)
 
 Run the numbered scripts in order inside OpenROAD:

@@ -2,7 +2,10 @@ DESIGN_NAME: cim_risc_core
 VERILOG_FILES: dir::src/cim_risc_core.v
 CLOCK_PORT: clk
 CLOCK_PERIOD: 28.0
-SYNTH_STRATEGY: "DELAY 3"
+# Generic constraints plus the real arrival time of memory data
+PNR_SDC_FILE: dir::cim_risc_core.sdc
+SIGNOFF_SDC_FILE: dir::cim_risc_core.sdc
+SYNTH_STRATEGY: "DELAY 1"
 SYNTH_SIZING: true
 SYNTH_ABC_BUFFERING: true
 MAX_FANOUT_CONSTRAINT: 10
@@ -24,6 +27,8 @@ PL_RESIZER_SETUP_SLACK_MARGIN: 6.0
 GRT_RESIZER_SETUP_SLACK_MARGIN: 6.0
 EXTRA_EXCLUDED_CELLS:
   - "sky130_fd_sc_hd__clkdlybuf*"
+  - "sky130_fd_sc_hd__dlygate*"
+  - "sky130_fd_sc_hd__dlymetal*"
   - "sky130_fd_sc_hd__*_0"
   - "sky130_fd_sc_hd__nor2_1"
   - "sky130_fd_sc_hd__nor3_1"
@@ -53,8 +58,19 @@ EXTRA_EXCLUDED_CELLS:
   - "sky130_fd_sc_hd__a32oi_1"
   - "sky130_fd_sc_hd__clkbuf_1"
   - "sky130_fd_sc_hd__buf_1"
+  - "sky130_fd_sc_hd__o41ai_1"
+  - "sky130_fd_sc_hd__a41oi_1"
+  - "sky130_fd_sc_hd__a21oi_1"
+  - "sky130_fd_sc_hd__a31oi_1"
+  - "sky130_fd_sc_hd__o21bai_1"
+  - "sky130_fd_sc_hd__a2bb2oi_1"
+  - "sky130_fd_sc_hd__o32ai_1"
+  - "sky130_fd_sc_hd__o311ai_1"
+  - "sky130_fd_sc_hd__a211oi_1"
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
-FP_CORE_UTIL: 28
+# Keep the outline of v8, so the macro still fits its place in the chip floorplan
+FP_SIZING: absolute
+DIE_AREA: [0, 0, 613.065, 623.785]
 PL_TARGET_DENSITY_PCT: 36
 GPL_CELL_PADDING: 3
 DPL_CELL_PADDING: 3

@@ -25,7 +25,7 @@ pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
 LIB_TT="$(pdk_lib "$PDK/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib")"
 
 # Signed-off runs (override via env if auditing another run)
-CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v8_openram}"
+CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v9_byte_enable}"
 DMA_RUN="${DMA_RUN:-layout/tpu_dma_2d/runs/sky130_dma_v4_openram}"
 SFU_RUN="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}"
 

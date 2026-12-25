@@ -14,7 +14,7 @@ GDS="$WORK/cim_soc_top_pnr.gds"
 DEF="$WORK/cim_soc_top_pnr.def"
 PNL="$WORK/cim_soc_top_pnr.pnl.v"
 
-CORE_FINAL="$PROJ/layout/cim_risc_core/runs/sky130_core_v8_openram/final"
+CORE_FINAL="$PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final"
 DMA_FINAL="$PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final"
 SFU_FINAL="$PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final"
 BANK_LEF="/foss/designs/Analog/cim_array/bank/macro/cim_bank_16x4.lef"

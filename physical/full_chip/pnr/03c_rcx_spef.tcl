@@ -40,7 +40,7 @@ read_lef $tlef
 read_lef $PDK/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
 read_lef $PDK/sky130_sram_macros/lef/sky130_sram_1kbyte_1rw1r_32x256_8.lef
 read_lef $PDK/sky130_sram_macros/lef/sky130_sram_2kbyte_1rw1r_32x512_8.lef
-read_lef $PROJ/layout/cim_risc_core/runs/sky130_core_v8_openram/final/lef/cim_risc_core.lef
+read_lef $PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final/lef/cim_risc_core.lef
 read_lef $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lef/tpu_dma_2d.lef
 read_lef $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lef/tpu_sfu.lef
 read_lef $CIM/cim_bank_16x4.lef

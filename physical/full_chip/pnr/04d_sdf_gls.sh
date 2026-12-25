@@ -19,7 +19,7 @@ WORK="$PNR/work"
 PDK="/foss/pdks/sky130A/libs.ref"
 CIM_ADC="/foss/designs/Analog/cim_array/macro/verilog/cim_col_adc.v"
 CIM_BANK="/foss/designs/Analog/cim_array/bank/macro/verilog/cim_bank_16x4.v"
-CORE_RUN="$PROJ/layout/cim_risc_core/runs/sky130_core_v8_openram/final"
+CORE_RUN="$PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final"
 DMA_RUN="$PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final"
 SFU_RUN="$PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final"
 

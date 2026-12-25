@@ -1147,7 +1147,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 272.040 0.600 272.640 ;
+        RECT 0.000 266.600 0.600 267.200 ;
     END
   END dmem_addr[0]
   PIN dmem_addr[10]
@@ -1156,7 +1156,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 299.240 0.600 299.840 ;
+        RECT 0.000 293.800 0.600 294.400 ;
     END
   END dmem_addr[10]
   PIN dmem_addr[11]
@@ -1165,7 +1165,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 301.960 0.600 302.560 ;
+        RECT 0.000 296.520 0.600 297.120 ;
     END
   END dmem_addr[11]
   PIN dmem_addr[12]
@@ -1174,7 +1174,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 304.680 0.600 305.280 ;
+        RECT 0.000 299.240 0.600 299.840 ;
     END
   END dmem_addr[12]
   PIN dmem_addr[13]
@@ -1183,7 +1183,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 307.400 0.600 308.000 ;
+        RECT 0.000 301.960 0.600 302.560 ;
     END
   END dmem_addr[13]
   PIN dmem_addr[14]
@@ -1192,7 +1192,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 310.120 0.600 310.720 ;
+        RECT 0.000 304.680 0.600 305.280 ;
     END
   END dmem_addr[14]
   PIN dmem_addr[15]
@@ -1201,7 +1201,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 312.840 0.600 313.440 ;
+        RECT 0.000 307.400 0.600 308.000 ;
     END
   END dmem_addr[15]
   PIN dmem_addr[16]
@@ -1210,7 +1210,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 315.560 0.600 316.160 ;
+        RECT 0.000 310.120 0.600 310.720 ;
     END
   END dmem_addr[16]
   PIN dmem_addr[17]
@@ -1219,7 +1219,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 318.280 0.600 318.880 ;
+        RECT 0.000 312.840 0.600 313.440 ;
     END
   END dmem_addr[17]
   PIN dmem_addr[18]
@@ -1228,7 +1228,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 321.000 0.600 321.600 ;
+        RECT 0.000 315.560 0.600 316.160 ;
     END
   END dmem_addr[18]
   PIN dmem_addr[19]
@@ -1237,7 +1237,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 323.720 0.600 324.320 ;
+        RECT 0.000 318.280 0.600 318.880 ;
     END
   END dmem_addr[19]
   PIN dmem_addr[1]
@@ -1246,7 +1246,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 274.760 0.600 275.360 ;
+        RECT 0.000 269.320 0.600 269.920 ;
     END
   END dmem_addr[1]
   PIN dmem_addr[20]
@@ -1255,7 +1255,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 326.440 0.600 327.040 ;
+        RECT 0.000 321.000 0.600 321.600 ;
     END
   END dmem_addr[20]
   PIN dmem_addr[21]
@@ -1264,7 +1264,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 329.160 0.600 329.760 ;
+        RECT 0.000 323.720 0.600 324.320 ;
     END
   END dmem_addr[21]
   PIN dmem_addr[22]
@@ -1273,7 +1273,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 331.880 0.600 332.480 ;
+        RECT 0.000 326.440 0.600 327.040 ;
     END
   END dmem_addr[22]
   PIN dmem_addr[23]
@@ -1282,7 +1282,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 334.600 0.600 335.200 ;
+        RECT 0.000 329.160 0.600 329.760 ;
     END
   END dmem_addr[23]
   PIN dmem_addr[24]
@@ -1291,7 +1291,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 337.320 0.600 337.920 ;
+        RECT 0.000 331.880 0.600 332.480 ;
     END
   END dmem_addr[24]
   PIN dmem_addr[25]
@@ -1300,7 +1300,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 340.040 0.600 340.640 ;
+        RECT 0.000 334.600 0.600 335.200 ;
     END
   END dmem_addr[25]
   PIN dmem_addr[26]
@@ -1309,7 +1309,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 342.760 0.600 343.360 ;
+        RECT 0.000 337.320 0.600 337.920 ;
     END
   END dmem_addr[26]
   PIN dmem_addr[27]
@@ -1318,7 +1318,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 345.480 0.600 346.080 ;
+        RECT 0.000 340.040 0.600 340.640 ;
     END
   END dmem_addr[27]
   PIN dmem_addr[28]
@@ -1327,7 +1327,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 348.200 0.600 348.800 ;
+        RECT 0.000 342.760 0.600 343.360 ;
     END
   END dmem_addr[28]
   PIN dmem_addr[29]
@@ -1336,7 +1336,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 350.920 0.600 351.520 ;
+        RECT 0.000 345.480 0.600 346.080 ;
     END
   END dmem_addr[29]
   PIN dmem_addr[2]
@@ -1345,7 +1345,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 277.480 0.600 278.080 ;
+        RECT 0.000 272.040 0.600 272.640 ;
     END
   END dmem_addr[2]
   PIN dmem_addr[30]
@@ -1354,7 +1354,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 353.640 0.600 354.240 ;
+        RECT 0.000 348.200 0.600 348.800 ;
     END
   END dmem_addr[30]
   PIN dmem_addr[31]
@@ -1363,7 +1363,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 356.360 0.600 356.960 ;
+        RECT 0.000 350.920 0.600 351.520 ;
     END
   END dmem_addr[31]
   PIN dmem_addr[3]
@@ -1372,7 +1372,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 280.200 0.600 280.800 ;
+        RECT 0.000 274.760 0.600 275.360 ;
     END
   END dmem_addr[3]
   PIN dmem_addr[4]
@@ -1381,7 +1381,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 282.920 0.600 283.520 ;
+        RECT 0.000 277.480 0.600 278.080 ;
     END
   END dmem_addr[4]
   PIN dmem_addr[5]
@@ -1390,7 +1390,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 285.640 0.600 286.240 ;
+        RECT 0.000 280.200 0.600 280.800 ;
     END
   END dmem_addr[5]
   PIN dmem_addr[6]
@@ -1399,7 +1399,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 288.360 0.600 288.960 ;
+        RECT 0.000 282.920 0.600 283.520 ;
     END
   END dmem_addr[6]
   PIN dmem_addr[7]
@@ -1408,7 +1408,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 291.080 0.600 291.680 ;
+        RECT 0.000 285.640 0.600 286.240 ;
     END
   END dmem_addr[7]
   PIN dmem_addr[8]
@@ -1417,7 +1417,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 293.800 0.600 294.400 ;
+        RECT 0.000 288.360 0.600 288.960 ;
     END
   END dmem_addr[8]
   PIN dmem_addr[9]
@@ -1426,52 +1426,52 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 296.520 0.600 297.120 ;
+        RECT 0.000 291.080 0.600 291.680 ;
     END
   END dmem_addr[9]
   PIN dmem_rdata[0]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 446.120 0.600 446.720 ;
+        RECT 0.000 451.560 0.600 452.160 ;
     END
   END dmem_rdata[0]
   PIN dmem_rdata[10]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 473.320 0.600 473.920 ;
+        RECT 0.000 478.760 0.600 479.360 ;
     END
   END dmem_rdata[10]
   PIN dmem_rdata[11]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 476.040 0.600 476.640 ;
+        RECT 0.000 481.480 0.600 482.080 ;
     END
   END dmem_rdata[11]
   PIN dmem_rdata[12]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 478.760 0.600 479.360 ;
+        RECT 0.000 484.200 0.600 484.800 ;
     END
   END dmem_rdata[12]
   PIN dmem_rdata[13]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 481.480 0.600 482.080 ;
+        RECT 0.000 486.920 0.600 487.520 ;
     END
   END dmem_rdata[13]
   PIN dmem_rdata[14]
@@ -1480,7 +1480,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 484.200 0.600 484.800 ;
+        RECT 0.000 489.640 0.600 490.240 ;
     END
   END dmem_rdata[14]
   PIN dmem_rdata[15]
@@ -1489,16 +1489,16 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 486.920 0.600 487.520 ;
+        RECT 0.000 492.360 0.600 492.960 ;
     END
   END dmem_rdata[15]
   PIN dmem_rdata[16]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 489.640 0.600 490.240 ;
+        RECT 0.000 495.080 0.600 495.680 ;
     END
   END dmem_rdata[16]
   PIN dmem_rdata[17]
@@ -1507,106 +1507,106 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 492.360 0.600 492.960 ;
+        RECT 0.000 497.800 0.600 498.400 ;
     END
   END dmem_rdata[17]
   PIN dmem_rdata[18]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 495.080 0.600 495.680 ;
+        RECT 0.000 500.520 0.600 501.120 ;
     END
   END dmem_rdata[18]
   PIN dmem_rdata[19]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 497.800 0.600 498.400 ;
+        RECT 0.000 503.240 0.600 503.840 ;
     END
   END dmem_rdata[19]
   PIN dmem_rdata[1]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 448.840 0.600 449.440 ;
+        RECT 0.000 454.280 0.600 454.880 ;
     END
   END dmem_rdata[1]
   PIN dmem_rdata[20]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 500.520 0.600 501.120 ;
+        RECT 0.000 505.960 0.600 506.560 ;
     END
   END dmem_rdata[20]
   PIN dmem_rdata[21]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 503.240 0.600 503.840 ;
+        RECT 0.000 508.680 0.600 509.280 ;
     END
   END dmem_rdata[21]
   PIN dmem_rdata[22]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 505.960 0.600 506.560 ;
+        RECT 0.000 511.400 0.600 512.000 ;
     END
   END dmem_rdata[22]
   PIN dmem_rdata[23]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 508.680 0.600 509.280 ;
+        RECT 0.000 514.120 0.600 514.720 ;
     END
   END dmem_rdata[23]
   PIN dmem_rdata[24]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 511.400 0.600 512.000 ;
+        RECT 0.000 516.840 0.600 517.440 ;
     END
   END dmem_rdata[24]
   PIN dmem_rdata[25]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 514.120 0.600 514.720 ;
+        RECT 0.000 519.560 0.600 520.160 ;
     END
   END dmem_rdata[25]
   PIN dmem_rdata[26]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 516.840 0.600 517.440 ;
+        RECT 0.000 522.280 0.600 522.880 ;
     END
   END dmem_rdata[26]
   PIN dmem_rdata[27]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 519.560 0.600 520.160 ;
+        RECT 0.000 525.000 0.600 525.600 ;
     END
   END dmem_rdata[27]
   PIN dmem_rdata[28]
@@ -1615,70 +1615,70 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 522.280 0.600 522.880 ;
+        RECT 0.000 527.720 0.600 528.320 ;
     END
   END dmem_rdata[28]
   PIN dmem_rdata[29]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 525.000 0.600 525.600 ;
+        RECT 0.000 530.440 0.600 531.040 ;
     END
   END dmem_rdata[29]
   PIN dmem_rdata[2]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 451.560 0.600 452.160 ;
+        RECT 0.000 457.000 0.600 457.600 ;
     END
   END dmem_rdata[2]
   PIN dmem_rdata[30]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 527.720 0.600 528.320 ;
+        RECT 0.000 533.160 0.600 533.760 ;
     END
   END dmem_rdata[30]
   PIN dmem_rdata[31]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 530.440 0.600 531.040 ;
+        RECT 0.000 535.880 0.600 536.480 ;
     END
   END dmem_rdata[31]
   PIN dmem_rdata[3]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 454.280 0.600 454.880 ;
+        RECT 0.000 459.720 0.600 460.320 ;
     END
   END dmem_rdata[3]
   PIN dmem_rdata[4]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 457.000 0.600 457.600 ;
+        RECT 0.000 462.440 0.600 463.040 ;
     END
   END dmem_rdata[4]
   PIN dmem_rdata[5]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 459.720 0.600 460.320 ;
+        RECT 0.000 465.160 0.600 465.760 ;
     END
   END dmem_rdata[5]
   PIN dmem_rdata[6]
@@ -1687,25 +1687,25 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 462.440 0.600 463.040 ;
+        RECT 0.000 467.880 0.600 468.480 ;
     END
   END dmem_rdata[6]
   PIN dmem_rdata[7]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 465.160 0.600 465.760 ;
+        RECT 0.000 470.600 0.600 471.200 ;
     END
   END dmem_rdata[7]
   PIN dmem_rdata[8]
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.159000 ;
+    ANTENNAGATEAREA 0.495000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 467.880 0.600 468.480 ;
+        RECT 0.000 473.320 0.600 473.920 ;
     END
   END dmem_rdata[8]
   PIN dmem_rdata[9]
@@ -1714,7 +1714,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 470.600 0.600 471.200 ;
+        RECT 0.000 476.040 0.600 476.640 ;
     END
   END dmem_rdata[9]
   PIN dmem_re
@@ -1723,7 +1723,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 266.600 0.600 267.200 ;
+        RECT 0.000 261.160 0.600 261.760 ;
     END
   END dmem_re
   PIN dmem_wdata[0]
@@ -1732,7 +1732,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 359.080 0.600 359.680 ;
+        RECT 0.000 353.640 0.600 354.240 ;
     END
   END dmem_wdata[0]
   PIN dmem_wdata[10]
@@ -1741,7 +1741,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 386.280 0.600 386.880 ;
+        RECT 0.000 380.840 0.600 381.440 ;
     END
   END dmem_wdata[10]
   PIN dmem_wdata[11]
@@ -1750,7 +1750,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 389.000 0.600 389.600 ;
+        RECT 0.000 383.560 0.600 384.160 ;
     END
   END dmem_wdata[11]
   PIN dmem_wdata[12]
@@ -1759,7 +1759,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 391.720 0.600 392.320 ;
+        RECT 0.000 386.280 0.600 386.880 ;
     END
   END dmem_wdata[12]
   PIN dmem_wdata[13]
@@ -1768,7 +1768,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 394.440 0.600 395.040 ;
+        RECT 0.000 389.000 0.600 389.600 ;
     END
   END dmem_wdata[13]
   PIN dmem_wdata[14]
@@ -1777,7 +1777,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 397.160 0.600 397.760 ;
+        RECT 0.000 391.720 0.600 392.320 ;
     END
   END dmem_wdata[14]
   PIN dmem_wdata[15]
@@ -1786,7 +1786,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 399.880 0.600 400.480 ;
+        RECT 0.000 394.440 0.600 395.040 ;
     END
   END dmem_wdata[15]
   PIN dmem_wdata[16]
@@ -1795,7 +1795,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 402.600 0.600 403.200 ;
+        RECT 0.000 397.160 0.600 397.760 ;
     END
   END dmem_wdata[16]
   PIN dmem_wdata[17]
@@ -1804,7 +1804,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 405.320 0.600 405.920 ;
+        RECT 0.000 399.880 0.600 400.480 ;
     END
   END dmem_wdata[17]
   PIN dmem_wdata[18]
@@ -1813,7 +1813,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 408.040 0.600 408.640 ;
+        RECT 0.000 402.600 0.600 403.200 ;
     END
   END dmem_wdata[18]
   PIN dmem_wdata[19]
@@ -1822,7 +1822,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 410.760 0.600 411.360 ;
+        RECT 0.000 405.320 0.600 405.920 ;
     END
   END dmem_wdata[19]
   PIN dmem_wdata[1]
@@ -1831,7 +1831,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 361.800 0.600 362.400 ;
+        RECT 0.000 356.360 0.600 356.960 ;
     END
   END dmem_wdata[1]
   PIN dmem_wdata[20]
@@ -1840,7 +1840,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 413.480 0.600 414.080 ;
+        RECT 0.000 408.040 0.600 408.640 ;
     END
   END dmem_wdata[20]
   PIN dmem_wdata[21]
@@ -1849,7 +1849,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 416.200 0.600 416.800 ;
+        RECT 0.000 410.760 0.600 411.360 ;
     END
   END dmem_wdata[21]
   PIN dmem_wdata[22]
@@ -1858,7 +1858,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 418.920 0.600 419.520 ;
+        RECT 0.000 413.480 0.600 414.080 ;
     END
   END dmem_wdata[22]
   PIN dmem_wdata[23]
@@ -1867,7 +1867,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 421.640 0.600 422.240 ;
+        RECT 0.000 416.200 0.600 416.800 ;
     END
   END dmem_wdata[23]
   PIN dmem_wdata[24]
@@ -1876,7 +1876,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 424.360 0.600 424.960 ;
+        RECT 0.000 418.920 0.600 419.520 ;
     END
   END dmem_wdata[24]
   PIN dmem_wdata[25]
@@ -1885,7 +1885,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 427.080 0.600 427.680 ;
+        RECT 0.000 421.640 0.600 422.240 ;
     END
   END dmem_wdata[25]
   PIN dmem_wdata[26]
@@ -1894,7 +1894,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 429.800 0.600 430.400 ;
+        RECT 0.000 424.360 0.600 424.960 ;
     END
   END dmem_wdata[26]
   PIN dmem_wdata[27]
@@ -1903,7 +1903,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 432.520 0.600 433.120 ;
+        RECT 0.000 427.080 0.600 427.680 ;
     END
   END dmem_wdata[27]
   PIN dmem_wdata[28]
@@ -1912,7 +1912,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 435.240 0.600 435.840 ;
+        RECT 0.000 429.800 0.600 430.400 ;
     END
   END dmem_wdata[28]
   PIN dmem_wdata[29]
@@ -1921,7 +1921,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 437.960 0.600 438.560 ;
+        RECT 0.000 432.520 0.600 433.120 ;
     END
   END dmem_wdata[29]
   PIN dmem_wdata[2]
@@ -1930,7 +1930,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 364.520 0.600 365.120 ;
+        RECT 0.000 359.080 0.600 359.680 ;
     END
   END dmem_wdata[2]
   PIN dmem_wdata[30]
@@ -1939,7 +1939,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 440.680 0.600 441.280 ;
+        RECT 0.000 435.240 0.600 435.840 ;
     END
   END dmem_wdata[30]
   PIN dmem_wdata[31]
@@ -1948,7 +1948,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 443.400 0.600 444.000 ;
+        RECT 0.000 437.960 0.600 438.560 ;
     END
   END dmem_wdata[31]
   PIN dmem_wdata[3]
@@ -1957,7 +1957,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 367.240 0.600 367.840 ;
+        RECT 0.000 361.800 0.600 362.400 ;
     END
   END dmem_wdata[3]
   PIN dmem_wdata[4]
@@ -1966,7 +1966,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 369.960 0.600 370.560 ;
+        RECT 0.000 364.520 0.600 365.120 ;
     END
   END dmem_wdata[4]
   PIN dmem_wdata[5]
@@ -1975,7 +1975,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 372.680 0.600 373.280 ;
+        RECT 0.000 367.240 0.600 367.840 ;
     END
   END dmem_wdata[5]
   PIN dmem_wdata[6]
@@ -1984,7 +1984,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 375.400 0.600 376.000 ;
+        RECT 0.000 369.960 0.600 370.560 ;
     END
   END dmem_wdata[6]
   PIN dmem_wdata[7]
@@ -1993,7 +1993,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 378.120 0.600 378.720 ;
+        RECT 0.000 372.680 0.600 373.280 ;
     END
   END dmem_wdata[7]
   PIN dmem_wdata[8]
@@ -2002,7 +2002,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 380.840 0.600 381.440 ;
+        RECT 0.000 375.400 0.600 376.000 ;
     END
   END dmem_wdata[8]
   PIN dmem_wdata[9]
@@ -2011,7 +2011,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 383.560 0.600 384.160 ;
+        RECT 0.000 378.120 0.600 378.720 ;
     END
   END dmem_wdata[9]
   PIN dmem_we
@@ -2020,9 +2020,45 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 0.445500 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 269.320 0.600 269.920 ;
+        RECT 0.000 263.880 0.600 264.480 ;
     END
   END dmem_we
+  PIN dmem_wmask[0]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 440.680 0.600 441.280 ;
+    END
+  END dmem_wmask[0]
+  PIN dmem_wmask[1]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 443.400 0.600 444.000 ;
+    END
+  END dmem_wmask[1]
+  PIN dmem_wmask[2]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 446.120 0.600 446.720 ;
+    END
+  END dmem_wmask[2]
+  PIN dmem_wmask[3]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.445500 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 448.840 0.600 449.440 ;
+    END
+  END dmem_wmask[3]
   PIN halted
     DIRECTION OUTPUT ;
     USE SIGNAL ;
@@ -2035,10 +2071,10 @@ MACRO cim_risc_core
   PIN imem_addr[0]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.795200 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 92.520 0.600 93.120 ;
+        RECT 0.000 87.080 0.600 87.680 ;
     END
   END imem_addr[0]
   PIN imem_addr[10]
@@ -2047,7 +2083,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 119.720 0.600 120.320 ;
+        RECT 0.000 114.280 0.600 114.880 ;
     END
   END imem_addr[10]
   PIN imem_addr[11]
@@ -2056,7 +2092,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 122.440 0.600 123.040 ;
+        RECT 0.000 117.000 0.600 117.600 ;
     END
   END imem_addr[11]
   PIN imem_addr[12]
@@ -2065,25 +2101,25 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 125.160 0.600 125.760 ;
+        RECT 0.000 119.720 0.600 120.320 ;
     END
   END imem_addr[12]
   PIN imem_addr[13]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.795200 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 127.880 0.600 128.480 ;
+        RECT 0.000 122.440 0.600 123.040 ;
     END
   END imem_addr[13]
   PIN imem_addr[14]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 130.600 0.600 131.200 ;
+        RECT 0.000 125.160 0.600 125.760 ;
     END
   END imem_addr[14]
   PIN imem_addr[15]
@@ -2092,25 +2128,25 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 133.320 0.600 133.920 ;
+        RECT 0.000 127.880 0.600 128.480 ;
     END
   END imem_addr[15]
   PIN imem_addr[16]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.336500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 136.040 0.600 136.640 ;
+        RECT 0.000 130.600 0.600 131.200 ;
     END
   END imem_addr[16]
   PIN imem_addr[17]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.336500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 138.760 0.600 139.360 ;
+        RECT 0.000 133.320 0.600 133.920 ;
     END
   END imem_addr[17]
   PIN imem_addr[18]
@@ -2119,43 +2155,43 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 141.480 0.600 142.080 ;
+        RECT 0.000 136.040 0.600 136.640 ;
     END
   END imem_addr[18]
   PIN imem_addr[19]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.795200 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 144.200 0.600 144.800 ;
+        RECT 0.000 138.760 0.600 139.360 ;
     END
   END imem_addr[19]
   PIN imem_addr[1]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 95.240 0.600 95.840 ;
+        RECT 0.000 89.800 0.600 90.400 ;
     END
   END imem_addr[1]
   PIN imem_addr[20]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.336500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 146.920 0.600 147.520 ;
+        RECT 0.000 141.480 0.600 142.080 ;
     END
   END imem_addr[20]
   PIN imem_addr[21]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 149.640 0.600 150.240 ;
+        RECT 0.000 144.200 0.600 144.800 ;
     END
   END imem_addr[21]
   PIN imem_addr[22]
@@ -2164,10 +2200,28 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 152.360 0.600 152.960 ;
+        RECT 0.000 146.920 0.600 147.520 ;
     END
   END imem_addr[22]
   PIN imem_addr[23]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 1.782000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 149.640 0.600 150.240 ;
+    END
+  END imem_addr[23]
+  PIN imem_addr[24]
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 1.782000 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 152.360 0.600 152.960 ;
+    END
+  END imem_addr[24]
+  PIN imem_addr[25]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.336500 ;
@@ -2175,17 +2229,17 @@ MACRO cim_risc_core
       LAYER met3 ;
         RECT 0.000 155.080 0.600 155.680 ;
     END
-  END imem_addr[23]
-  PIN imem_addr[24]
+  END imem_addr[25]
+  PIN imem_addr[26]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.891000 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
         RECT 0.000 157.800 0.600 158.400 ;
     END
-  END imem_addr[24]
-  PIN imem_addr[25]
+  END imem_addr[26]
+  PIN imem_addr[27]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.782000 ;
@@ -2193,50 +2247,32 @@ MACRO cim_risc_core
       LAYER met3 ;
         RECT 0.000 160.520 0.600 161.120 ;
     END
-  END imem_addr[25]
-  PIN imem_addr[26]
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 0.891000 ;
-    PORT
-      LAYER met3 ;
-        RECT 0.000 163.240 0.600 163.840 ;
-    END
-  END imem_addr[26]
-  PIN imem_addr[27]
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
-    PORT
-      LAYER met3 ;
-        RECT 0.000 165.960 0.600 166.560 ;
-    END
   END imem_addr[27]
   PIN imem_addr[28]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.336500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 168.680 0.600 169.280 ;
+        RECT 0.000 163.240 0.600 163.840 ;
     END
   END imem_addr[28]
   PIN imem_addr[29]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 171.400 0.600 172.000 ;
+        RECT 0.000 165.960 0.600 166.560 ;
     END
   END imem_addr[29]
   PIN imem_addr[2]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.891000 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 97.960 0.600 98.560 ;
+        RECT 0.000 92.520 0.600 93.120 ;
     END
   END imem_addr[2]
   PIN imem_addr[30]
@@ -2245,16 +2281,16 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 174.120 0.600 174.720 ;
+        RECT 0.000 168.680 0.600 169.280 ;
     END
   END imem_addr[30]
   PIN imem_addr[31]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.795200 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 176.840 0.600 177.440 ;
+        RECT 0.000 171.400 0.600 172.000 ;
     END
   END imem_addr[31]
   PIN imem_addr[3]
@@ -2263,25 +2299,25 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 100.680 0.600 101.280 ;
+        RECT 0.000 95.240 0.600 95.840 ;
     END
   END imem_addr[3]
   PIN imem_addr[4]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 103.400 0.600 104.000 ;
+        RECT 0.000 97.960 0.600 98.560 ;
     END
   END imem_addr[4]
   PIN imem_addr[5]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.891000 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 106.120 0.600 106.720 ;
+        RECT 0.000 100.680 0.600 101.280 ;
     END
   END imem_addr[5]
   PIN imem_addr[6]
@@ -2290,7 +2326,7 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 108.840 0.600 109.440 ;
+        RECT 0.000 103.400 0.600 104.000 ;
     END
   END imem_addr[6]
   PIN imem_addr[7]
@@ -2299,25 +2335,25 @@ MACRO cim_risc_core
     ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 111.560 0.600 112.160 ;
+        RECT 0.000 106.120 0.600 106.720 ;
     END
   END imem_addr[7]
   PIN imem_addr[8]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.336500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 114.280 0.600 114.880 ;
+        RECT 0.000 108.840 0.600 109.440 ;
     END
   END imem_addr[8]
   PIN imem_addr[9]
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 0.445500 ;
+    ANTENNADIFFAREA 1.782000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 117.000 0.600 117.600 ;
+        RECT 0.000 111.560 0.600 112.160 ;
     END
   END imem_addr[9]
   PIN imem_rdata[0]
@@ -2326,7 +2362,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 179.560 0.600 180.160 ;
+        RECT 0.000 174.120 0.600 174.720 ;
     END
   END imem_rdata[0]
   PIN imem_rdata[10]
@@ -2335,7 +2371,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 206.760 0.600 207.360 ;
+        RECT 0.000 201.320 0.600 201.920 ;
     END
   END imem_rdata[10]
   PIN imem_rdata[11]
@@ -2344,7 +2380,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 209.480 0.600 210.080 ;
+        RECT 0.000 204.040 0.600 204.640 ;
     END
   END imem_rdata[11]
   PIN imem_rdata[12]
@@ -2353,7 +2389,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 212.200 0.600 212.800 ;
+        RECT 0.000 206.760 0.600 207.360 ;
     END
   END imem_rdata[12]
   PIN imem_rdata[13]
@@ -2362,7 +2398,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 214.920 0.600 215.520 ;
+        RECT 0.000 209.480 0.600 210.080 ;
     END
   END imem_rdata[13]
   PIN imem_rdata[14]
@@ -2371,7 +2407,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 217.640 0.600 218.240 ;
+        RECT 0.000 212.200 0.600 212.800 ;
     END
   END imem_rdata[14]
   PIN imem_rdata[15]
@@ -2380,7 +2416,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 220.360 0.600 220.960 ;
+        RECT 0.000 214.920 0.600 215.520 ;
     END
   END imem_rdata[15]
   PIN imem_rdata[16]
@@ -2389,7 +2425,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 223.080 0.600 223.680 ;
+        RECT 0.000 217.640 0.600 218.240 ;
     END
   END imem_rdata[16]
   PIN imem_rdata[17]
@@ -2398,7 +2434,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 225.800 0.600 226.400 ;
+        RECT 0.000 220.360 0.600 220.960 ;
     END
   END imem_rdata[17]
   PIN imem_rdata[18]
@@ -2407,7 +2443,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 228.520 0.600 229.120 ;
+        RECT 0.000 223.080 0.600 223.680 ;
     END
   END imem_rdata[18]
   PIN imem_rdata[19]
@@ -2416,7 +2452,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 231.240 0.600 231.840 ;
+        RECT 0.000 225.800 0.600 226.400 ;
     END
   END imem_rdata[19]
   PIN imem_rdata[1]
@@ -2425,7 +2461,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 182.280 0.600 182.880 ;
+        RECT 0.000 176.840 0.600 177.440 ;
     END
   END imem_rdata[1]
   PIN imem_rdata[20]
@@ -2434,7 +2470,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 233.960 0.600 234.560 ;
+        RECT 0.000 228.520 0.600 229.120 ;
     END
   END imem_rdata[20]
   PIN imem_rdata[21]
@@ -2443,7 +2479,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 236.680 0.600 237.280 ;
+        RECT 0.000 231.240 0.600 231.840 ;
     END
   END imem_rdata[21]
   PIN imem_rdata[22]
@@ -2452,7 +2488,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 239.400 0.600 240.000 ;
+        RECT 0.000 233.960 0.600 234.560 ;
     END
   END imem_rdata[22]
   PIN imem_rdata[23]
@@ -2461,7 +2497,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 242.120 0.600 242.720 ;
+        RECT 0.000 236.680 0.600 237.280 ;
     END
   END imem_rdata[23]
   PIN imem_rdata[24]
@@ -2470,7 +2506,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 244.840 0.600 245.440 ;
+        RECT 0.000 239.400 0.600 240.000 ;
     END
   END imem_rdata[24]
   PIN imem_rdata[25]
@@ -2479,7 +2515,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 247.560 0.600 248.160 ;
+        RECT 0.000 242.120 0.600 242.720 ;
     END
   END imem_rdata[25]
   PIN imem_rdata[26]
@@ -2488,7 +2524,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 250.280 0.600 250.880 ;
+        RECT 0.000 244.840 0.600 245.440 ;
     END
   END imem_rdata[26]
   PIN imem_rdata[27]
@@ -2497,7 +2533,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 253.000 0.600 253.600 ;
+        RECT 0.000 247.560 0.600 248.160 ;
     END
   END imem_rdata[27]
   PIN imem_rdata[28]
@@ -2506,7 +2542,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 255.720 0.600 256.320 ;
+        RECT 0.000 250.280 0.600 250.880 ;
     END
   END imem_rdata[28]
   PIN imem_rdata[29]
@@ -2515,7 +2551,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 258.440 0.600 259.040 ;
+        RECT 0.000 253.000 0.600 253.600 ;
     END
   END imem_rdata[29]
   PIN imem_rdata[2]
@@ -2524,7 +2560,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 185.000 0.600 185.600 ;
+        RECT 0.000 179.560 0.600 180.160 ;
     END
   END imem_rdata[2]
   PIN imem_rdata[30]
@@ -2533,7 +2569,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 261.160 0.600 261.760 ;
+        RECT 0.000 255.720 0.600 256.320 ;
     END
   END imem_rdata[30]
   PIN imem_rdata[31]
@@ -2542,7 +2578,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 263.880 0.600 264.480 ;
+        RECT 0.000 258.440 0.600 259.040 ;
     END
   END imem_rdata[31]
   PIN imem_rdata[3]
@@ -2551,7 +2587,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 187.720 0.600 188.320 ;
+        RECT 0.000 182.280 0.600 182.880 ;
     END
   END imem_rdata[3]
   PIN imem_rdata[4]
@@ -2560,7 +2596,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 190.440 0.600 191.040 ;
+        RECT 0.000 185.000 0.600 185.600 ;
     END
   END imem_rdata[4]
   PIN imem_rdata[5]
@@ -2569,7 +2605,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 193.160 0.600 193.760 ;
+        RECT 0.000 187.720 0.600 188.320 ;
     END
   END imem_rdata[5]
   PIN imem_rdata[6]
@@ -2578,7 +2614,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 195.880 0.600 196.480 ;
+        RECT 0.000 190.440 0.600 191.040 ;
     END
   END imem_rdata[6]
   PIN imem_rdata[7]
@@ -2587,7 +2623,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 198.600 0.600 199.200 ;
+        RECT 0.000 193.160 0.600 193.760 ;
     END
   END imem_rdata[7]
   PIN imem_rdata[8]
@@ -2596,7 +2632,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 201.320 0.600 201.920 ;
+        RECT 0.000 195.880 0.600 196.480 ;
     END
   END imem_rdata[8]
   PIN imem_rdata[9]
@@ -2605,7 +2641,7 @@ MACRO cim_risc_core
     ANTENNAGATEAREA 0.159000 ;
     PORT
       LAYER met3 ;
-        RECT 0.000 204.040 0.600 204.640 ;
+        RECT 0.000 198.600 0.600 199.200 ;
     END
   END imem_rdata[9]
   PIN rst_n
@@ -2623,13 +2659,13 @@ MACRO cim_risc_core
       LAYER li1 ;
         RECT 5.520 10.795 607.200 612.085 ;
       LAYER met1 ;
-        RECT 0.070 10.640 611.730 623.520 ;
+        RECT 0.530 10.640 611.730 623.520 ;
       LAYER met2 ;
-        RECT 0.100 623.225 101.930 623.550 ;
+        RECT 0.550 623.225 101.930 623.550 ;
         RECT 102.770 623.225 306.170 623.550 ;
         RECT 307.010 623.225 510.410 623.550 ;
         RECT 511.250 623.225 611.710 623.550 ;
-        RECT 0.100 10.695 611.710 623.225 ;
+        RECT 0.550 10.695 611.710 623.225 ;
       LAYER met3 ;
         RECT 0.600 549.120 612.465 612.165 ;
         RECT 0.600 547.720 612.065 549.120 ;
@@ -2638,9 +2674,11 @@ MACRO cim_risc_core
         RECT 0.600 540.960 612.465 543.640 ;
         RECT 0.600 539.560 612.065 540.960 ;
         RECT 0.600 536.880 612.465 539.560 ;
-        RECT 0.600 535.480 612.065 536.880 ;
-        RECT 0.600 532.800 612.465 535.480 ;
-        RECT 0.600 531.440 612.065 532.800 ;
+        RECT 1.000 535.480 612.065 536.880 ;
+        RECT 0.600 534.160 612.465 535.480 ;
+        RECT 1.000 532.800 612.465 534.160 ;
+        RECT 1.000 532.760 612.065 532.800 ;
+        RECT 0.600 531.440 612.065 532.760 ;
         RECT 1.000 531.400 612.065 531.440 ;
         RECT 1.000 530.040 612.465 531.400 ;
         RECT 0.600 528.720 612.465 530.040 ;
@@ -3072,9 +3110,11 @@ MACRO cim_risc_core
         RECT 0.600 93.520 612.465 94.840 ;
         RECT 1.000 92.160 612.465 93.520 ;
         RECT 1.000 92.120 612.065 92.160 ;
-        RECT 0.600 90.760 612.065 92.120 ;
-        RECT 0.600 88.080 612.465 90.760 ;
-        RECT 0.600 86.680 612.065 88.080 ;
+        RECT 0.600 90.800 612.065 92.120 ;
+        RECT 1.000 90.760 612.065 90.800 ;
+        RECT 1.000 89.400 612.465 90.760 ;
+        RECT 0.600 88.080 612.465 89.400 ;
+        RECT 1.000 86.680 612.065 88.080 ;
         RECT 0.600 84.000 612.465 86.680 ;
         RECT 0.600 82.600 612.065 84.000 ;
         RECT 0.600 79.920 612.465 82.600 ;
@@ -3083,18 +3123,20 @@ MACRO cim_risc_core
         RECT 0.600 74.440 612.065 75.840 ;
         RECT 0.600 10.715 612.465 74.440 ;
       LAYER met4 ;
-        RECT 3.055 17.855 20.640 609.105 ;
-        RECT 23.040 17.855 23.940 609.105 ;
-        RECT 26.340 17.855 174.240 609.105 ;
-        RECT 176.640 17.855 177.540 609.105 ;
-        RECT 179.940 17.855 327.840 609.105 ;
-        RECT 330.240 17.855 331.140 609.105 ;
-        RECT 333.540 17.855 481.440 609.105 ;
-        RECT 483.840 17.855 484.740 609.105 ;
-        RECT 487.140 17.855 604.570 609.105 ;
+        RECT 12.255 28.055 20.640 608.425 ;
+        RECT 23.040 28.055 23.940 608.425 ;
+        RECT 26.340 28.055 174.240 608.425 ;
+        RECT 176.640 28.055 177.540 608.425 ;
+        RECT 179.940 28.055 327.840 608.425 ;
+        RECT 330.240 28.055 331.140 608.425 ;
+        RECT 333.540 28.055 481.440 608.425 ;
+        RECT 483.840 28.055 484.740 608.425 ;
+        RECT 487.140 28.055 596.785 608.425 ;
       LAYER met5 ;
-        RECT 40.140 492.770 604.780 560.100 ;
-        RECT 40.140 357.900 604.780 484.670 ;
+        RECT 136.740 492.770 435.500 515.900 ;
+        RECT 136.740 339.590 435.500 484.670 ;
+        RECT 136.740 186.410 435.500 331.490 ;
+        RECT 136.740 136.900 435.500 178.310 ;
   END
 END cim_risc_core
 END LIBRARY
