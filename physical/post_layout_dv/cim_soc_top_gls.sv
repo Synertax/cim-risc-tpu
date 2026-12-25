@@ -97,13 +97,14 @@ module cim_soc_top #(
     // 2-FF asynchronous-assert, synchronous-deassert reset synchronizer + quiet-eval ICG
     (* keep *) logic rst_sync_meta;
     (* keep *) logic rst_sync_n;
+    logic rst_sync_n_raw;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             rst_sync_meta <= 1'b0;
-            rst_sync_n    <= 1'b0;
+            rst_sync_n_raw <= 1'b0;
         end else begin
             rst_sync_meta <= 1'b1;
-            rst_sync_n    <= rst_sync_meta;
+            rst_sync_n_raw <= rst_sync_meta;
         end
     end
 
@@ -512,6 +513,7 @@ module cim_soc_top #(
     end
 
 `ifdef SDF_TIMING
+    assign #2.5 rst_sync_n    = rst_sync_n_raw;
     assign #2.5 imem_rdata    = imem_rdata_raw;
     assign #2.5 cpu_rdata     = cpu_rdata_raw;
     assign #2.5 dma_rd_data   = dma_rd_data_raw;
@@ -522,6 +524,7 @@ module cim_soc_top #(
     assign #2.5 cim_rd_data   = cim_rd_data_raw;
     assign #2.5 cim_dma_gnt   = cim_dma_gnt_raw;
 `else
+    assign rst_sync_n    = rst_sync_n_raw;
     assign imem_rdata    = imem_rdata_raw;
     assign cpu_rdata     = cpu_rdata_raw;
     assign dma_rd_data   = dma_rd_data_raw;

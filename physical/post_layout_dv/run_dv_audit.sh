@@ -54,12 +54,21 @@ run_sim() {   # name vvp pass_regex [plusargs...]
   fi
 }
 
+# Icarus messages about the SDF file itself, which must not count as failures. Older versions ignore every
+# TIMINGCHECK. Newer ones check setup, recovery and pulse width, and raise negative hold limits to zero
+# (stricter than the library), printing "SDF ERROR ... negative HOLD must be zero" for each.
+sdf_notes() { # logfile -> the log without those messages
+  sed -E \
+    -e 's/SDF WARNING: [^:]+:[0-9]+: TIMINGCHECK not supported\.//g' \
+    -e 's/SDF ERROR: [^:]+:[0-9]+: Could not find intermodpath!//g' \
+    -e 's/SDF ERROR: [^:]+:[0-9]+: nonpositive SETUPHOLD window in [^;]+; negative HOLD must be zero\.//g' \
+    -e 's/VPI error: Could not insert intermodpath!//g' "$1"
+}
+
 run_sdf_sim() { # name vvp pass_regex [plusargs...]
-  # NOTE: Icarus Verilog supports SDF delay annotation (-gspecify -ginterconnect)
-  # but ignores SDF TIMINGCHECK entries; 9-corner post-route OpenSTA is the
-  # authoritative timing signoff engine. We check functional PASS, zero FAIL/Timing
-  # violations, zero Chosen-value errors, and explicitly report any Icarus
-  # intermodpath/TIMINGCHECK counts so nothing is silently masked.
+  # NOTE: 9-corner post-route OpenSTA is the authoritative timing signoff engine.
+  # We check functional PASS, zero FAIL/Timing violations, zero Chosen-value errors,
+  # and report what sdf_notes() leaves out, so nothing is silently masked.
   local name="$1" vvp="$2" pat="$3"; shift 3
   local lf="$LOG/audit_${name}.log"
   # Capture stdout and stderr separately before combining so Icarus VPI/SDF messages
@@ -67,23 +76,18 @@ run_sdf_sim() { # name vvp pass_regex [plusargs...]
   timeout 3600 vvp -n "$vvp" "$@" > "$lf.out" 2> "$lf.err"
   cat "$lf.out" "$lf.err" > "$lf"
   rm -f "$lf.out" "$lf.err"
-  local n_sdf_val n_intermod n_tchk n_bad
+  local n_sdf_val n_intermod n_tchk n_hold0 n_bad
   n_sdf_val=$(grep -c "Chosen value not defined" "$lf" || true)
   n_intermod=$(grep -c "Could not find intermodpath" "$lf" || true)
   n_tchk=$(grep -c "TIMINGCHECK not supported" "$lf" || true)
-  n_bad=$(sed -E \
-    -e 's/SDF WARNING: [^:]+:[0-9]+: TIMINGCHECK not supported\.//g' \
-    -e 's/SDF ERROR: [^:]+:[0-9]+: Could not find intermodpath!//g' \
-    -e 's/VPI error: Could not insert intermodpath!//g' "$lf" \
+  n_hold0=$(grep -c "negative HOLD must be zero" "$lf" || true)
+  n_bad=$(sdf_notes "$lf" \
     | grep -Ec "(^|[^A-Za-z])(FAIL|ERROR)([^A-Za-z]|$)|^Error:|VPI error|[Tt]iming violation" || true)
   if grep -Eq "$pat" "$lf" && [ "$n_sdf_val" = "0" ] && [ "$n_bad" = "0" ]; then
-    record "$name" "PASS (delay-only; intermodpath_warn=$n_intermod, timingcheck_ignored=$n_tchk)"
+    record "$name" "PASS (intermodpath_warn=$n_intermod, timingcheck_ignored=$n_tchk, neg_hold_as_zero=$n_hold0)"
   else
     record "$name" "FAIL (bad=$n_bad, sdf_val=$n_sdf_val, see $lf)"
-    sed -E \
-      -e 's/SDF WARNING: [^:]+:[0-9]+: TIMINGCHECK not supported\.//g' \
-      -e 's/SDF ERROR: [^:]+:[0-9]+: Could not find intermodpath!//g' \
-      -e 's/VPI error: Could not insert intermodpath!//g' "$lf" \
+    sdf_notes "$lf" \
       | grep -E "(^|[^A-Za-z])(FAIL|ERROR)([^A-Za-z]|$)|^Error:|VPI error|[Tt]iming violation" | sort | uniq -c | head -5
   fi
 }
@@ -311,20 +315,19 @@ sdf_worker() {  # corner tb clk_ns pass_regex
     return
   fi
   local lf="$LOG/audit_${tag}.log"
-  timeout 3600 vvp -n "$TMP/$tag.vvp" "+CLK_PERIOD=$clk" > "$lf.out" 2> "$lf.err"
+  # newer Icarus versions need up to an hour just to load the SDF files
+  timeout "${SDF_TIMEOUT:-10800}" vvp -n "$TMP/$tag.vvp" "+CLK_PERIOD=$clk" > "$lf.out" 2> "$lf.err"
   cat "$lf.out" "$lf.err" > "$lf"
   rm -f "$lf.out" "$lf.err"
-  local n_sdf_val n_intermod n_tchk n_bad
+  local n_sdf_val n_intermod n_tchk n_hold0 n_bad
   n_sdf_val=$(grep -c "Chosen value not defined" "$lf" || true)
   n_intermod=$(grep -c "Could not find intermodpath" "$lf" || true)
   n_tchk=$(grep -c "TIMINGCHECK not supported" "$lf" || true)
-  n_bad=$(sed -E \
-    -e 's/SDF WARNING: [^:]+:[0-9]+: TIMINGCHECK not supported\.//g' \
-    -e 's/SDF ERROR: [^:]+:[0-9]+: Could not find intermodpath!//g' \
-    -e 's/VPI error: Could not insert intermodpath!//g' "$lf" \
+  n_hold0=$(grep -c "negative HOLD must be zero" "$lf" || true)
+  n_bad=$(sdf_notes "$lf" \
     | grep -Ec "(^|[^A-Za-z])(FAIL|ERROR)([^A-Za-z]|$)|^Error:|VPI error|[Tt]iming violation" || true)
   if grep -Eq "$pat" "$lf" && [ "$n_sdf_val" = "0" ] && [ "$n_bad" = "0" ]; then
-    printf '%s\t%s\n' "$tag" "PASS (delay-only; intermodpath_warn=$n_intermod, timingcheck_ignored=$n_tchk)" > "$TMP/sdf_res_${tag}.txt"
+    printf '%s\t%s\n' "$tag" "PASS (intermodpath_warn=$n_intermod, timingcheck_ignored=$n_tchk, neg_hold_as_zero=$n_hold0)" > "$TMP/sdf_res_${tag}.txt"
   else
     printf '%s\t%s\n' "$tag" "FAIL (bad=$n_bad, sdf_val=$n_sdf_val, see $lf)" > "$TMP/sdf_res_${tag}.txt"
   fi
