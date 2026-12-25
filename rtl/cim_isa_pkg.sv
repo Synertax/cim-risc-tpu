@@ -26,8 +26,10 @@ package cim_isa_pkg;
     localparam logic [31:0] BASE_EXT_MEM  = 32'h1000_0000;
     localparam logic [31:0] BASE_SPAD0    = 32'h2000_0000;
     localparam logic [31:0] BASE_SPAD1    = 32'h2000_1000;
+    localparam logic [31:0] BASE_SPAD_I8  = 32'h2100_0000; // packed view of the scratchpads, write only (SFU, DMA)
     localparam logic [31:0] BASE_CIM_WGT  = 32'h3000_0000;
     localparam logic [31:0] BASE_CIM_ACT  = 32'h3000_1000;
+    localparam logic [31:0] BASE_CIM_RES  = 32'h3000_2000; // results of the last product, read only (SFU port A, DMA)
     localparam logic [31:0] BASE_MMIO_DMA = 32'h4000_0000;
     localparam logic [31:0] BASE_MMIO_SFU = 32'h4000_0100;
     localparam logic [31:0] BASE_MMIO_SAR = 32'h4000_0200;

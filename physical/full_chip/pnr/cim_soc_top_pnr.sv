@@ -39,6 +39,7 @@ module cim_soc_top_pnr (
     localparam logic [2:0] SEL_SP0   = 3'd4;
     localparam logic [2:0] SEL_SP1   = 3'd5;
     localparam logic [2:0] SEL_MMIO  = 3'd6;
+    localparam logic [2:0] SEL_CIM   = 3'd7;
 
     // Subsystem interconnect wires
     logic [31:0] imem_addr, imem_rdata;
@@ -158,14 +159,36 @@ module cim_soc_top_pnr (
     assign dma_wr_d0   = dma_wr_we && (dma_wr_addr[31:11] == 21'h000000);
     assign dma_wr_d1   = dma_wr_we && (dma_wr_addr[31:11] == 21'h000001);
     assign dma_wr_ext  = dma_wr_we && (dma_wr_addr[31:14] == 18'h04000);
-    assign dma_wr_sp0  = dma_wr_we && (dma_wr_addr[31:12] == 20'h20000);
-    assign dma_wr_sp1  = dma_wr_we && (dma_wr_addr[31:12] == 20'h20001);
 
     assign sfu_wr_d0   = sfu_wr_we && (sfu_wr_addr[31:11] == 21'h000000);
     assign sfu_wr_d1   = sfu_wr_we && (sfu_wr_addr[31:11] == 21'h000001);
     assign sfu_wr_ext  = sfu_wr_we && (sfu_wr_addr[31:14] == 18'h04000);
-    assign sfu_wr_sp0  = sfu_wr_we && (sfu_wr_addr[31:12] == 20'h20000);
-    assign sfu_wr_sp1  = sfu_wr_we && (sfu_wr_addr[31:12] == 20'h20001);
+
+    // Hardware result path (hw_result_path.sv): packed writes to the scratchpads, and the results of the CIM array as a
+    // read source for the SFU (port A) and the DMA
+    logic [7:0]  dma_sp_addr, sfu_sp_addr;
+    logic [31:0] dma_sp_wdata, sfu_sp_wdata;
+    logic [3:0]  dma_sp_wmask, sfu_sp_wmask;
+    spad_write_port u_dma_sp_wr (
+        .we(dma_wr_we), .addr(dma_wr_addr), .wdata(dma_wr_data),
+        .sp0_req(dma_wr_sp0), .sp1_req(dma_wr_sp1), .sp_addr(dma_sp_addr), .sp_wdata(dma_sp_wdata), .sp_wmask(dma_sp_wmask)
+    );
+    spad_write_port u_sfu_sp_wr (
+        .we(sfu_wr_we), .addr(sfu_wr_addr), .wdata(sfu_wr_data),
+        .sp0_req(sfu_wr_sp0), .sp1_req(sfu_wr_sp1), .sp_addr(sfu_sp_addr), .sp_wdata(sfu_sp_wdata), .sp_wmask(sfu_sp_wmask)
+    );
+
+    logic        sfua_rd_cim, dma_rd_cim, cim_sfu_rg, cim_dma_rg;
+    logic        cim_res_req, cim_res_gnt;
+    logic [3:0]  cim_res_col;
+    logic [31:0] cim_res_data, cim_win_data;
+    cim_result_window u_cim_window (
+        .clk(dig_clk), .rst_n(rst_sync_n),
+        .sfu_re(sfu_rd_a_re), .sfu_addr(sfu_rd_a_addr), .sfu_hit(sfua_rd_cim), .sfu_gnt(cim_sfu_rg),
+        .dma_re(dma_rd_re), .dma_addr(dma_rd_addr), .dma_hit(dma_rd_cim), .dma_gnt(cim_dma_rg),
+        .res_req(cim_res_req), .res_col(cim_res_col), .res_gnt(cim_res_gnt), .res_data(cim_res_data),
+        .rd_data(cim_win_data)
+    );
 
     assign cpu_rd_d0   = cpu_re && (cpu_addr[31:11] == 21'h000000);
     assign cpu_rd_d1   = cpu_re && (cpu_addr[31:11] == 21'h000001);
@@ -249,11 +272,11 @@ module cim_soc_top_pnr (
     logic [31:0] sp0_din0, sp0_raw0, sp0_raw1, sp0_dout0, sp0_dout1;
     logic        sp0_dma_wg, sp0_sfu_wg, sp0_dma_rg, sp0_dma_p0, sp0_sfua_rg, sp0_sfua_p0, sp0_sfub_rg, sp0_sfub_p0;
 
-    sram_bank_arb_1rw1r #(.AW(8)) u_arb_spad0 (
+    sram_bank_arb_1rw1r #(.AW(8), .BYTE_WR(1'b1)) u_arb_spad0 (
         .clk(dig_clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_sp0), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
-        .dma_wr_req(dma_wr_sp0), .dma_wr_addr(dma_wr_addr[9:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(sp0_dma_wg),
-        .sfu_wr_req(sfu_wr_sp0), .sfu_wr_addr(sfu_wr_addr[9:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(sp0_sfu_wg),
+        .dma_wr_req(dma_wr_sp0), .dma_wr_addr(dma_sp_addr), .dma_wr_data(dma_sp_wdata), .dma_wr_mask(dma_sp_wmask), .dma_wr_gnt(sp0_dma_wg),
+        .sfu_wr_req(sfu_wr_sp0), .sfu_wr_addr(sfu_sp_addr), .sfu_wr_data(sfu_sp_wdata), .sfu_wr_mask(sfu_sp_wmask), .sfu_wr_gnt(sp0_sfu_wg),
         .cpu_rd_req(cpu_rd_sp0), .cpu_rd_addr(cpu_addr[9:2]),
         .dma_rd_req(dma_rd_sp0), .dma_rd_addr(dma_rd_addr[9:2]), .dma_rd_gnt(sp0_dma_rg), .dma_rd_p0(sp0_dma_p0),
         .sfu_rda_req(sfua_rd_sp0), .sfu_rda_addr(sfu_rd_a_addr[9:2]), .sfu_rda_gnt(sp0_sfua_rg), .sfu_rda_p0(sp0_sfua_p0),
@@ -273,11 +296,11 @@ module cim_soc_top_pnr (
     logic [31:0] sp1_din0, sp1_raw0, sp1_raw1, sp1_dout0, sp1_dout1;
     logic        sp1_dma_wg, sp1_sfu_wg, sp1_dma_rg, sp1_dma_p0, sp1_sfua_rg, sp1_sfua_p0, sp1_sfub_rg, sp1_sfub_p0;
 
-    sram_bank_arb_1rw1r #(.AW(8)) u_arb_spad1 (
+    sram_bank_arb_1rw1r #(.AW(8), .BYTE_WR(1'b1)) u_arb_spad1 (
         .clk(dig_clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_sp1), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
-        .dma_wr_req(dma_wr_sp1), .dma_wr_addr(dma_wr_addr[9:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(sp1_dma_wg),
-        .sfu_wr_req(sfu_wr_sp1), .sfu_wr_addr(sfu_wr_addr[9:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(sp1_sfu_wg),
+        .dma_wr_req(dma_wr_sp1), .dma_wr_addr(dma_sp_addr), .dma_wr_data(dma_sp_wdata), .dma_wr_mask(dma_sp_wmask), .dma_wr_gnt(sp1_dma_wg),
+        .sfu_wr_req(sfu_wr_sp1), .sfu_wr_addr(sfu_sp_addr), .sfu_wr_data(sfu_sp_wdata), .sfu_wr_mask(sfu_sp_wmask), .sfu_wr_gnt(sp1_sfu_wg),
         .cpu_rd_req(cpu_rd_sp1), .cpu_rd_addr(cpu_addr[9:2]),
         .dma_rd_req(dma_rd_sp1), .dma_rd_addr(dma_rd_addr[9:2]), .dma_rd_gnt(sp1_dma_rg), .dma_rd_p0(sp1_dma_p0),
         .sfu_rda_req(sfua_rd_sp1), .sfu_rda_addr(sfu_rd_a_addr[9:2]), .sfu_rda_gnt(sp1_sfua_rg), .sfu_rda_p0(sp1_sfua_p0),
@@ -313,8 +336,8 @@ module cim_soc_top_pnr (
     // =========================================================================
     assign dma_wr_gnt = d0_dma_wg && d1_dma_wg && ext_dma_wg && sp0_dma_wg && sp1_dma_wg;
     assign sfu_wr_gnt = d0_sfu_wg && d1_sfu_wg && ext_sfu_wg && sp0_sfu_wg && sp1_sfu_wg;
-    assign dma_rd_gnt = d0_dma_rg && d1_dma_rg && ext_dma_rg && sp0_dma_rg && sp1_dma_rg;
-    assign sfu_rd_gnt = (d0_sfua_rg && d1_sfua_rg && ext_sfua_rg && sp0_sfua_rg && sp1_sfua_rg) &&
+    assign dma_rd_gnt = d0_dma_rg && d1_dma_rg && ext_dma_rg && sp0_dma_rg && sp1_dma_rg && cim_dma_rg;
+    assign sfu_rd_gnt = (d0_sfua_rg && d1_sfua_rg && ext_sfua_rg && sp0_sfua_rg && sp1_sfua_rg && cim_sfu_rg) &&
                         (d0_sfub_rg && d1_sfub_rg && ext_sfub_rg && sp0_sfub_rg && sp1_sfub_rg);
 
     // Physical 4x cim_bank_16x4 MMIO status (base 0x4000_0300)
@@ -362,6 +385,7 @@ module cim_soc_top_pnr (
                 else if (dma_rd_ext) begin dma_rd_sel_d1 <= SEL_EXT;   dma_rd_p0_d1 <= ext_dma_p0; end
                 else if (dma_rd_sp0) begin dma_rd_sel_d1 <= SEL_SP0;   dma_rd_p0_d1 <= sp0_dma_p0; end
                 else if (dma_rd_sp1) begin dma_rd_sel_d1 <= SEL_SP1;   dma_rd_p0_d1 <= sp1_dma_p0; end
+                else if (dma_rd_cim) begin dma_rd_sel_d1 <= SEL_CIM;   dma_rd_p0_d1 <= 1'b0;       end
                 else                 begin dma_rd_sel_d1 <= SEL_NONE;  dma_rd_p0_d1 <= 1'b0;       end
             end else begin
                 dma_rd_sel_d1 <= SEL_NONE;
@@ -373,6 +397,7 @@ module cim_soc_top_pnr (
                 else if (sfua_rd_ext) begin sfua_rd_sel_d1 <= SEL_EXT;   sfua_rd_p0_d1 <= ext_sfua_p0; end
                 else if (sfua_rd_sp0) begin sfua_rd_sel_d1 <= SEL_SP0;   sfua_rd_p0_d1 <= sp0_sfua_p0; end
                 else if (sfua_rd_sp1) begin sfua_rd_sel_d1 <= SEL_SP1;   sfua_rd_p0_d1 <= sp1_sfua_p0; end
+                else if (sfua_rd_cim) begin sfua_rd_sel_d1 <= SEL_CIM;   sfua_rd_p0_d1 <= 1'b0;        end
                 else                  begin sfua_rd_sel_d1 <= SEL_NONE;  sfua_rd_p0_d1 <= 1'b0;        end
             end else begin
                 sfua_rd_sel_d1 <= SEL_NONE;
@@ -408,6 +433,7 @@ module cim_soc_top_pnr (
             SEL_EXT:   dma_rd_data = dma_rd_p0_d1 ? ext_dout0 : ext_dout1;
             SEL_SP0:   dma_rd_data = dma_rd_p0_d1 ? sp0_dout0 : sp0_dout1;
             SEL_SP1:   dma_rd_data = dma_rd_p0_d1 ? sp1_dout0 : sp1_dout1;
+            SEL_CIM:   dma_rd_data = cim_win_data;
             default:   dma_rd_data = 32'd0;
         endcase
 
@@ -417,6 +443,7 @@ module cim_soc_top_pnr (
             SEL_EXT:   sfu_rd_a_data = sfua_rd_p0_d1 ? ext_dout0 : ext_dout1;
             SEL_SP0:   sfu_rd_a_data = sfua_rd_p0_d1 ? sp0_dout0 : sp0_dout1;
             SEL_SP1:   sfu_rd_a_data = sfua_rd_p0_d1 ? sp1_dout0 : sp1_dout1;
+            SEL_CIM:   sfu_rd_a_data = cim_win_data;
             default:   sfu_rd_a_data = 32'd0;
         endcase
 
@@ -501,7 +528,11 @@ module cim_soc_top_pnr (
         .phys_eval_quiet      (phys_eval_quiet),
         .cim_busy             (cim_busy),
         .cim_done             (cim_done),
-        .rd_data              (cim_rd_data)
+        .rd_data              (cim_rd_data),
+        .res_req              (cim_res_req),
+        .res_col              (cim_res_col),
+        .res_gnt              (cim_res_gnt),
+        .res_data             (cim_res_data)
     );
 
     tpu_dma_2d u_dma (

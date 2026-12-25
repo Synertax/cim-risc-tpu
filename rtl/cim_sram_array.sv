@@ -66,7 +66,14 @@ module cim_sram_array #(
 
     output logic                 cim_busy,
     output logic                 cim_done,
-    output logic [31:0]          rd_data
+    output logic [31:0]          rd_data,
+
+    // Result reads of the SFU and the DMA (cim_result_window): acc[res_col] >>> cfg_reg[4:0]. They share the column
+    // selection with CIM.RD, which goes first, and wait while a product is running.
+    input  logic                 res_req  = 1'b0,
+    input  logic [3:0]           res_col  = 4'd0,
+    output logic                 res_gnt,
+    output logic [31:0]          res_data
 );
     import cim_isa_pkg::*;
 
@@ -509,7 +516,11 @@ module cim_sram_array #(
     // Column readout path (raw int32 or shifted + int8 saturated)
     logic signed [31:0] raw_acc;
     logic signed [31:0] shifted_acc;
-    assign raw_acc = acc[cmd_col];
+    logic               cpu_reads;
+    assign cpu_reads = cmd_valid && (cmd_op == CIM_RD);
+    assign res_gnt   = res_req && !cpu_reads && (state == ST_IDLE);
+    assign raw_acc   = acc[(res_req && !cpu_reads) ? res_col : cmd_col];
+    assign res_data  = $unsigned(shifted_acc);
     always @* begin
         shifted_acc = raw_acc >>> cfg_reg[4:0];
         if (!cmd_rd_quant) begin

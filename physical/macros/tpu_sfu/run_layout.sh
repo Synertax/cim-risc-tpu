@@ -19,6 +19,7 @@ iverilog -g2012 -Wall -o /tmp/tpu_sfu_sv2v.vvp \
   rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v \
   rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v \
   rtl/sram_bank_arb_1rw1r.sv \
+  rtl/hw_result_path.sv \
   rtl/cim_icg_cell.sv \
   rtl/cim_col_slice.sv \
   rtl/cim_analog_16x16_wrap.sv \

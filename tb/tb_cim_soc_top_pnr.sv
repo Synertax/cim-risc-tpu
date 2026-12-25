@@ -23,6 +23,13 @@
 //      unsigned, zero-skip, accumulation, quiet mode, analog and digital. Results
 //      must match a plain integer model, and cycle counts must stay in budget.
 //      +BOOTS=n runs n random programs instead of 2, +SEED=n changes them.
+//   5. The hardware result path. The vector unit (adding a bias) or the DMA
+//      fetches the results of random products by itself, with random shifts,
+//      into memory words or packed into scratchpad bytes at any position. The
+//      transfer starts right after CIM.MAC, without waiting for the product.
+//      Meanwhile the CPU reads results with CIM.RD and loads the very words
+//      being written. All of it must match a plain integer model, and no
+//      other byte may change.
 //
 // Build: iverilog -g2012 -f rtl_files.f physical/full_chip/pnr/cim_sar_mmio_ctrl.sv
 //        physical/full_chip/pnr/cim_soc_top_pnr.sv tb/tb_cim_soc_top_pnr.sv
@@ -36,6 +43,8 @@ module tb_cim_soc_top_pnr;
     localparam int RES_BASE  = 1024;  // Results, 32 words per product
     localparam int BOOT_BASE = 3072;  // Program, copied into IMEM at reset
     localparam int MAX_PROD  = 32;
+
+    localparam int BIAS_BASE = 640;   // Test 5: 16 bias words per product
 
     // 0x4000_0300 status words
     localparam logic [31:0] STAT_OK       = 32'h0002_0000;
@@ -137,7 +146,7 @@ module tb_cim_soc_top_pnr;
     // -------------------------------------------------------------------------
     // Assembler and program generator
     // -------------------------------------------------------------------------
-    integer pc_w;
+    integer pc_w, after_weights;
     task automatic emit(input logic [31:0] insn);
         ext_mem[BOOT_BASE + pc_w] = insn;
         pc_w = pc_w + 1;
@@ -192,6 +201,7 @@ module tb_cim_soc_top_pnr;
         emit({12'h001, 5'd4, 3'b111, 5'd4, OP_ALUI});
         bne(5'd4, 5'd0, loop_pc);
 
+        after_weights = pc_w;
         li(5'd3, BASE_EXT_MEM + A_BASE * 4);
         for (t = 0; t < n_prod; t = t + 1) begin
             li(5'd5, {16'd0, p_ctrl[t]}); sw(5'd5, 5'd1, 12'h000);
@@ -228,6 +238,102 @@ module tb_cim_soc_top_pnr;
             mac_len = 0;
         end
     end
+
+    // -------------------------------------------------------------------------
+    // Test 5
+    // -------------------------------------------------------------------------
+    logic               r_dma   [0:MAX_PROD-1]; // 1 = DMA, 0 = vector unit adding the bias
+    logic               r_pack  [0:MAX_PROD-1]; // 1 = scratchpad bytes, 0 = words in external memory
+    logic [4:0]         r_s1    [0:MAX_PROD-1]; // shift of the result window (cim.cfg)
+    logic [4:0]         r_s2    [0:MAX_PROD-1]; // shift of the packed view (part of its address)
+    logic               r_sp    [0:MAX_PROD-1]; // scratchpad 0 or 1
+    integer             r_first [0:MAX_PROD-1]; // first byte
+    logic [31:0]        r_fill  [0:MAX_PROD-1]; // what is in the scratchpad before
+    logic signed [31:0] r_bias  [0:MAX_PROD-1][0:15];
+
+    // x1 = SAR, x2 = DMA, x22 = vector unit, x21 = first scratchpad word, x20 = result pointer
+    task automatic build_result_path_program();
+        integer t, j, c, r, b, g, loop_pc;
+        logic [31:0] dst, spad;
+        logic [4:0]  unit;
+        build_program();                      // weights, activations and the weight transfer...
+        pc_w = after_weights;                 // ...but other code for the products
+        for (t = 0; t < n_prod; t = t + 1) for (c = 0; c < 16; c = c + 1) ext_mem[BIAS_BASE + 16 * t + c] = r_bias[t][c];
+        li(5'd22, BASE_MMIO_SFU);
+        li(5'd3, 32'h0001_0000); sw(5'd3, 5'd22, 12'h010);
+        sw(5'd30, 5'd22, 12'h00C);
+        li(5'd3, 32'h0001_0010); sw(5'd3, 5'd2, 12'h008);              // DMA: 1 row x 16 words
+        li(5'd8, BASE_CIM_RES);
+        sw(5'd8, 5'd22, 12'h000); sw(5'd8, 5'd2, 12'h000);             // both read the result window
+        li(5'd9, BASE_EXT_MEM + A_BASE * 4);
+        for (t = 0; t < n_prod; t = t + 1) begin
+            unit = r_dma[t] ? 5'd2 : 5'd22;
+            spad = (r_sp[t] ? BASE_SPAD1 : BASE_SPAD0) + (r_first[t] / 4) * 4;
+            dst  = r_pack[t] ? (BASE_SPAD_I8 + {11'd0, r_s2[t], 3'd0, r_sp[t], 12'd0} + 4 * r_first[t]) : (BASE_EXT_MEM + (RES_BASE + 32 * t) * 4);
+            li(5'd5, {16'd0, p_ctrl[t]}); sw(5'd5, 5'd1, 12'h000);
+            cim(CIM_CFG, 5'd0, 5'd0, {1'b0, p_cfg[t][10:5], r_s1[t]});
+            for (g = 0; g < 4; g = g + 1) begin
+                lw(5'd4, 5'd9, 16 * t + 4 * g);
+                emit({7'd0, 5'd4, 5'd0, CIM_LDA, g[4:0], OP_CIM});
+            end
+            li(5'd21, spad);
+            li(5'd6, r_fill[t]);
+            for (j = 0; j < 5; j = j + 1) sw(5'd6, 5'd21, 4 * j);
+            li(5'd3, dst); sw(5'd3, unit, r_dma[t] ? 12'h004 : 12'h008);
+            if (!r_dma[t]) begin li(5'd3, BASE_EXT_MEM + (BIAS_BASE + 16 * t) * 4); sw(5'd3, 5'd22, 12'h004); end
+            addi(5'd3, 5'd0, r_dma[t] ? 12'd1 : 12'd5);                // start, or RES_ADD and start
+            cim(CIM_MAC, 5'd0, 5'd0, {8'd0, p_bank[t], p_accum[t]});
+            sw(5'd3, unit, 12'h014);
+            for (j = 0; j < 8; j = j + 1) begin                         // the CPU reads along
+                addi(5'd28, 5'd0, (2 * j + t) % 16);
+                cim(CIM_RD, 5'd6, 5'd28, 12'd0);      sw(5'd6, 5'd20, 64 + 4 * j);
+                lw(5'd6, 5'd21, 4 * (j % 5));         sw(5'd6, 5'd20, 96 + 4 * j);
+            end
+            loop_pc = pc_w;
+            lw(5'd4, unit, 12'h014);
+            emit({12'h001, 5'd4, 3'b111, 5'd4, OP_ALUI});
+            bne(5'd4, 5'd0, loop_pc);
+            if (r_pack[t]) for (j = 0; j < 5; j = j + 1) begin lw(5'd6, 5'd21, 4 * j); sw(5'd6, 5'd20, 4 * j); end
+            addi(5'd20, 5'd20, 12'd128);
+        end
+    endtask
+
+    task automatic check_result_path();
+        integer t, r, c, j, res, w, k;
+        logic signed [31:0] v;
+        logic [7:0] old_b, new_b;
+        logic [7:0] bytes [0:19];
+        check("test 5 products run", 0, mac_n, n_prod);
+        for (c = 0; c < 16; c = c + 1) acc[c] = 32'sd0;
+        for (t = 0; t < n_prod; t = t + 1) begin
+            res = RES_BASE + 32 * t;
+            for (j = 0; j < 20; j = j + 1) bytes[j] = r_fill[t][8 * (j % 4) +: 8];
+            for (c = 0; c < 16; c = c + 1) begin
+                if (!p_accum[t]) acc[c] = 32'sd0;
+                for (r = 0; r < 16; r = r + 1)
+                    acc[c] = acc[c] + act_val(act[t][r], p_cfg[t]) * wgt_val(wgt[p_bank[t]][r][c], p_cfg[t]);
+                v = acc[c] >>> r_s1[t];
+                if (!r_dma[t]) v = v + r_bias[t][c];
+                if (r_pack[t]) begin
+                    v = v >>> r_s2[t];
+                    bytes[r_first[t] % 4 + c] = (v > 32'sd127) ? 8'h7F : (v < -32'sd128) ? 8'h80 : v[7:0];
+                end else check("result word", 100 * t + c, ext_mem[res + c], v);
+            end
+            if (r_pack[t]) for (j = 0; j < 5; j = j + 1)
+                check("packed word", 100 * t + j, ext_mem[res + j], {bytes[4*j+3], bytes[4*j+2], bytes[4*j+1], bytes[4*j]});
+            for (j = 0; j < 8; j = j + 1) begin
+                check("CIM.RD during the transfer", 100 * t + j, ext_mem[res + 16 + j], acc[(2 * j + t) % 16]);
+                w = ext_mem[res + 24 + j];
+                for (k = 0; k < 4; k = k + 1) begin             // every byte the CPU saw is either still old or already new
+                    old_b = r_fill[t][8 * k +: 8]; new_b = bytes[4 * (j % 5) + k];
+                    if ((w[8*k +: 8] !== old_b) && (w[8*k +: 8] !== new_b)) begin
+                        $display("FAIL load during the transfer, product %0d, word %0d, byte %0d: got %02x, neither %02x nor %02x", t, j % 5, k, w[8*k +: 8], old_b, new_b);
+                        err_cnt = err_cnt + 1;
+                    end
+                end
+            end
+        end
+    endtask
 
     // Test 3
     integer imem_clashes;
@@ -300,7 +406,7 @@ module tb_cim_soc_top_pnr;
         n_prod = n_prod + 1;
     endtask
 
-    integer i, b, r, c, t, k, seed, boot, boots, n_random, life_base;
+    integer i, b, r, c, t, k, seed, boot, boots, n_random, n_result, life_base;
 
     initial begin
         err_cnt = 0;
@@ -394,12 +500,41 @@ module tb_cim_soc_top_pnr;
             n_random = n_random + n_prod;
         end
 
+        // ---------------------------------------------------------------------
+        // Test 5
+        // ---------------------------------------------------------------------
+        n_result = 0;
+        for (boot = 0; boot < 2 * boots; boot = boot + 1) begin
+            n_prod = 9;
+            for (t = 0; t < n_prod; t = t + 1) begin
+                k = $random(seed);
+                p_bank[t]   = k[2:0];
+                p_accum[t]  = (t != 0) && (k[4:3] == 2'd0);
+                p_cfg[t]    = {k[6:5], k[7], 2'b00, k[8], 5'd0};
+                p_analog[t] = k[9];
+                p_ctrl[t]   = k[9] ? (k[10] ? 16'h5519 : 16'h1519) : 16'h0000;
+                {r_dma[t], r_pack[t]} = t + k[11];                          // all four kinds in every program
+                r_sp[t]     = k[12];
+                r_s1[t]     = (k[14:13] == 2'd0) ? k[19:15] : k[17:15];     // mostly small shifts
+                r_s2[t]     = (k[21:20] == 2'd0) ? k[26:22] : k[24:22];
+                r_fill[t]   = $random(seed);
+                r_first[t]  = $unsigned($random(seed)) % 1005;
+                for (r = 0; r < 16; r = r + 1) act[t][r] = $random(seed);
+                i = 4 + $unsigned($random(seed)) % 27;                      // biases from 5 to 31 bits
+                for (c = 0; c < 16; c = c + 1) r_bias[t][c] = $signed($random(seed)) >>> i;
+            end
+            build_result_path_program();
+            boot_and_run();
+            check_result_path();
+            n_result = n_result + n_prod;
+        end
+
         check("instruction words read while being written", 0, imem_clashes, 0);
         if (err_cnt != 0) begin
             $display("CHIP_TOP FAILED: %0d errors", err_cnt);
             $fatal(1);
         end
-        $display("CHIP_TOP PASSED: 11 directed and %0d random products over %0d boots from pins", n_random, boots + 1);
+        $display("CHIP_TOP PASSED: 11 directed and %0d random products and %0d hardware result transfers over %0d boots from pins", n_random, n_result, 3 * boots + 1);
         $finish;
     end
 endmodule : tb_cim_soc_top_pnr

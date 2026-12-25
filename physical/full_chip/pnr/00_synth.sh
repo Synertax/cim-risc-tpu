@@ -39,6 +39,7 @@ PY
 sv2v -DSYNTHESIS \
   "$PROJ/rtl/cim_isa_pkg.sv" \
   "$PROJ/rtl/sram_bank_arb_1rw1r.sv" \
+  "$PROJ/rtl/hw_result_path.sv" \
   "$PROJ/rtl/cim_icg_cell.sv" \
   "$PROJ/rtl/cim_col_slice.sv" \
   "$PROJ/rtl/cim_analog_16x16_wrap.sv" \
