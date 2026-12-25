@@ -4,7 +4,7 @@ export PATH="/foss/tools/bin:/foss/tools/sak:/usr/local/bin:/usr/bin:/bin:${PATH
 
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 PNR_DIR="$PROJ/layout/cim_soc_top/pnr_v2"
-WORK="$PNR_DIR/work"
+WORK="$PNR_DIR/work_v3"
 CIM_BANK_MACRO="/foss/designs/Analog/cim_array/bank/macro"
 # Newer iic-osic-tools images ship the PDK timing libraries as .lib.gz only. The tools here read both.
 pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }

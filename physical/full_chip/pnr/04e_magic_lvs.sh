@@ -4,7 +4,7 @@ set -euo pipefail
 export PATH="/foss/tools/bin:/foss/tools/sak:/foss/tools/klayout:/usr/local/bin:/usr/bin:/bin:${PATH}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORK="$SCRIPT_DIR/work"
+WORK="$SCRIPT_DIR/work_v3"
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 PDK="/foss/pdks/sky130A"
 MAGICRC="$PDK/libs.tech/magic/sky130A.magicrc"

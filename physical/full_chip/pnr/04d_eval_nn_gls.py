@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate zero-RTL post-route NN benchmark GLS (work/nn_gls_out.json)
+"""Evaluate zero-RTL post-route NN benchmark GLS (work_v3/nn_gls_out.json)
 against golden RTL (sim/nn_rtl_out.json) and FP32 reference (sim/nn_golden.json).
 """
 import json
@@ -48,7 +48,7 @@ def main():
     proj = os.path.abspath(os.path.join(pnr, "..", "..", ".."))
     gold = json.load(open(os.path.join(proj, "sim", "nn_golden.json"), encoding="utf-8"))
     rtl = json.load(open(os.path.join(proj, "sim", "nn_rtl_out.json"), encoding="utf-8"))
-    gls = json.load(open(os.path.join(pnr, "work", "nn_gls_out.json"), encoding="utf-8"))
+    gls = json.load(open(os.path.join(pnr, "work_v3", "nn_gls_out.json"), encoding="utf-8"))
 
     y_true = gold["y_test"]
     fp_logs = gold["fp32_logits"]

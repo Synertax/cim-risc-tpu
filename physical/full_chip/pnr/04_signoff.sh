@@ -8,7 +8,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORK="$SCRIPT_DIR/work"
+WORK="$SCRIPT_DIR/work_v3"
 
 python3 - "$SCRIPT_DIR" "$WORK" <<'PY'
 import hashlib

@@ -4,14 +4,14 @@
 #   1. GLOBAL_MILLER_2X_MAX_SS     : max_ss + cim_soc_top_max_miller2x.spef
 #   2. GLOBAL_MILLER_0X_MAXCC_MIN_FF: min_ff + cim_soc_top_max_cc.spef (-coupling_reduction_factor 0.0)
 #   3. GLOBAL_MILLER_0X_MIN_MIN_FF : min_ff + cim_soc_top_min.spef (-coupling_reduction_factor 0.0)
-# Writes work/04b_global_miller_stress.log.
+# Writes work_v3/04b_global_miller_stress.log.
 # =============================================================================
 set -euo pipefail
 
 export PATH="/foss/tools/bin:/foss/tools/sak:/usr/local/bin:/usr/bin:/bin:${PATH}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORK="$SCRIPT_DIR/work"
+WORK="$SCRIPT_DIR/work_v3"
 LOG="$WORK/04b_global_miller_stress.log"
 
 run_stress_case() {
@@ -25,7 +25,7 @@ run_stress_case() {
     sta -exit /dev/stdin <<EOF
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "\$PROJ/layout/cim_soc_top/pnr_v2"
-set WORK "\$PNR/work"
+set WORK "\$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 source \$PROJ/layout/cim_soc_top/pnr_v2/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"

@@ -2,7 +2,7 @@
 # =============================================================================
 # Stage 4d: Zero-RTL Dual-Corner SDF-Annotated Post-Route Gate-Level Simulation
 #   - Compiles ZERO files from rtl/
-#   - Uses PDK-derived OpenRAM behavioral Verilog models (in work/)
+#   - Uses PDK-derived OpenRAM behavioral Verilog models (in work_v3/)
 #   - Generates bijectively sanitized Icarus views (*_iv.nl.v, *_iv.sdf) strictly
 #     from cim_soc_top_pnr.nl.v and nominal cim_soc_top_{max_ss,min_ff}.sdf
 #     without modifying any authoritative physical/STA files
@@ -15,7 +15,7 @@ export LD_LIBRARY_PATH="/foss/tools/iverilog/lib:${LD_LIBRARY_PATH:-}"
 
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 PNR="$PROJ/layout/cim_soc_top/pnr_v2"
-WORK="$PNR/work"
+WORK="$PNR/work_v3"
 PDK="/foss/pdks/sky130A/libs.ref"
 CIM_ADC="/foss/designs/Analog/cim_array/macro/verilog/cim_col_adc.v"
 CIM_BANK="/foss/designs/Analog/cim_array/bank/macro/verilog/cim_bank_16x4.v"
@@ -48,8 +48,8 @@ for fname in ("sky130_sram_1kbyte_1rw1r_32x256_8.v", "sky130_sram_2kbyte_1rw1r_3
 print("Prepared Icarus-clean PDK OpenRAM copies in", work)
 PY
 
-    # 2. Bijectively sanitize escaped identifiers into work/cim_soc_top_pnr_iv.nl.v
-    #    and work/cim_soc_top_{max_ss,min_ff}_iv.sdf
+    # 2. Bijectively sanitize escaped identifiers into work_v3/cim_soc_top_pnr_iv.nl.v
+    #    and work_v3/cim_soc_top_{max_ss,min_ff}_iv.sdf
     python3 - "$WORK" <<'PY'
 import os, re, sys
 

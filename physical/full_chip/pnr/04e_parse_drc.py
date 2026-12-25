@@ -8,7 +8,7 @@ import klayout.db as db
 import klayout.rdb as rdb
 
 PNR_V2_DIR = os.path.dirname(os.path.abspath(__file__))
-WORK = os.path.join(PNR_V2_DIR, "work")
+WORK = os.path.join(PNR_V2_DIR, "work_v3")
 PROJ = "/foss/designs/Digital/cim_risc_tpu"
 PDK = "/foss/pdks/sky130A/libs.ref"
 

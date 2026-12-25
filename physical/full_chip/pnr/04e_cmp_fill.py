@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Stage 4e: Analog-Keepout CMP Dummy Metal Fill (met1-met5) using KLayout Region API.
 
-Reads work/cim_soc_top_pnr.gds, adds unclipped DRC-clean dummy fill tiles on
+Reads work_v3/cim_soc_top_pnr.gds, adds unclipped DRC-clean dummy fill tiles on
 met1-met5 strictly outside the North Analog Bay keepout (230, 2310)-(2370, 2566)
 and at conservative spacing from all existing metal (all hierarchy levels),
-and writes work/cim_soc_top_pnr_filled.gds + work/04e_cmp_fill.log.
+and writes work_v3/cim_soc_top_pnr_filled.gds + work_v3/04e_cmp_fill.log.
 """
 import os
 import pya
 
 PNR = os.path.dirname(os.path.abspath(__file__))
-WORK = os.path.join(PNR, "work")
+WORK = os.path.join(PNR, "work_v3")
 IN_GDS = os.path.join(WORK, "cim_soc_top_pnr.gds")
 OUT_GDS = os.path.join(WORK, "cim_soc_top_pnr_filled.gds")
 

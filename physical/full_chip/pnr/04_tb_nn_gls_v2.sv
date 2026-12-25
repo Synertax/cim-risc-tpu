@@ -5,7 +5,7 @@
 //              at 28.0 ns (35.71 MHz) on cim_soc_top_pnr.nl.v. Runs sim/nn_prog.hex
 //              and sim/nn_ext.hex through gate-level CPU, DMA, SFU, 6 OpenRAM
 //              macros, and 4x cim_bank_16x4 + cim_col_adc physical analog banks,
-//              dumping work/nn_gls_out.json.
+//              dumping work_v3/nn_gls_out.json.
 // =============================================================================
 module tb_nn_gls_v2;
     logic        clk, rst_n;
@@ -149,7 +149,7 @@ module tb_nn_gls_v2;
             $finish(1);
         end
 
-        fd = $fopen("/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work/nn_gls_out.json", "w");
+        fd = $fopen("/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work_v3/nn_gls_out.json", "w");
         $fwrite(fd, "{\n");
         $fwrite(fd, "  \"total_cycles\": %0d,\n", total_cycles);
         $fwrite(fd, "  \"cycles\": {\n");

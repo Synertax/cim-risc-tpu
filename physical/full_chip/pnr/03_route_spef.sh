@@ -2,14 +2,14 @@
 # =============================================================================
 # Stage 3a Orchestrator: Runs each GRT/DRV/Timing/Alignment/Antenna step in a
 # fresh OpenROAD process so EstimateParasitics/Resizer never hits EST-0104.
-# Optional RESUME_FROM_STEP=1 skips 3a.1-3a.3 when work/03_grt_step.odb exists.
+# Optional RESUME_FROM_STEP=1 skips 3a.1-3a.3 when work_v3/03_grt_step.odb exists.
 # =============================================================================
 set -euo pipefail
 export PATH="/foss/tools/bin:/foss/tools/sak:/foss/tools/klayout:/usr/local/bin:/usr/bin:/bin:${PATH}"
 
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 PNR="$PROJ/layout/cim_soc_top/pnr_v2"
-WORK="$PNR/work"
+WORK="$PNR/work_v3"
 LOG="$WORK/03a_grt.log"
 
 cd "$PNR"

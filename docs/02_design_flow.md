@@ -113,6 +113,8 @@ The CPU has its own `cim_risc_core.sdc`. LibreLane assumes every input arrives 2
 
 ## Step 8 – Full-chip place and route (`physical/full_chip/pnr/`)
 
+The scripts write to `pnr_v2/work_v3/`. The signed-off v2 chip stays in `pnr_v2/work/`; to rerun anything on it, use the scripts and the SDC from the tag `v2-signoff`.
+
 Run the numbered scripts in order inside OpenROAD:
 
 | Stage | Script | Purpose |

@@ -1,10 +1,10 @@
 # =============================================================================
 # Stage 2a-1: Timing-Driven + Routability-Driven Global Placement (from 01_pdn.odb)
-#             + Fast Fanout-Tree Split -> work/02_pre_cts.odb
+#             + Fast Fanout-Tree Split -> work_v3/02_pre_cts.odb
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
-set WORK "$PNR/work"
+set WORK "$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"

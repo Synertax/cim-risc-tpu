@@ -2,26 +2,26 @@
 """
 Stage 4b: Analog-Boundary Coupling Audit & 2x Miller Coupling-to-Grounded SPEF Generator.
 
-Single-pass parser of work/cim_soc_top_max_cc.spef (OpenRCX -coupling_threshold 0.05 fF):
+Single-pass parser of work_v3/cim_soc_top_max_cc.spef (OpenRCX -coupling_threshold 0.05 fF):
 1. Resolves *NAME_MAP entries and uses each *D_NET's *CONN node set so both lower-ID and
    higher-ID coupling pairs always attach the doubled coupling capacitance to the active
    *D_NET's own local node (zero STA Warning 1653).
 2. Audits >= 400 physical analog-boundary nets (instances of cim_bank_16x4 / u_bank or nets
    matching u_phys_cim|u_bank|u_sar_ctrl|phys_eval|PRE_CIM|sar_|bl_charge|cim_done|cim_busy|cim_active)
-   plus broader CIM/analog nets, writing work/04b_coupling_audit.log.
+   plus broader CIM/analog nets, writing work_v3/04b_coupling_audit.log.
 3. Writes:
-   - work/cim_soc_top_max_analog_miller2x.spef : 2x C_cc on all physical analog-boundary nets
+   - work_v3/cim_soc_top_max_analog_miller2x.spef : 2x C_cc on all physical analog-boundary nets
                                                  (>= 550 nets), 1x grounded C_cc on digital core.
-   - work/cim_soc_top_max_miller2x.spef        : 2x C_cc across all 113k+ nets (global stress).
+   - work_v3/cim_soc_top_max_miller2x.spef        : 2x C_cc across all 113k+ nets (global stress).
 """
 import collections
 import os
 import re
 import sys
 
-WORK = "/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work"
+WORK = "/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work_v3"
 if not os.path.isdir(WORK):
-    WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "work")
+    WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "work_v3")
 
 IN_SPEF = sys.argv[1] if len(sys.argv) > 1 else os.path.join(WORK, "cim_soc_top_max_cc.spef")
 OUT_ANALOG_SPEF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(WORK, "cim_soc_top_max_analog_miller2x.spef")

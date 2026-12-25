@@ -7,7 +7,7 @@
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
-set WORK "$PNR/work"
+set WORK "$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 set RCX  "/foss/pdks/sky130A/libs.tech/librelane"
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"

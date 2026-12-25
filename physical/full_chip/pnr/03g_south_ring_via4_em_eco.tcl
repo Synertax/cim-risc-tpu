@@ -1,5 +1,5 @@
 # =============================================================================
-# Stage 3g: South Core-Ring via4 EM ECO on work/03_routed.odb
+# Stage 3g: South Core-Ring via4 EM ECO on work_v3/03_routed.odb
 #   Upgrades the 4 hottest South-ring via5_6_1600_3200_2_1_1600_1600 (2-cut,
 #   4.98 mA @ 90C DC limit) vias at the VPWR/VGND South ring taps under the
 #   clock root / high-activity core columns to 4-cut (9.96 mA limit)
@@ -10,14 +10,14 @@
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
-set WORK "$PNR/work"
+set WORK "$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
 set_thread_count 12
 
-# 1. Load exact same SS liberties as Stage 3f and read work/03_routed.odb
+# 1. Load exact same SS liberties as Stage 3f and read work_v3/03_routed.odb
 read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib]

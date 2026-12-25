@@ -1,10 +1,10 @@
 # =============================================================================
 # Stage 3a4: Routability-Driven Post-CTS Density Spreading & Placement Timing Heal
-#            Reads work/03_grt_pre_spread.odb -> writes work/03_grt_spread.odb
+#            Reads work_v3/03_grt_pre_spread.odb -> writes work_v3/03_grt_spread.odb
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
-set WORK "$PNR/work"
+set WORK "$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"

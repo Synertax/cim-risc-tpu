@@ -10,6 +10,7 @@ results.xml
 # EDA run directories and large databases (regenerate with the flow scripts)
 runs/
 work/
+work_v3/
 *.odb
 *.spef
 *.sdf

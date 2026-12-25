@@ -10,7 +10,7 @@ import pya
 
 PROJ = "/foss/designs/Digital/cim_risc_tpu"
 PNR  = f"{PROJ}/layout/cim_soc_top/pnr_v2"
-WORK = f"{PNR}/work"
+WORK = f"{PNR}/work_v3"
 PDK  = "/foss/pdks/sky130A/libs.ref"
 CIM  = "/foss/designs/Analog/cim_array/bank/macro"
 

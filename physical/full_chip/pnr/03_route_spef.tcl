@@ -1,13 +1,13 @@
 # =============================================================================
 # Stage 3a: Checkpointed Multi-Process Global Route (met1-met4 only),
 #           True-GRT Calibrated Sky130A RC + OpenRAM SS Derate ECO Closure,
-#           Macro Near-Pin Shielding, and Pre-DRT Antenna Repair -> work/03_grt.odb
+#           Macro Near-Pin Shielding, and Pre-DRT Antenna Repair -> work_v3/03_grt.odb
 # Invoked via 03_route_spef.sh with STAGE in:
 #   {pass1_drv, timing_opt, drv_opt, final_ant, verify_final}
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
-set WORK "$PNR/work"
+set WORK "$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
