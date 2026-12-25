@@ -20,7 +20,9 @@ cd "$PROJ"
 PDK="${PDK_ROOT:-/foss/pdks}/sky130A"
 SKY_PRIM="$PDK/libs.ref/sky130_fd_sc_hd/verilog/primitives.v"
 SKY_CELLS="$PDK/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v"
-LIB_TT="$PDK/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
+# Newer iic-osic-tools images ship the PDK timing libraries as .lib.gz only. The tools here read both.
+pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
+LIB_TT="$(pdk_lib "$PDK/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib")"
 
 # Signed-off runs (override via env if auditing another run)
 CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v8_openram}"
@@ -150,6 +152,8 @@ lec tpu_sfu       "$SFU_RUN"
 
 echo "================ 4. RTL vs LAYOUT-SRC equivalence ================"
 # 4a. Core split Yosys proof (regfile standalone + rest of core with u_regfile.regs* cut)
+#     From Yosys 0.71, slang writes async-reset flops as $aldff, and equiv_make -inames pairs up unrelated
+#     auto-generated names. So cut both flop types and match on real signal names only.
 cat > "$TMP/rf_equiv.ys" <<EOF
 read_verilog -sv $PROJ/rtl/regfile.sv
 hierarchy -top regfile
@@ -192,11 +196,11 @@ rename cim_risc_core gate
 design -stash gate
 design -copy-from gold -as gold gold
 design -copy-from gate -as gate gate
-select -set rf w:*u_regfile.regs* %ci:+\$dff,\$adff
+select -set rf w:*u_regfile.regs* %ci:+\$dff,\$adff,\$aldff
 delete @rf
 setundef -undriven -anyseq
 async2sync
-equiv_make -inames gold gate eq
+equiv_make gold gate eq
 hierarchy -top eq
 equiv_simple -seq 3
 equiv_induct -seq 3

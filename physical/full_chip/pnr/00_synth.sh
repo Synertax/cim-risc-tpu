@@ -6,8 +6,12 @@ PROJ="/foss/designs/Digital/cim_risc_tpu"
 PNR_DIR="$PROJ/layout/cim_soc_top/pnr_v2"
 WORK="$PNR_DIR/work"
 CIM_BANK_MACRO="/foss/designs/Analog/cim_array/bank/macro"
-LIB_SS="/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib"
+# Newer iic-osic-tools images ship the PDK timing libraries as .lib.gz only. The tools here read both.
+pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
+LIB_SS="$(pdk_lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib)"
 PDK_SRAM="/foss/pdks/sky130A/libs.ref/sky130_sram_macros/lib"
+LIB_SRAM_1K="$(pdk_lib $PDK_SRAM/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib)"
+LIB_SRAM_2K="$(pdk_lib $PDK_SRAM/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib)"
 
 CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v8_openram}"
 DMA_RUN="${DMA_RUN:-layout/tpu_dma_2d/runs/sky130_dma_v4_openram}"
@@ -20,8 +24,8 @@ cd "$PNR_DIR"
 BAN_REGEX='sky130_fd_sc_hd__(?:lpflow_|probe_p_|probec_p_|clkdlybuf|dlygate|dlymetal|nor4_[12]\b|nor4b_[12]\b|nor4bb_[12]\b|nor3_1\b|nor3b_1\b|o21ai_1\b|o22ai_1\b|a22oi_1\b|a21boi_1\b|o2bb2ai_1\b|a211oi_1\b|o211ai_1\b|o31ai_1\b|o311ai_1\b|o41ai_1\b|a21oi_1\b|a31oi_1\b|o21bai_1\b|a2bb2oi_1\b|a311oi_1\b|o2111a_1\b|a2111oi_[12]\b|o2111ai_[12]\b|a41oi_1\b|a41o_1\b|a2111o_1\b|or4_1\b|nand4_1\b|nand4b_1\b|nand4bb_1\b|and4_1\b|and4b_1\b|and4bb_1\b|buf_1\b|clkbuf_1\b|\w+_0\b)'
 
 python3 - "$LIB_SS" /tmp/sky130_pnr_ss.lib "$BAN_REGEX" <<'PY'
-import re, sys
-txt = open(sys.argv[1]).read()
+import gzip, re, sys
+txt = (gzip.open if sys.argv[1].endswith('.gz') else open)(sys.argv[1], 'rt').read()
 ban = re.compile(sys.argv[3])
 def mark_dont_use(m):
     hdr = m.group(0)
@@ -44,8 +48,8 @@ sv2v -DSYNTHESIS \
 
 cat > /tmp/synth_pnr_v2.ys <<EOF
 read_liberty -lib /tmp/sky130_pnr_ss.lib
-read_liberty -lib $PDK_SRAM/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib
-read_liberty -lib $PDK_SRAM/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib
+read_liberty -lib $LIB_SRAM_1K
+read_liberty -lib $LIB_SRAM_2K
 read_liberty -lib $PROJ/$CORE_RUN/final/lib/max_ss_100C_1v60/cim_risc_core__max_ss_100C_1v60.lib
 read_liberty -lib $PROJ/$DMA_RUN/final/lib/max_ss_100C_1v60/tpu_dma_2d__max_ss_100C_1v60.lib
 read_liberty -lib $PROJ/$SFU_RUN/final/lib/max_ss_100C_1v60/tpu_sfu__max_ss_100C_1v60.lib

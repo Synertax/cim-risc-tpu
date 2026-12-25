@@ -9,6 +9,7 @@ set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
 set WORK "$PNR/work"
 set PDK  "/foss/pdks/sky130A/libs.ref"
+source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 set EM_TLEF "$PDK/sky130_fd_sc_hvl/techlef/sky130_fd_sc_hvl__rram__nom.tlef"
 
@@ -57,9 +58,9 @@ puts [format "SKY130A_EM_LIMITS_90C: met1=%.2f met2=%.2f met3=%.2f met4=%.2f met
     $dc_metal_ma_um(met1) $dc_metal_ma_um(met2) $dc_metal_ma_um(met3) $dc_metal_ma_um(met4) $dc_metal_ma_um(met5) \
     $dc_via_ma_cut(via1) $dc_via_ma_cut(via2) $dc_via_ma_cut(via3) $dc_via_ma_cut(via4)]
 
-read_liberty $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib
-read_liberty $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib
-read_liberty $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib
+read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib]
+read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib]
+read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib]
 read_liberty $PROJ/layout/cim_risc_core/runs/sky130_core_v8_openram/final/lib/max_ss_100C_1v60/cim_risc_core__max_ss_100C_1v60.lib
 read_liberty $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lib/max_ss_100C_1v60/tpu_dma_2d__max_ss_100C_1v60.lib
 read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/max_ss_100C_1v60/tpu_sfu__max_ss_100C_1v60.lib

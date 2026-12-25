@@ -9,7 +9,9 @@ DV_DIR="$PROJ_DIR/layout/post_layout_dv"
 LOG_DIR="$DV_DIR/logs"
 mkdir -p "$LOG_DIR"
 
-LIB_TT="/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
+# Newer iic-osic-tools images ship the PDK timing libraries as .lib.gz only. The tools here read both.
+pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
+LIB_TT="$(pdk_lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib)"
 
 run_lec() {
   local macro="$1"

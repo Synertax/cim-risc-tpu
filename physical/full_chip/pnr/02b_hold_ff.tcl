@@ -6,14 +6,15 @@ set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
 set WORK "$PNR/work"
 set PDK  "/foss/pdks/sky130A/libs.ref"
+source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
 set_thread_count 12
 
 # 1. Load FF corner libraries & Stage-2a CTS database (SFU v10!)
-read_liberty $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib
-read_liberty $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib
-read_liberty $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib
+read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib]
+read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib]
+read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib]
 read_liberty $PROJ/layout/cim_risc_core/runs/sky130_core_v8_openram/final/lib/min_ff_n40C_1v95/cim_risc_core__min_ff_n40C_1v95.lib
 read_liberty $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lib/min_ff_n40C_1v95/tpu_dma_2d__min_ff_n40C_1v95.lib
 read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/min_ff_n40C_1v95/tpu_sfu__min_ff_n40C_1v95.lib

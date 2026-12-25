@@ -14,6 +14,8 @@ IO=$(python3 -c "print(round(0.2*$PERIOD,4))")
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 LOG="$PROJ/layout/post_layout_dv/logs/sta_${PERIOD}ns"; mkdir -p "$LOG"
 LIBDIR="${PDK_ROOT:-/foss/pdks}/sky130A/libs.ref/sky130_fd_sc_hd/lib"
+# Newer iic-osic-tools images ship the PDK timing libraries as .lib.gz only. The tools here read both.
+pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
 STA_BIN="$(command -v sta || command -v openroad)"
 [ -z "$STA_BIN" ] && { echo "OpenSTA (sta) / openroad not found"; exit 1; }
 
@@ -31,7 +33,7 @@ run_sta_one() {
   local rc="${c%%_*}" pvt="${c#*_}"
   local tcl="$LOG/${m}_${c}.tcl" out="$LOG/${m}_${c}.rpt" row="$LOG/${m}_${c}.row"
   cat > "$tcl" <<EOF
-read_liberty $LIBDIR/sky130_fd_sc_hd__${pvt}.lib
+read_liberty $(pdk_lib "$LIBDIR/sky130_fd_sc_hd__${pvt}.lib")
 read_verilog $r/nl/$m.nl.v
 link_design $m
 read_spef $r/spef/$rc/$m.$rc.spef

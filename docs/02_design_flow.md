@@ -27,6 +27,8 @@ flowchart TB
 ```
 
 > **Paths.** The scripts were run inside the container with the design mounted at `/foss/designs/Digital/cim_risc_tpu` and the analog block at `/foss/designs/Analog/cim_array`. In this repo the analog block lives in [`analog/`](../analog). Adjust `PROJ=` / `BASE=` at the top of a script if your mount points differ.
+>
+> **Container version.** The scripts are known to work in `iic-osic-tools` 2026.12, digest `sha256:2a21dd4f866df8b10a2ec1754348306339087e0315be6b7915a699a2aa869c19`: LibreLane 3.1.0.dev8, OpenROAD 26Q4-3689, OpenSTA 3.2.0, Yosys 0.71, Magic 8.3.715, Netgen 1.5.336. Pull that digest rather than `latest` to get the same tools again. Images from about December 2026 ship the PDK timing libraries as `.lib.gz` only, and the scripts accept both forms. Avoid Magic 8.3.679 to 8.3.692 for extraction, because they halve sidewall coupling capacitance.
 
 ---
 
