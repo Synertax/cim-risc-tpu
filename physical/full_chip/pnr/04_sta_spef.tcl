@@ -87,12 +87,16 @@ puts "3. PRE_CIM_CLK rise -> clk (asynchronous Q/EOC clear vs the edge that capt
 # OpenSTA skips asynchronous clear arcs by default. Turn them on for this report only.
 set sta_preset_clear_arcs_enabled 1
 report_checks -rise_from [get_clocks PRE_CIM_CLK] -to [get_clocks clk] -path_delay min -digits 4
+set clear_paths [find_timing_paths -rise_from [get_clocks PRE_CIM_CLK] -to [get_clocks clk] -path_delay min]
+set clear_slack [expr {[llength $clear_paths] ? [get_property [lindex $clear_paths 0] slack] : -999.0}]
+puts "ADC_CLEAR_AFTER_CAPTURE: slack=$clear_slack"
 set sta_preset_clear_arcs_enabled 0
 
 puts "--- Electrical DRV Checks (Slew / Cap / Fanout / MPW) ---"
 report_check_types -max_slew -max_capacitance -max_fanout -min_pulse_width -violators
 
-set mpw_rpt "/tmp/mpw_${corner}.rpt"
+# Two runs of this script can overlap, so each one needs its own file names
+set mpw_rpt "/tmp/mpw_${corner}_[pid].rpt"
 report_check_types -min_pulse_width -violators > $mpw_rpt
 set mpw_v 0
 set fp_mpw [open $mpw_rpt r]
@@ -111,7 +115,7 @@ set all_fan_v    [sta::max_fanout_violation_count]
 # Antenna repair during detailed routing adds diodes, and OpenSTA counts each one as a load. A diode is not a gate
 # input. It only adds capacitance, which the slew and capacitance checks already include. So a net fails here only
 # if it drives more gate inputs than allowed. A net that cannot be looked up counts as a failure.
-set fan_rpt "/tmp/fanout_${corner}.rpt"
+set fan_rpt "/tmp/fanout_${corner}_[pid].rpt"
 report_check_types -max_fanout -violators > $fan_rpt
 set diode_only_v 0
 set fp_fan [open $fan_rpt r]
@@ -165,6 +169,10 @@ if {!$is_override} {
 }
 
 set min_hold_req [expr {$corner eq "min_ff" ? 0.12 : 0.0}]
+if {$clear_slack < 0.0} {
+    puts "ERROR: PRE clears the ADC codes before they are captured, or this path is missing (slack $clear_slack)"
+    exit 1
+}
 if {$wns_max < 0.0 || $wns_min < $min_hold_req || $real_slew_v > 0 || $max_cap_v > 0 || $max_fan_v > 0 || $mpw_v > 0 || $worst_bank_slew > 1.25} {
     puts "ERROR: Post-route SPEF STA failed hard signoff gate on corner $corner (min_hold_req=$min_hold_req)!"
     exit 1
