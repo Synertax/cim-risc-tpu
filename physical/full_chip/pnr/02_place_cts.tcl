@@ -70,6 +70,12 @@ foreach pat {*u_pre_root_buf*} {
     }
 }
 
+# A locked (dont_touch) cell cannot be reconnected, so its net can only be helped by a stronger driver.
+proc has_locked_load {iterms} {
+    foreach it $iterms { if {[[$it getInst] isDoNotTouch]} { return 1 } }
+    return 0
+}
+
 proc safe_repair_design {args} {
     set oram_pins [get_pins -of_objects [get_cells {u_imem* u_dmem* u_spad*}] -filter {name =~ addr* || name =~ wmask*}]
     set oram_nets [get_nets -of_objects $oram_pins]
@@ -165,6 +171,7 @@ proc polish_drv {tag} {
             }
             # 2. Insert a buf_16 repeater at midpoint (clamped out of North Analog Bay) for far loads
             if {[llength $load_iterms] == 0 || [llength [$db_net getBTerms]] > 0} { continue }
+            if {[has_locked_load $load_iterms]} { continue }
             set dbb [$drv_iterm getBBox]
             set dx [expr {([$dbb xMin] + [$dbb xMax]) / 2.0}]
             set dy [expr {([$dbb yMin] + [$dbb yMax]) / 2.0}]

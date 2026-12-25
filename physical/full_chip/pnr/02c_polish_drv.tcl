@@ -8,6 +8,12 @@ set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
 set WORK "$PNR/work_v3"
 set PDK  "/foss/pdks/sky130A/libs.ref"
 source $PNR/pdk_lib.tcl
+# A locked (dont_touch) cell cannot be reconnected, so its net can only be helped by a stronger driver.
+proc has_locked_load {iterms} {
+    foreach it $iterms { if {[[$it getInst] isDoNotTouch]} { return 1 } }
+    return 0
+}
+
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
 set_thread_count 12
@@ -167,6 +173,7 @@ for {set pass 1} {$pass <= 4} {incr pass} {
         }
         if {[llength $load_iterms] == 0 || [llength [$db_net getBTerms]] > 0} { continue }
 
+        if {[has_locked_load $load_iterms]} { continue }
         set dbb [$drv_iterm getBBox]
         set dx [expr {([$dbb xMin] + [$dbb xMax]) / 2.0}]
         set dy [expr {([$dbb yMin] + [$dbb yMax]) / 2.0}]

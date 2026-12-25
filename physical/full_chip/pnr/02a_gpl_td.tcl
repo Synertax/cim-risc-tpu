@@ -108,6 +108,20 @@ if {[llength [[ord::get_db_block] getBlockages]] != 1} {
     puts "ERROR: Expected only the analog bay placement blockage to remain!"
     exit 1
 }
+# u_pre_root_buf is where the precharge clock starts, and nothing may be inserted in front of it. Keep the gate that drives
+# it right beside it. The long wires are then on the gate's inputs, which repair_design can buffer.
+set pre_gate "NULL"; set pre_root "NULL"
+foreach inst [[ord::get_db_block] getInsts] {
+    set iname [$inst getName]
+    if {[string match "*u_pre_gate" $iname]} { set pre_gate $inst }
+    if {[string match "*u_pre_root_buf" $iname]} { set pre_root $inst }
+}
+if {$pre_gate eq "NULL" || $pre_root eq "NULL"} {
+    puts "ERROR: u_pre_gate or u_pre_root_buf not found!"
+    exit 1
+}
+$pre_gate setOrigin {*}[$pre_root getOrigin]
+puts "PRE_GATE_MOVED: next to u_pre_root_buf"
 write_db $WORK/02_gpl.odb
 
 # Fast initial fanout-tree split using calibrated max RC (breaks rst_sync_n & cim_active_bank[0..2] cleanly)
