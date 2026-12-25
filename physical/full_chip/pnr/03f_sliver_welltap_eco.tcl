@@ -1,5 +1,5 @@
 # =============================================================================
-# Stage 3f: Post-DRT Sliver Welltap ECO on 03_drt_clean_eco2.odb
+# Stage 3f: Post-DRT Sliver Welltap ECO on 03_drt_clean.odb (or IN_DB, if an ECO step ran in between)
 #   Root cause fix for Magic DRC (nwell.4, LU.2, LU.3 in 1,261 narrow 9.66 um
 #   West/East perimeter row segments where `tapcell -distance 13` inserted 0
 #   welltaps): replaces each left-edge `decap_3` endcap at (x0_db, y0_db) with
@@ -16,7 +16,7 @@ set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
 set_thread_count 12
 
-# 1. Load exact same SS liberties as Stage 3e and read untouched 03_drt_clean_eco2.odb
+# 1. Load the SS liberties and the clean detailed-routed database, still without fillers
 read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib]
@@ -25,7 +25,7 @@ read_liberty $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lib/max_ss
 read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/max_ss_100C_1v60/tpu_sfu__max_ss_100C_1v60.lib
 read_liberty $CIM/lib/cim_bank_16x4_ss_100C_1v60.lib
 
-read_db $WORK/03_drt_clean_eco2.odb
+read_db [expr {[info exists ::env(IN_DB)] ? $::env(IN_DB) : "$WORK/03_drt_clean.odb"}]
 read_sdc $PNR/cim_soc_top_pnr.sdc
 set_propagated_clock [all_clocks]
 

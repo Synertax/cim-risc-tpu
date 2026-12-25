@@ -10,7 +10,7 @@ set PDK  "/foss/pdks/sky130A/libs.ref"
 source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
-set_thread_count 12
+set_thread_count [expr {[info exists ::env(THREADS)] ? $::env(THREADS) : 12}]
 
 # 1. Load SS libraries (SFU v10!)
 read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib]
@@ -94,7 +94,7 @@ if {$reuse_drt} {
         puts "=== SKIP_PRE_ANT=1 (using already-antenna-closed GRT ECO DB) ==="
     }
 
-    puts "=== DETAILED ROUTING (12 threads, met1-met4 only, met5 100% pure PDN) ==="
+    puts "=== DETAILED ROUTING (met1-met4 only, met5 100% pure PDN) ==="
     detailed_route \
         -output_drc $WORK/drt.drc \
         -drc_report_iter_step 4 \
