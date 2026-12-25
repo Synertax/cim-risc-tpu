@@ -4,6 +4,9 @@
 // Description: Synthesizable per-bank arbiter for sky130A OpenRAM 1RW1R macros
 //              (Port 0 = RW, Port 1 = R).
 //              - Write priority (Port 0): CPU > DMA > SFU
+//              - With BYTE_WR, DMA and SFU write with byte masks too. Such a write
+//                waits while the CPU reads the same word: that read cannot be held
+//                back, and the bypass below only holds whole words.
 //              - Read priority  (Port 1 primary, Port 0 secondary when no write):
 //                CPU > DMA > SFU_A > SFU_B
 //              - Same-address Port 0 write + Port 1 read collision suppression:
@@ -11,7 +14,8 @@
 //                bypass register (zero OpenRAM RW collision warnings, write-first).
 // =============================================================================
 module sram_bank_arb_1rw1r #(
-    parameter int AW = 9
+    parameter int AW      = 9,
+    parameter bit BYTE_WR = 1'b0    // 0: DMA and SFU write whole words, their masks are ignored
 ) (
     input  logic          clk,
     input  logic          rst_n,
@@ -25,11 +29,13 @@ module sram_bank_arb_1rw1r #(
     input  logic          dma_wr_req,
     input  logic [AW-1:0] dma_wr_addr,
     input  logic [31:0]   dma_wr_data,
+    input  logic [3:0]    dma_wr_mask = 4'b1111,
     output logic          dma_wr_gnt,
 
     input  logic          sfu_wr_req,
     input  logic [AW-1:0] sfu_wr_addr,
     input  logic [31:0]   sfu_wr_data,
+    input  logic [3:0]    sfu_wr_mask = 4'b1111,
     output logic          sfu_wr_gnt,
 
     // Read requests targeting this bank (Priority: CPU > DMA > SFU_A > SFU_B)
@@ -80,9 +86,20 @@ module sram_bank_arb_1rw1r #(
     logic          p0_p1_hazard;
     logic          partial_hz;   // byte/half write hits the word being read: retry the read instead of bypassing
 
-    assign any_wr     = cpu_wr_req || dma_wr_req || sfu_wr_req;
-    assign dma_wr_gnt = !dma_wr_req || !cpu_wr_req;
-    assign sfu_wr_gnt = !sfu_wr_req || (!cpu_wr_req && !dma_wr_req);
+    logic [3:0]    dma_mask, sfu_mask;
+    logic          dma_hold, sfu_hold;  // byte write to the word the CPU is reading
+    logic          dma_wr, sfu_wr;      // this one writes now
+
+    assign dma_mask   = BYTE_WR ? dma_wr_mask : 4'b1111;
+    assign sfu_mask   = BYTE_WR ? sfu_wr_mask : 4'b1111;
+    assign dma_hold   = BYTE_WR && cpu_rd_req && (cpu_rd_addr == dma_wr_addr) && (dma_mask != 4'b1111);
+    assign sfu_hold   = BYTE_WR && cpu_rd_req && (cpu_rd_addr == sfu_wr_addr) && (sfu_mask != 4'b1111);
+    assign dma_wr     = dma_wr_req && !cpu_wr_req && !dma_hold;
+    assign sfu_wr     = sfu_wr_req && !cpu_wr_req && !dma_wr_req && !sfu_hold;
+
+    assign any_wr     = cpu_wr_req || dma_wr || sfu_wr;
+    assign dma_wr_gnt = !dma_wr_req || dma_wr;
+    assign sfu_wr_gnt = !sfu_wr_req || sfu_wr;
 
     assign wr_addr    = cpu_wr_req ? cpu_wr_addr : (dma_wr_req ? dma_wr_addr : sfu_wr_addr);
     assign wr_data    = cpu_wr_req ? cpu_wr_data : (dma_wr_req ? dma_wr_data : sfu_wr_data);
@@ -122,7 +139,7 @@ module sram_bank_arb_1rw1r #(
 
     assign csb0   = !(any_wr || p0_rd_en);
     assign web0   = !any_wr;
-    assign wmask0 = cpu_wr_req ? cpu_wr_mask : 4'b1111;
+    assign wmask0 = cpu_wr_req ? cpu_wr_mask : (dma_wr_req ? dma_mask : sfu_mask);
     assign addr0  = any_wr ? wr_addr : p0_rd_addr;
     assign din0   = wr_data;
 
