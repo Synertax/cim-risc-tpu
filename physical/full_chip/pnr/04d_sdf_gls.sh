@@ -319,6 +319,33 @@ run_nn_gls() {
     cat "$log_out"
 }
 
+run_power_gls() {
+    local log_out="$WORK/04d_power_gls.log"
+    local vvp_out="$WORK/power_gls.vvp"
+    local vcd_out="$WORK/04d_power_load.vcd"
+    echo "=== Running Stage 4d Zero-RTL Power Load GLS (0.2 ns per gate) ==="
+    # Every gate gets a delay. The zero-delay models would hide the glitches of the adder trees.
+    sed -E 's/\bbuf[[:space:]]+(buf[0-9]+)[[:space:]]*\(/buf #0.2 \1 (/' \
+        "$PDK/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v" > "$WORK/sky130_fd_sc_hd_delayed.v"
+    iverilog -g2012 -DFUNCTIONAL "-DUNIT_DELAY=#0.3" "-DVCD_FILE=\"$vcd_out\"" \
+        -o "$vvp_out" \
+        "$WORK/cim_soc_top_pnr.nl.v" \
+        "$CORE_RUN/nl/cim_risc_core.nl.v" \
+        "$DMA_RUN/nl/tpu_dma_2d.nl.v" \
+        "$SFU_RUN/nl/tpu_sfu.nl.v" \
+        "$PDK/sky130_fd_sc_hd/verilog/primitives.v" \
+        "$WORK/sky130_fd_sc_hd_delayed.v" \
+        "$CIM_ADC" \
+        "$CIM_BANK" \
+        "$WORK/sky130_sram_1kbyte_1rw1r_32x256_8.v" \
+        "$WORK/sky130_sram_2kbyte_1rw1r_32x512_8.v" \
+        "$PNR/04_tb_power_gls_v2.sv"
+
+    vvp "$vvp_out" > "$log_out" 2>&1 || true
+    grep "POWER_LOAD" "$log_out"
+    grep -q "POWER_LOAD PASSED" "$log_out" && [ -s "$vcd_out" ]
+}
+
 mode="${1:-all}"
 case "$mode" in
     --prep-only)
@@ -331,6 +358,10 @@ case "$mode" in
     nn)
         [ -s "$WORK/sky130_sram_2kbyte_1rw1r_32x512_8.v" ] || prepare_iv_views
         run_nn_gls
+        ;;
+    power)
+        [ -s "$WORK/sky130_sram_2kbyte_1rw1r_32x512_8.v" ] || prepare_iv_views
+        run_power_gls
         ;;
     max_ss)
         [ -s "$WORK/cim_soc_top_pnr_iv.nl.v" ] || prepare_iv_views
@@ -350,12 +381,13 @@ case "$mode" in
         prepare_iv_views
         run_func_gls
         run_nn_gls
+        run_power_gls
         run_corner_sdf max_ss max_ss_100C_1v60 -Tmax
         run_corner_sdf min_ff min_ff_n40C_1v95 -Tmin
         echo "PNR_STAGE4D_ALL_GLS PASSED!"
         ;;
     *)
-        echo "Usage: $0 [--prep-only|func|nn|max_ss|min_ff|all|full]" >&2
+        echo "Usage: $0 [--prep-only|func|nn|power|max_ss|min_ff|all|full]" >&2
         exit 2
         ;;
 esac

@@ -1,7 +1,11 @@
 # =============================================================================
 # Stage 4c: 4-Domain Isolated Power Grid IR-Drop & Electromigration Signoff
-#   Domains: VPWR (1.60 V), VGND (0.00 V), AVDD (1.60 V), AVSS (0.00 V)
-#   IR Threshold: 0 NaN nodes, worst IR drop < 0.080 V (< 5% of 1.60 V)
+#   Domains: VPWR (1.95 V), VGND (0.00 V), AVDD (1.95 V), AVSS (0.00 V)
+#   Load: All units busy at the fast corner, where the chip draws the most.
+#         Switching from a simulation of the routed netlist (04d_sdf_gls.sh
+#         power), plus the power of the three hard macros.
+#   IR Threshold: 0 NaN nodes, worst IR drop < 0.080 V (5% of 1.60 V, the
+#                 supply that timing is signed off at)
 #   EM Threshold: Full CSV check against official Sky130A Tj=90C DC limits
 #                 (sky130_fd_sc_hvl__rram__nom.tlef), segs > 0, nan=0, viols=0
 # =============================================================================
@@ -13,7 +17,7 @@ source $PNR/pdk_lib.tcl
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 set EM_TLEF "$PDK/sky130_fd_sc_hvl/techlef/sky130_fd_sc_hvl__rram__nom.tlef"
 
-set_thread_count 12
+set_thread_count [expr {[info exists ::env(THREADS)] ? $::env(THREADS) : 12}]
 
 # Parse official Sky130A 90C DC EM limits directly from PDK techLEF
 if {![file exists $EM_TLEF]} {
@@ -58,31 +62,56 @@ puts [format "SKY130A_EM_LIMITS_90C: met1=%.2f met2=%.2f met3=%.2f met4=%.2f met
     $dc_metal_ma_um(met1) $dc_metal_ma_um(met2) $dc_metal_ma_um(met3) $dc_metal_ma_um(met4) $dc_metal_ma_um(met5) \
     $dc_via_ma_cut(via1) $dc_via_ma_cut(via2) $dc_via_ma_cut(via3) $dc_via_ma_cut(via4)]
 
-read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib]
+set VDD 1.95
+set CORE_RUN "$PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final"
+set DMA_RUN  "$PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final"
+set SFU_RUN  "$PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final"
+read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib]
-read_liberty $PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final/lib/max_ss_100C_1v60/cim_risc_core__max_ss_100C_1v60.lib
-read_liberty $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lib/max_ss_100C_1v60/tpu_dma_2d__max_ss_100C_1v60.lib
-read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/max_ss_100C_1v60/tpu_sfu__max_ss_100C_1v60.lib
-read_liberty $CIM/lib/cim_bank_16x4_ss_100C_1v60.lib
+read_liberty $CORE_RUN/lib/min_ff_n40C_1v95/cim_risc_core__min_ff_n40C_1v95.lib
+read_liberty $DMA_RUN/lib/min_ff_n40C_1v95/tpu_dma_2d__min_ff_n40C_1v95.lib
+read_liberty $SFU_RUN/lib/min_ff_n40C_1v95/tpu_sfu__min_ff_n40C_1v95.lib
+read_liberty $CIM/lib/cim_bank_16x4_ff_n40C_1v95.lib
 
 read_db $WORK/03_routed.odb
 read_sdc $PNR/cim_soc_top_pnr.sdc
 set_propagated_clock [all_clocks]
-source $PNR/openram_derate.tcl
 read_spef $WORK/cim_soc_top_max.spef
 
-# Exclude clk from -input_ports activity so clock keeps SDC 28.0 ns frequency
-set data_ins {}
-foreach pt [get_ports *] {
-    set pn [get_full_name $pt]
-    if {[get_property $pt direction] eq "input" && $pn ne "clk"} {
-        lappend data_ins $pt
-    }
+# The switching of every net, from the simulation. An estimate from a switching rate at the inputs is no substitute:
+# for the chip of December 2026 it gave less than half of the current.
+read_vcd -scope tb_power_gls_v2/u_dut $WORK/04d_power_load.vcd
+report_activity_annotation > /tmp/annotation.rpt
+set fp_ann [open /tmp/annotation.rpt r]
+set ann_txt [read $fp_ann]
+close $fp_ann
+set n_vcd 0
+set n_none 0
+regexp {(?n)^vcd\s+(\d+)} $ann_txt -> n_vcd
+regexp {(?n)^unannotated\s+(\d+)} $ann_txt -> n_none
+puts "SWITCHING_FROM_SIMULATION: pins=$n_vcd without=$n_none"
+if {$n_vcd < 100 * $n_none || $n_vcd == 0} {
+    puts "ERROR: the simulation covers too few pins of the netlist"
+    exit 1
 }
-set_power_activity -input_ports $data_ins -activity 0.1 -duty 0.5
-puts "=== REPORT_POWER (max_ss, 28.0 ns, non-clk input activity=0.1, duty=0.5) ==="
+puts "=== REPORT_POWER (min_ff, $VDD V, 28.0 ns, all units busy, hard macros without power) ==="
 report_power -digits 4
+
+# The timing models of the hard macros hold no power. These figures come from their own layout runs, for the same
+# clock at 1.80 V.
+foreach {inst run} [list u_core $CORE_RUN u_dma $DMA_RUN u_sfu $SFU_RUN] {
+    set fp_m [open $run/metrics.csv r]
+    set m_txt [read $fp_m]
+    close $fp_m
+    if {![regexp {(?n)^power__total,([0-9.eE+-]+)} $m_txt -> watt]} {
+        puts "ERROR: no power__total in $run/metrics.csv"
+        exit 1
+    }
+    set watt [expr {$watt * ($VDD / 1.80) ** 2}]
+    set_pdnsim_inst_power -inst $inst -power $watt
+    puts [format "MACRO_POWER: %-6s %.2f mW at %.2f V" $inst [expr {$watt * 1000.0}] $VDD]
+}
 
 # In-RAM only (no write_db): mark Analog Bay met5 routing blockage as PG-exempt
 # so PSM recognizes AVDD/AVSS met5 bay ring & straps.
@@ -188,13 +217,14 @@ proc lookup_via_cuts {via_cuts_dict net_name vly x0 y0 x1 y1} {
 }
 
 set analog_load_applied 0
+set bank_mw [expr {10.0 * $VDD / 4}]
 set failed 0
-foreach {net nom_v is_gnd} {VPWR 1.60 0 VGND 0.00 1 AVDD 1.60 0 AVSS 0.00 1} {
+foreach {net nom_v is_gnd} [list VPWR $VDD 0 VGND 0.00 1 AVDD $VDD 0 AVSS 0.00 1] {
     if {($net eq "AVDD" || $net eq "AVSS") && !$analog_load_applied} {
         set bank_cnt 0
         foreach inst [$blk getInsts] {
             if {[[$inst getMaster] getName] eq "cim_bank_16x4"} {
-                set_pdnsim_inst_power -inst [$inst getName] -power 0.004
+                set_pdnsim_inst_power -inst [$inst getName] -power [expr {$bank_mw / 1000.0}]
                 incr bank_cnt
             }
         }
@@ -202,7 +232,7 @@ foreach {net nom_v is_gnd} {VPWR 1.60 0 VGND 0.00 1 AVDD 1.60 0 AVSS 0.00 1} {
             puts "ERROR: Expected 4 cim_bank_16x4 instances for analog peak power, found $bank_cnt"
             exit 1
         }
-        puts "ANALOG_PEAK_LOAD_APPLIED: banks=4 power_per_bank=4.0mW total_power=16.0mW total_current=10.0mA"
+        puts [format "ANALOG_PEAK_LOAD_APPLIED: banks=4 power_per_bank=%.3fmW total_power=%.1fmW total_current=10.0mA" $bank_mw [expr {4 * $bank_mw}]]
         set analog_load_applied 1
     }
 
@@ -245,7 +275,7 @@ foreach {net nom_v is_gnd} {VPWR 1.60 0 VGND 0.00 1 AVDD 1.60 0 AVSS 0.00 1} {
         continue
     }
     set drop_v [expr {$is_gnd ? ($max_v - $nom_v) : ($nom_v - $min_v)}]
-    set pct    [expr {100.0 * $drop_v / 1.60}]
+    set pct    [expr {100.0 * $drop_v / $VDD}]
     puts [format "IR_SUMMARY net=%-4s nodes=%d nan=%d min_v=%.6f max_v=%.6f worst_drop_v=%.6f pct=%.3f%%" \
         $net $npts $nan_pts $min_v $max_v $drop_v $pct]
 
@@ -367,8 +397,8 @@ foreach {net nom_v is_gnd} {VPWR 1.60 0 VGND 0.00 1 AVDD 1.60 0 AVSS 0.00 1} {
             set failed 1
         } else {
             set r_eff [expr {$drop_v / 0.010}]
-            puts [format "ANALOG_GRID_10MA net=%-4s load_mW=16.0 load_mA=10.0 worst_drop_v=%.6f pct=%.3f%% R_eff=%.4f_Ohm" \
-                $net $drop_v $pct $r_eff]
+            puts [format "ANALOG_GRID_10MA net=%-4s load_mW=%.1f load_mA=10.0 worst_drop_v=%.6f pct=%.3f%% R_eff=%.4f_Ohm" \
+                $net [expr {4 * $bank_mw}] $drop_v $pct $r_eff]
         }
     }
 
