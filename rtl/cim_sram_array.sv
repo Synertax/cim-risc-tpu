@@ -70,8 +70,8 @@ module cim_sram_array #(
 
     // Result reads of the SFU and the DMA (cim_result_window): acc[res_col] >>> cfg_reg[4:0]. They share the column
     // selection with CIM.RD, which goes first, and wait while a product is running.
-    input  logic                 res_req  = 1'b0,
-    input  logic [3:0]           res_col  = 4'd0,
+    input  wire                  res_req  = 1'b0,
+    input  wire  [3:0]           res_col  = 4'd0,
     output logic                 res_gnt,
     output logic [31:0]          res_data
 );

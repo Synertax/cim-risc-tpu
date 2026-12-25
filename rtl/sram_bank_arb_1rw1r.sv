@@ -29,13 +29,13 @@ module sram_bank_arb_1rw1r #(
     input  logic          dma_wr_req,
     input  logic [AW-1:0] dma_wr_addr,
     input  logic [31:0]   dma_wr_data,
-    input  logic [3:0]    dma_wr_mask = 4'b1111,
+    input  wire  [3:0]    dma_wr_mask = 4'b1111,
     output logic          dma_wr_gnt,
 
     input  logic          sfu_wr_req,
     input  logic [AW-1:0] sfu_wr_addr,
     input  logic [31:0]   sfu_wr_data,
-    input  logic [3:0]    sfu_wr_mask = 4'b1111,
+    input  wire  [3:0]    sfu_wr_mask = 4'b1111,
     output logic          sfu_wr_gnt,
 
     // Read requests targeting this bank (Priority: CPU > DMA > SFU_A > SFU_B)
