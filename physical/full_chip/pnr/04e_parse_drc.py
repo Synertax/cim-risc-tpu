@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse KLayout unfilled and filled DRC reports (.lyrdb) and classify items by ownership."""
+"""Parse the KLayout DRC reports (.lyrdb) of the unfilled and the filled layout and classify items by ownership."""
 
 import os
 import re
@@ -31,6 +31,10 @@ MACRO_BUCKET = {
 }
 
 GUARD_RING_BBOX = (238.0, 2318.0, 2362.0, 2558.0)
+
+# Each layout is checked in five independent runs. Together they must have checked every rule of the PDK's deck.
+DRC_PARTS = ("feol", "li", "ct", "m1", "wires")
+DECK = "/foss/pdks/sky130A/libs.tech/klayout/drc/sky130A_mr.drc"
 
 ALL_BUCKETS = [
     "Top_Route_PDN_Fill",
@@ -147,14 +151,28 @@ def classify_item(cell_name, bbox_um, macro_bboxes):
     return "Top_Route_PDN_Fill"
 
 
+def rules_of_deck():
+    """The names of all rules in the PDK's deck, without the two groups that are off: seal ring and floating metal."""
+    kept, block = [], None
+    with open(DECK, encoding="utf-8") as f:
+        for ln in f:
+            indent = ln[: len(ln) - len(ln.lstrip())]
+            if block is None and ln.strip() in ("if SEAL", "if FLOATING_MET"):
+                block = indent
+            elif block is not None and ln.rstrip() in (block + "end", block + "else"):
+                block = None
+            elif block is None and not ln.lstrip().startswith("#"):
+                kept.append(ln)
+    return set(re.findall(r'\.output\(\s*"([^"]+)"', "".join(kept)))
+
+
 def check_log_complete(log_path):
     if not os.path.isfile(log_path):
         raise RuntimeError(f"Missing KLayout DRC log: {log_path}")
     with open(log_path) as f:
         txt = f.read()
-    for token in ("FEOL section", "BEOL section", "Total elapsed:"):
-        if token not in txt:
-            raise RuntimeError(f"KLayout DRC log incomplete ({token} missing): {log_path}")
+    if "Total elapsed:" not in txt:
+        raise RuntimeError(f"KLayout DRC log incomplete: {log_path}")
     if "ERROR:" in txt or "RuntimeError" in txt:
         raise RuntimeError(f"KLayout DRC log reported runtime error: {log_path}")
 
@@ -181,8 +199,33 @@ def load_cell_bboxes(gds_path):
     return res
 
 
-def analyze_report(label, lyrdb_path, log_path, gds_path, macro_bboxes):
-    check_log_complete(log_path)
+def analyze_report(label, gds_path, macro_bboxes):
+    """The results of the runs on one layout, added up."""
+    total, tops = 0, set()
+    buckets = {k: 0 for k in ALL_BUCKETS}
+    cat_counts = {}
+    samples = {k: [] for k in ALL_BUCKETS}
+    checked = set()
+    for part in DRC_PARTS:
+        base = os.path.join(WORK, f"04e_klayout_drc_{label}_{part}")
+        check_log_complete(base + ".log")
+        items, top_name, part_buckets, part_cats, part_samples, rules = analyze_part(part, base + ".lyrdb", gds_path, macro_bboxes)
+        checked |= rules
+        total += items
+        tops.add(top_name)
+        for k in ALL_BUCKETS:
+            buckets[k] += part_buckets[k]
+            samples[k] = (samples[k] + part_samples[k])[:5]
+        for k, cnt in part_cats.items():
+            cat_counts[k] = cat_counts.get(k, 0) + cnt
+    if len(tops) != 1:
+        raise RuntimeError(f"The runs checked different layouts: {sorted(tops)}")
+    if checked != rules_of_deck():
+        raise RuntimeError(f"{label}: rules not checked, or unknown: {sorted(checked ^ rules_of_deck())}")
+    return total, tops.pop(), buckets, cat_counts, samples
+
+
+def analyze_part(label, lyrdb_path, gds_path, macro_bboxes):
     if not os.path.isfile(lyrdb_path) or os.path.getsize(lyrdb_path) == 0:
         raise RuntimeError(f"Missing or empty .lyrdb: {lyrdb_path}")
 
@@ -222,7 +265,8 @@ def analyze_report(label, lyrdb_path, log_path, gds_path, macro_bboxes):
         if len(samples[bucket]) < 5:
             samples[bucket].append((cat, cname, bbox_um))
 
-    return rdb_obj.num_items(), top_name, buckets, cat_counts, samples
+    rules = {c.name() for c in rdb_obj.each_category()}
+    return rdb_obj.num_items(), top_name, buckets, cat_counts, samples, rules
 
 
 def main():
@@ -231,15 +275,11 @@ def main():
 
     unfilled = analyze_report(
         "unfilled",
-        os.path.join(WORK, "04e_klayout_drc_unfilled.lyrdb"),
-        os.path.join(WORK, "04e_klayout_drc_unfilled.log"),
         os.path.join(WORK, "cim_soc_top_pnr.gds"),
         macro_bboxes,
     )
     filled = analyze_report(
         "filled",
-        os.path.join(WORK, "04e_klayout_drc_filled.lyrdb"),
-        os.path.join(WORK, "04e_klayout_drc_filled.log"),
         os.path.join(WORK, "cim_soc_top_pnr_filled.gds"),
         macro_bboxes,
     )

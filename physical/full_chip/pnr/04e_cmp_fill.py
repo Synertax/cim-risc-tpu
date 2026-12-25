@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 4e: Analog-Keepout CMP Dummy Metal Fill (met1-met5) using KLayout Region API.
+"""Stage 4e: Analog-Keepout CMP Dummy Metal Fill (met1-met5) with KLayout, in areas that run side by side.
 
 Reads work_v3/cim_soc_top_pnr.gds, adds unclipped DRC-clean dummy fill tiles on
 met1-met5 strictly outside the North Analog Bay keepout (230, 2310)-(2370, 2566)
@@ -31,6 +31,11 @@ LAYERS = [
     ("met4", 71, 20, 1.60, 3.20, 2.00, 45.0),
     ("met5", 72, 20, 2.40, 4.80, 3.20, 35.0),
 ]
+
+
+# Every area is a whole number of pitches (3.2 and 4.8 um), so its border never cuts through a fill tile.
+AREA_UM = 240.0
+BORDER_UM = 10.0  # Each area sees the metal this far around it, more than the largest clearance
 
 
 def um(v_um: float, dbu: float) -> int:
@@ -83,16 +88,9 @@ def main():
         li = ly.find_layer(glay, gdt)
         if li is None:
             li = ly.layer(glay, gdt)
-        existing = pya.Region(top.begin_shapes_rec(li))
-        existing.merge()
-        pre_area = existing.area()
-        pre_pct = 100.0 * pre_area / die_area
-
-        forbidden = existing.sized(um(clr_um, dbu))
-        forbidden.insert(keepout_box.enlarged(um(clr_um, dbu)))
+        closed = pya.Region(keepout_box.enlarged(um(clr_um, dbu)))
         if lname != "met5":
-            forbidden = forbidden + macro_excl
-        forbidden.merge()
+            closed += macro_excl
 
         # Generate coarse candidate grid inside fill_bounds excluding keepout quickly
         tile_dbu = um(tile_um, dbu)
@@ -112,8 +110,36 @@ def main():
             y += pitch_dbu
             row_idx += 1
 
-        # Keep only complete, unclipped tiles that have zero interaction with forbidden region
-        kept = cand.not_interacting(forbidden)
+        # Keep only complete, unclipped tiles that do not touch a closed area or the surroundings of any metal
+        kept, metal = pya.Region(), pya.Region()
+        tp = pya.TilingProcessor()
+        tp.threads = int(os.environ.get("THREADS", "4"))
+        tp.dbu = dbu
+        tp.tile_origin(DIE_MARGIN_UM, DIE_MARGIN_UM)
+        tp.tile_size(AREA_UM, AREA_UM)
+        tp.tile_border(BORDER_UM, BORDER_UM)
+        n = -int(-(DIE_UM - 2 * DIE_MARGIN_UM) // AREA_UM)
+        tp.tiles(n, n)
+        tp.input("metal", ly, top.cell_index(), li)
+        tp.input("cand", cand)
+        tp.input("closed", closed)
+        tp.var("clearance", um(clr_um, dbu))
+        tp.output("kept", kept)
+        tp.queue("_output(kept, cand.not_interacting(metal.sized(clearance) + closed))")
+        tp.execute(lname)
+
+        # The metal area, for the density. The pieces of the areas do not overlap, so their areas add up.
+        tp = pya.TilingProcessor()
+        tp.threads = int(os.environ.get("THREADS", "4"))
+        tp.dbu = dbu
+        tp.tile_size(AREA_UM, AREA_UM)
+        tp.input("metal", ly, top.cell_index(), li)
+        tp.output("metal_out", metal)
+        tp.queue("_output(metal_out, metal.merged)")
+        tp.execute(lname + " area")
+        metal.merged_semantics = False
+        pre_area = metal.area()
+        pre_pct = 100.0 * pre_area / die_area
         # Double-check zero overlap with keepout
         bay_hits = kept.interacting(pya.Region(keepout_box)).count()
         assert bay_hits == 0, f"ERROR: {bay_hits} fill tiles on {lname} touched Analog Bay keepout!"

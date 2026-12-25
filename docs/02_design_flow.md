@@ -115,21 +115,38 @@ The CPU has its own `cim_risc_core.sdc`. LibreLane assumes every input arrives 2
 
 The scripts write to `pnr_v2/work_v3/`. The signed-off v2 chip stays in `pnr_v2/work/`; to rerun anything on it, use the scripts and the SDC from the tag `v2-signoff`.
 
-Run the numbered scripts in order inside OpenROAD:
+One command runs everything from the RTL to the signoff gate:
+
+```bash
+cd /foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2   # physical/full_chip/pnr in this repo
+make -k -j          # or: make -n (show the steps), make layout (stop after the layout), make sta_max_ss (one step)
+```
+
+A step counts as done once its log says that it passed. After a change to the RTL or to a script, `make` repeats only the steps that depend on it. No step needs a hand repair or a name of a particular net. Steps that do not depend on each other run side by side. Each one declares how much memory it needs, and `with_memory.py` holds it back until that much is free, so all steps together stay below 10 GB (`MEMORY_GB`).
 
 | Stage | Script | Purpose |
 |---|---|---|
 | 0 | `00_synth.sh` | Yosys synthesis of the top glue logic, banned-cell list enforced |
 | 1 | `01_floorplan_pdn.tcl` | 2.6 × 2.6 mm die, macro placement, **separate AVDD/AVSS grid** for the analog bay, guard ring |
-| 2 | `02_place_cts.tcl`, `02a/b/c` | timing-driven placement, clock tree, hold fixing, DRV polish |
-| 3 | `03_route_spef.sh` + `03a*–03g` | global + detailed route, antenna repair, ECOs (sizing, well-tap, via upgrades for EM) |
+| 2a | `02a_gpl_td.tcl` | timing-driven placement. `density_limits.tcl` keeps cells out of the places where the wires get too dense |
+| 2 | `02_place_cts.tcl` | clock tree, then setup, hold and drive strengths at the slow corner |
+| 2b | `02b_hold_ff.tcl` | hold at the fast corner |
+| 2b2 | `02b2_spread.tcl` | the repairs crowd cells into a few spots; this spreads them again, so that detailed routing can finish without violations |
+| 2c | `02c_polish_drv.tcl` | slow edges and overloaded cells |
+| 3 | `03_route_spef.sh` | global routing, then timing repair **on the real routes** at both corners until neither needs a change, antenna jumpers and diodes |
+| 3b | `03b_drt_spef.tcl` | detailed routing, the last antenna diodes, fillers |
+| 3b2 | `03b2_slow_edges.sh` | a few nets come out up to a third slower than global routing predicted. This step measures every net on the finished wires, tries stronger drivers for the slow ones and reroutes only the nets it changed |
+| 3f | `03f_sliver_welltap_eco.tcl` | well taps in the narrow rows beside the macros |
+| 3g | `03g_macro_via4.tcl` | a second supply contact wherever a met5 stripe feeds a stripe of a hard macro (electromigration) |
 | 3c | `03c_rcx_spef.tcl` | OpenRCX extraction: max, min, max-with-coupling |
 | 4 | `04_sta_spef.tcl` | OpenSTA at ss-100 °C-1.60 V (setup) and ff-−40 °C-1.95 V (hold) |
-| 4b | `04b_coupling_miller.py` | 2× Miller coupling on 553 analog-boundary nets |
-| 4c | `04c_ir_em.tcl` | IR drop and EM on VPWR, VGND, AVDD, AVSS |
-| 4d | `04d_sdf_gls.sh` | SDF-annotated gate-level sim at both corners + NN inference |
-| 4e | `04_gds_merge.py`, `04e_cmp_fill.py`, `04e_magic_lvs.sh` | merge macro GDS, metal fill, DRC, extraction, LVS |
+| 4b | `04b_coupling_miller.py`, `04b_global_miller_stress.sh` | 2× Miller coupling on the analog-boundary nets, and as a stress test on every net |
+| 4c | `04c_ir_em.tcl` | IR drop and EM on VPWR, VGND, AVDD, AVSS, with every unit busy. The switching comes from a gate-level simulation (`04d_sdf_gls.sh power`), the power of the three hard macros from their own layout runs |
+| 4d | `04d_sdf_gls.sh`, `fast_sdf.c` | SDF-annotated gate-level sim at both corners + NN inference. Icarus needs more than an hour per corner just to read the delays of a flat chip; `fast_sdf.c` is a small library that brings this down to about 20 seconds |
+| 4e | `04_gds_merge.py`, `04e_cmp_fill.py`, `04e_drc_rules.py`, `04e_parse_drc.py`, `04e_magic_drc.sh`, `04e_magic_lvs.sh` | merge macro GDS, metal fill, DRC with KLayout and Magic, extraction, LVS. The KLayout rules run in five independent parts (transistor layers and four groups of wire layers), and the report makes sure that every rule was checked. Magic checks the chip in nine rows, and each row carries one planted error that must be found |
 | ✔ | `04_signoff.sh` | checks every gate G1–G8 with fresh timestamps |
+
+`03a2`, `03a3`, `03a4`, `03d`, `03e` and `03g_south_ring_via4_em_eco.tcl` are the hand repairs of the v2 chip. They name its nets and are not part of this flow.
 
 The gate summary is in [`results/signoff/04_signoff_v2.log`](../results/signoff/04_signoff_v2.log).
 

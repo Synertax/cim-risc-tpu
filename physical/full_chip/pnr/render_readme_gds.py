@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render true-GDS images of cim_soc_top_pnr (v2) for the project README.
+"""Render true-GDS images of cim_soc_top_pnr for the project README.
 
 Run inside the iic-osic-tools container:
   klayout -zz -r render_readme_gds.py
@@ -9,7 +9,7 @@ import os
 import pya
 
 ROOT = "/foss/designs/Digital/cim_risc_tpu"
-GDS = f"{ROOT}/layout/cim_soc_top/pnr_v2/work/cim_soc_top_pnr.gds"
+GDS = f"{ROOT}/layout/cim_soc_top/pnr_v2/work_v3/cim_soc_top_pnr.gds"
 LYP = "/foss/pdks/sky130A/libs.tech/klayout/tech/sky130A.lyp"
 OUT = f"{ROOT}/docs/img"
 os.makedirs(OUT, exist_ok=True)

@@ -23,6 +23,10 @@ CORE_RUN="$PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final"
 DMA_RUN="$PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final"
 SFU_RUN="$PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final"
 
+# Compiled simulations take up to 550 MB and are needed only once. On a mounted folder they would be slow to write.
+SIM_TMP=$(mktemp -d)
+trap 'rm -f "$SIM_TMP"/*; rmdir "$SIM_TMP"' EXIT
+
 prepare_iv_views() {
     # 1. Regenerate Icarus-clean OpenRAM copies strictly from $PDK (zero rtl/*.sv)
     python3 - "$PDK" "$WORK" <<'PY'
@@ -187,16 +191,23 @@ for corner in ("max_ss", "min_ff"):
 PY
 }
 
+# Icarus lists each timing check of the PDK flip-flops: their limits are zero, and it does not annotate them (STA covers
+# setup and hold). Written one by one to a mounted folder, these 45,000 lines take longer than the compilation.
+count_zero_checks() {
+    awk '/contains no simulation tick/ { n++; next } { print } END { print "GLS_ZERO_TIMING_CHECKS (covered by STA): " n + 0 }'
+}
+
 run_corner_sdf() {
     local corner="$1"       # max_ss or min_ff
     local lib_corner="$2"   # max_ss_100C_1v60 or min_ff_n40C_1v95
     local tflag="$3"        # -Tmax or -Tmin
     local sdf_top="$WORK/cim_soc_top_${corner}_iv.sdf"
     local log_out="$WORK/04d_gls_sdf_${corner}.log"
-    local vvp_out="$WORK/gls_sdf_${corner}.vvp"
+    local vvp_out="$SIM_TMP/gls_sdf_${corner}.vvp"
 
     echo "=== Running Stage 4d Full SDF GLS: corner=$corner ($lib_corner, $tflag) ==="
-    iverilog -g2012 -gspecify -ginterconnect "$tflag" \
+    # The compiler needs 5.5 GB for a minute or two, the simulation less than half of that
+    python3 "$PNR/with_memory.py" 6 iverilog -g2012 -gspecify -ginterconnect "$tflag" \
         "-DSDF_FILE=\"$sdf_top\"" \
         "-DSDF_CORE=\"$CORE_RUN/sdf/$lib_corner/cim_risc_core__${lib_corner}.sdf\"" \
         "-DSDF_DMA=\"$DMA_RUN/sdf/$lib_corner/tpu_dma_2d__${lib_corner}.sdf\"" \
@@ -212,11 +223,15 @@ run_corner_sdf() {
         "$CIM_BANK" \
         "$WORK/sky130_sram_1kbyte_1rw1r_32x256_8.v" \
         "$WORK/sky130_sram_2kbyte_1rw1r_32x512_8.v" \
-        "$PNR/04_tb_pnr_gls_v2.sv"
+        "$PNR/04_tb_pnr_gls_v2.sv" 2>&1 | count_zero_checks
 
-    vvp "$vvp_out" > "${log_out}.out" 2> "${log_out}.err"
-    cat "${log_out}.out" "${log_out}.err" > "$log_out"
-    rm -f "${log_out}.out" "${log_out}.err"
+    # Without this library, reading the delays takes more than an hour (see fast_sdf.c)
+    gcc -O2 -fno-builtin -shared -fPIC -I"$(dirname "$(realpath "$(command -v iverilog)")")/../include/iverilog" \
+        -o "$SIM_TMP/fast_sdf.so" "$PNR/fast_sdf.c"
+    local rc=0
+    python3 "$PNR/with_memory.py" 3 env LD_PRELOAD="$SIM_TMP/fast_sdf.so" vvp "$vvp_out" > "$SIM_TMP/out" 2> "$SIM_TMP/err" || rc=$?
+    cat "$SIM_TMP/out" "$SIM_TMP/err" > "$log_out"
+    (( rc == 0 )) || { echo "vvp ended with $rc" >&2; tail -n 20 "$log_out" >&2; exit "$rc"; }
 
     python3 - "$corner" "$log_out" <<'PY'
 import sys
@@ -226,6 +241,9 @@ lines = open(path).readlines()
 
 passed_lines = [ln.strip() for ln in lines if "PNR_POST_ROUTE_GLS PASSED!" in ln]
 timingcheck_ign = sum(1 for ln in lines if "TIMINGCHECK not supported" in ln)
+# Newer Icarus versions read the timing checks. They refuse those with a negative hold time as large as the setup time.
+NO_WINDOW = "nonpositive SETUPHOLD window"
+no_window = sum(1 for ln in lines if NO_WINDOW in ln)
 intermod_err = sum(1 for ln in lines if ("Could not find intermodpath" in ln or "Could not insert intermodpath" in ln))
 syntax_err = sum(1 for ln in lines if ("Syntax error" in ln or "Invalid DELAYFILE" in ln or "Invalid/malformed" in ln))
 cannot_find = sum(1 for ln in lines if "Cannot find " in ln)
@@ -235,14 +253,14 @@ unexpected = []
 for ln in lines:
     s = ln.strip()
     if any(k in s for k in ("FAIL", "ERROR", "VPI error")):
-        if ("Could not find intermodpath" in s or "Could not insert intermodpath" in s):
+        if any(k in s for k in ("Could not find intermodpath", "Could not insert intermodpath", NO_WINDOW)):
             continue
         unexpected.append(s)
 
 print(
     f"SDF_GLS_AUDIT corner={corner}: passed={len(passed_lines)} "
     f"syntax_err={syntax_err} cannot_find={cannot_find} modpath_err={modpath_err} "
-    f"intermodpath_warn={intermod_err} timingcheck_ignored={timingcheck_ign} "
+    f"intermodpath_warn={intermod_err} timingcheck_ignored={timingcheck_ign + no_window} "
     f"unexpected_err={len(unexpected)}"
 )
 if passed_lines:
@@ -264,9 +282,11 @@ PY
 
 run_func_gls() {
     local log_out="$WORK/04d_gls_func.log"
-    local vvp_out="$WORK/gls_func.vvp"
-    echo "=== Running Stage 4d Zero-RTL Functional GLS (-DFUNCTIONAL -DUNIT_DELAY=#0) ==="
-    iverilog -g2012 -DFUNCTIONAL "-DUNIT_DELAY=#0" \
+    local vvp_out="$SIM_TMP/gls_func.vvp"
+    # Flip-flops answer 0.3 ns after the clock. With no delay at all, the outputs of the CPU can change before the clock
+    # has passed the clock tree of the chip, and a flip-flop then takes the value of the next cycle.
+    echo "=== Running Stage 4d Zero-RTL Functional GLS (-DFUNCTIONAL -DUNIT_DELAY=#0.3) ==="
+    iverilog -g2012 -DFUNCTIONAL "-DUNIT_DELAY=#0.3" \
         -o "$vvp_out" \
         "$WORK/cim_soc_top_pnr.nl.v" \
         "$CORE_RUN/nl/cim_risc_core.nl.v" \
@@ -291,9 +311,9 @@ run_func_gls() {
 
 run_nn_gls() {
     local log_out="$WORK/04d_nn_gls.log"
-    local vvp_out="$WORK/nn_gls.vvp"
-    echo "=== Running Stage 4d Zero-RTL Full-Chip NN Benchmark GLS (-DFUNCTIONAL -DUNIT_DELAY=#0) ==="
-    iverilog -g2012 -DFUNCTIONAL "-DUNIT_DELAY=#0" \
+    local vvp_out="$SIM_TMP/nn_gls.vvp"
+    echo "=== Running Stage 4d Zero-RTL Full-Chip NN Benchmark GLS (-DFUNCTIONAL -DUNIT_DELAY=#0.3) ==="
+    iverilog -g2012 -DFUNCTIONAL "-DUNIT_DELAY=#0.3" \
         -o "$vvp_out" \
         "$WORK/cim_soc_top_pnr.nl.v" \
         "$CORE_RUN/nl/cim_risc_core.nl.v" \
@@ -321,7 +341,7 @@ run_nn_gls() {
 
 run_power_gls() {
     local log_out="$WORK/04d_power_gls.log"
-    local vvp_out="$WORK/power_gls.vvp"
+    local vvp_out="$SIM_TMP/power_gls.vvp"
     local vcd_out="$WORK/04d_power_load.vcd"
     echo "=== Running Stage 4d Zero-RTL Power Load GLS (0.2 ns per gate) ==="
     # Every gate gets a delay. The zero-delay models would hide the glitches of the adder trees.

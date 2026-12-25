@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # Stage 4 Unified Signoff Gate (v2 Zero-Sacrifice Full-Chip 2600 x 2600 um)
-# Verifies Stages 3f, 3g, 3c, 4a, 4b, 4c, 4d (Func, NN, max_ss & min_ff SDF),
+# Verifies Stages 3b2, 3f, 3g, 3c, 4a, 4b, 4c, 4d (Func, NN, max_ss & min_ff SDF),
 # and 4e (GDS merge, CMP fill, KLayout DRC, Magic DRC, Extraction, Netgen LVS)
 # with fresh timestamps and zero banned cells.
 # =============================================================================
@@ -83,7 +83,14 @@ assert conb_cnt > 0, "Expected sky130_fd_sc_hd__conb_1 tie cells"
 nl_sha_now = hashlib.sha256(open(nlv, "rb").read()).hexdigest()
 print(f"[G1] Netlist & Banned-Cell Gate PASSED (banned=0, one_zero=0, conb_1={conb_cnt}, nl_sha256={nl_sha_now[:12]}...)")
 
-# --- G2: Stage 3f + 3g ECO & Physical Audit ---
+# --- G2: Stages 3b2, 3f and 3g: slow nets, well taps, supply contacts ---
+log3e = open(must_exist(os.path.join(work, "03b2_slow_edges.log"))).read()
+m_rounds = re.search(r"^PNR_STAGE3B2_SLOW_EDGES PASSED after (\d+) rounds of repair!$", log3e, re.M)
+assert m_rounds, "Stage 3b2 did not pass"
+audits = re.findall(r"^EDGES_AUDIT: (.*)$", log3e, re.M)
+assert len(audits) == int(m_rounds.group(1)) and all(
+    a == "routing_errors=0 antenna_nets=0 met5_signals=0 cells_in_analog_area=0" for a in audits
+), f"Stage 3b2 left errors: {audits}"
 log3f = open(must_exist(os.path.join(work, "03f_sliver_welltap_eco.log"))).read()
 for pat in (
     r"SLIVER_TAPS_INSERTED:\s*1261\b",
@@ -97,24 +104,19 @@ for pat in (
     r"PNR_STAGE3F_SLIVER_WELLTAP_ECO PASSED!",
 ):
     assert re.search(pat, log3f), f"Stage 3f missing {pat}"
-log3g_p = os.path.join(work, "03g_south_ring_via4_em_eco.log")
+log3g_p = os.path.join(work, "03g_macro_via4.log")
 log3g = open(must_exist(log3g_p)).read()
-for pat in (
-    r"UPGRADED_SOUTH_RING_VIA4:\s*4\b",
-    r"SIGNAL_SPACING_VIOLS:\s*0\b",
-    r"TAPLESS_ROW_SEGMENTS:\s*0\b",
-    r"DRT_MET5_SIGNAL_SHAPES:\s*0\b",
-    r"BAY_CELL_OVERLAPS:\s*0\b",
-    r"UNCONNECTED_PG_CELLS:\s*0\b",
-    r"PNR_STAGE3G_VIA4_EM_ECO PASSED!",
-):
-    assert re.search(pat, log3g), f"Stage 3g missing {pat}"
+m_pairs = re.search(r"^MACRO_VIA4_PAIRS: ([1-9]\d*) .*, single: 0$", log3g, re.M)
+assert m_pairs, "Stage 3g left single contacts on the macros"
+for net in ("VPWR", "VGND", "AVDD", "AVSS"):
+    assert f"All shapes on net {net} are connected." in log3g, f"Stage 3g: supply {net} not connected everywhere"
+assert "PNR_STAGE3G_MACRO_VIA4 PASSED!" in log3g
 def_path = must_exist(os.path.join(work, "cim_soc_top_pnr.def"))
 must_exist(os.path.join(work, "03_routed.odb"))
 check_newer(def_path, os.path.join(pnr_dir, "03f_sliver_welltap_eco.tcl"))
-check_newer(def_path, os.path.join(pnr_dir, "03g_south_ring_via4_em_eco.tcl"))
-check_newer(log3g_p, os.path.join(pnr_dir, "03g_south_ring_via4_em_eco.tcl"))
-print("[G2] Stage 3f + 3g ECO Gate PASSED (taps=1261, tapless=0, via4_upg=4, sp_viols=0, ant=0, met5_sig=0)")
+check_newer(def_path, os.path.join(pnr_dir, "03g_macro_via4.tcl"))
+check_newer(log3g_p, os.path.join(pnr_dir, "03g_macro_via4.tcl"))
+print(f"[G2] Stage 3b2 + 3f + 3g Gate PASSED (repair_rounds={m_rounds.group(1)}, taps=1261, tapless=0, contact_pairs={m_pairs.group(1)}, ant=0, met5_sig=0)")
 
 # --- G3: Stage 3c 3-Corner OpenRCX ---
 for c in ("max", "min", "max_cc"):
@@ -188,6 +190,10 @@ check_newer(ir_p, os.path.join(pnr_dir, "04c_ir_em.tcl"))
 irtxt = open(ir_p).read()
 assert "SKY130A_EM_LIMITS_90C:" in irtxt, "Missing official Sky130A EM limits in 04c_ir_em.log"
 assert "PNR_STAGE4C_IR_EM PASSED!" in irtxt
+# The current must come from the simulated load of this netlist, and it must include the three hard macros
+check_newer(ir_p, os.path.join(work, "04d_power_load.vcd"))
+assert re.search(r"^SWITCHING_FROM_SIMULATION: pins=[1-9]\d+ without=\d+$", irtxt, re.M), "IR/EM did not use the simulated load"
+assert len(re.findall(r"^MACRO_POWER: u_(?:core|dma|sfu) ", irtxt, re.M)) == 3, "IR/EM lacks the power of the hard macros"
 em_utils = {}
 for net in ("VPWR", "VGND", "AVDD", "AVSS"):
     mi = re.search(rf"IR_SUMMARY net={net}\s+nodes=(\d+) nan=(\d+) min_v=[0-9.-]+ max_v=[0-9.-]+ worst_drop_v=([0-9.-]+)", irtxt)
@@ -202,7 +208,7 @@ for net in ("VPWR", "VGND", "AVDD", "AVSS"):
     em_utils[net] = float(me.group(4))
 for anet in ("AVDD", "AVSS"):
     ma = re.search(
-        rf"ANALOG_GRID_10MA net={anet}\s+load_mW=16\.0 load_mA=10\.0 worst_drop_v=([0-9.]+) pct=[0-9.]+% R_eff=([0-9.]+)_Ohm",
+        rf"ANALOG_GRID_10MA net={anet}\s+load_mW=19\.5 load_mA=10\.0 worst_drop_v=([0-9.]+) pct=[0-9.]+% R_eff=([0-9.]+)_Ohm",
         irtxt,
     )
     assert ma and 0.0 < float(ma.group(1)) < 0.080 and float(ma.group(2)) > 0.0, f"Analog 10mA IR failed on {anet}"
@@ -212,13 +218,17 @@ print(
 )
 
 # --- G7: Stage 4d Zero-RTL Func + NN + Dual-Corner SDF GLS ---
-for fn in ("04d_sdf_gls.sh", "04_tb_pnr_gls_v2.sv", "04_tb_nn_gls_v2.sv"):
+for fn in ("04d_sdf_gls.sh", "04_tb_pnr_gls_v2.sv", "04_tb_nn_gls_v2.sv", "04_tb_power_gls_v2.sv"):
     for idx, ln in enumerate(open(os.path.join(pnr_dir, fn)), 1):
         code = ln.split("#", 1)[0] if fn.endswith(".sh") else re.sub(r"//.*", "", ln)
         assert not re.search(r"rtl/\S*\.sv", code), f"RTL reference in {fn}:{idx}: {ln.strip()}"
 
 flog_p = os.path.join(work, "04d_gls_func.log")
 nlog_p = os.path.join(work, "04d_nn_gls.log")
+plog_p = os.path.join(work, "04d_power_gls.log")
+check_newer(plog_p, nlv)
+check_newer(plog_p, os.path.join(pnr_dir, "04_tb_power_gls_v2.sv"))
+assert "POWER_LOAD PASSED" in open(plog_p).read()
 check_newer(flog_p, nlv)
 check_newer(flog_p, os.path.join(pnr_dir, "04_tb_pnr_gls_v2.sv"))
 check_newer(nlog_p, nlv)
@@ -241,6 +251,7 @@ for corner in ("max_ss", "min_ff"):
         if any(k in ln for k in ("FAIL", "ERROR", "VPI error"))
         and "Could not find intermodpath" not in ln
         and "Could not insert intermodpath" not in ln
+        and "nonpositive SETUPHOLD window" not in ln  # a check that Icarus cannot do; STA covers it
     ]
     assert len(passed) == 1 and syntax_err == 0 and cannot_find == 0 and modpath_err == 0 and not unexpected, (
         f"SDF GLS audit failed for {corner}: passed={len(passed)} syn={syntax_err} cf={cannot_find} mp={modpath_err} unexp={unexpected[:3]}"
@@ -272,11 +283,9 @@ check_newer(os.path.join(work, "04e_magic_drc.log"), gds)
 assert "MAGIC_DRC_RAW_COUNT: 0" in mdlog
 assert "MAGIC_DRC_SUMMARY: non_openram=0 openram_interior=0" in mdlog
 assert "MAGIC_DRC_CHECK PASSED!" in mdlog
-must_exist(os.path.join(work, "lvs_ext", "drc_tiles.txt"))
-for tid in (0, 1, 2):
-    tlog = os.path.join(work, "lvs_ext", f"drc_tile_{tid}.log")
-    check_newer(tlog, gds)
-    assert f"TILE_DRC_DONE {tid} count=0" in open(tlog).read()
+for row in range(9):
+    check_newer(os.path.join(work, "magic_rows", f"row_{row}.rpt"), gds)
+    assert re.search(rf"Row {row}: .*planted error found", mdlog), f"Magic did not check row {row}"
 
 extlog = open(must_exist(os.path.join(work, "04e_magic_ext.log"))).read()
 extsp = os.path.join(work, "04e_magic_extracted.spice")
