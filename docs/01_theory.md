@@ -101,7 +101,7 @@ popcount(X AND W) = popcount(X) − popcount(X AND W')
 
 ## 1.7 Zero-skipping
 
-If an activation bit-plane `X_i` is all zeros, every `popcount(X_i AND W_j)` for that `i` is 0. The controller detects this before starting the plane and skips it. ReLU outputs and small activations are often sparse in their high bits, so this saves cycles at no accuracy cost. The test workload saw a **3.71×** speed-up.
+If an activation bit-plane `X_i` is all zeros, every `popcount(X_i AND W_j)` for that `i` is 0. The controller detects this before starting the plane and skips it. ReLU outputs and small activations are often sparse in their high bits, so this saves cycles at no accuracy cost. The controller looks for the next non-empty plane while the current one converts, so an empty plane costs no time. The test workload saw a **3.88×** speed-up.
 
 ## 1.8 How the CPU drives it
 
@@ -128,9 +128,9 @@ These are the "expected" column of the [expected-vs-actual tables](05_results.md
 | LSB at tt (ideal caps) | `1.8 V × 8 Cu / 208 Cu` | 69.2 mV |
 | V_CBL at k = 0 (offset) | `1.8 V × 4 / 208` | 34.6 mV |
 | Max V_CBL in WFS range (k = 8) | `1.8 × (64+4)/208` | 0.588 V |
-| Cycles per bit-plane | precharge + evaluate + 4 async SAR trials + latch → controller budget | 6 cycles |
-| Dense INT8×INT8 16×16 MVM | `64 planes × 6 cycles` + issue/drain | ≈ 384 + small overhead |
-| Raw 1-bit array throughput | `256 MAC × 2 ops / (6 × 28 ns)` | 3.05 GOPS |
+| Cycles per bit-plane | half a cycle to load the plane + half a cycle precharge + two cycles to evaluate and convert; the next plane is prepared meanwhile | 3 cycles |
+| Dense INT8×INT8 16×16 MVM | `64 planes × 3 cycles` + issue/drain | ≈ 192 + small overhead |
+| Raw 1-bit array throughput | `256 MAC × 2 ops / (3 × 28 ns)` | 6.10 GOPS |
 | Analog energy efficiency | `512 ops / E_plane(4 banks)` | depends on E_plane (SPICE) |
 | ADC accuracy requirement | comparator offset `|V_os| < ½ LSB` with ≥ 5σ margin | σ ≲ 5 mV |
 

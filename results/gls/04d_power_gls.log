@@ -1,0 +1,4 @@
+VCD info: dumpfile /foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work_v3/04d_power_load.vcd opened for output.
+POWER_LOAD window: 16 products in 176 cycles, array busy 160, DMA busy 176, vector unit busy 176, unknown pins 0
+POWER_LOAD PASSED
+/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/04_tb_power_gls_v2.sv:174: $finish called at 59878000 (1ps)

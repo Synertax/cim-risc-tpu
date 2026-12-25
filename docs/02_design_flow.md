@@ -148,7 +148,7 @@ A step counts as done once its log says that it passed. After a change to the RT
 
 `03a2`, `03a3`, `03a4`, `03d`, `03e` and `03g_south_ring_via4_em_eco.tcl` are the hand repairs of the v2 chip. They name its nets and are not part of this flow.
 
-The gate summary is in [`results/signoff/04_signoff_v2.log`](../results/signoff/04_signoff_v2.log).
+The gate summary is in [`results/signoff/04_signoff.log`](../results/signoff/04_signoff.log).
 
 ## Step 9 – Compare results with expectations
 

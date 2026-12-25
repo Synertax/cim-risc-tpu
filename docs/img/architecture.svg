@@ -83,7 +83,7 @@
   <text x="890" y="465" fill="#f5deb0" font-size="11.5" text-anchor="middle">undo weight flip · 16 × 32-bit accumulators</text>
 
   <rect x="735" y="497" width="310" height="50" rx="6" fill="#21262d" stroke="#30363d"/>
-  <text x="890" y="527" fill="#c9d1d9" font-size="12" text-anchor="middle">Results → CPU (cim.rd) → SFU / next layer</text>
+  <text x="890" y="527" fill="#c9d1d9" font-size="12" text-anchor="middle">Results → SFU / DMA (or CPU) → next layer</text>
 
   <g stroke="#d29922" stroke-width="2">
     <line x1="890" y1="162" x2="890" y2="178" marker-end="url(#a)"/>
@@ -107,6 +107,6 @@
     <text x="60" y="486">2. CPU loads 16 activations and issues cim.mac (non-blocking).</text>
     <text x="60" y="508">3. Analog banks compute 256 1-bit multiply-adds per step, in charge.</text>
     <text x="60" y="530">4. Digital logic shifts and adds 64 bit-planes into exact INT8×INT8 dot products.</text>
-    <text x="60" y="552">5. CPU reads results, applies ReLU / requantize; SFU does softmax.</text>
+    <text x="60" y="552">5. SFU and DMA fetch, rescale and pack the results; the CPU only starts them.</text>
   </g>
 </svg>

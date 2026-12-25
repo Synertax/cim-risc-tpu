@@ -83,7 +83,7 @@
     <rect x="730" y="274" width="16" height="16" fill="#0c4a8a"/><text x="756" y="287">SRAM (OpenRAM)</text>
     <text x="756" y="304" fill="#8b949e" font-size="11.5">4 KB IMEM · 4 KB DMEM · 2 KB scratchpad</text>
     <rect x="730" y="322" width="16" height="16" fill="#161b22" stroke="#8b949e"/><text x="756" y="335">Standard-cell logic</text>
-    <text x="756" y="352" fill="#8b949e" font-size="11.5">~114k cells, auto-placed &amp; routed</text>
+    <text x="756" y="352" fill="#8b949e" font-size="11.5">~116k cells, auto-placed &amp; routed</text>
 
     <text x="730" y="400" font-size="15" font-weight="700">Why this arrangement</text>
     <text x="730" y="425" font-size="12" fill="#c9d1d9">• Analog banks sit alone along the top edge,</text>

@@ -1,0 +1,5 @@
+WINDOW ana seed 950332049 products 1 cycles 195
+WINDOW ana seed -571649966 products 1 cycles 195
+WINDOW dig seed 950332049 products 32 cycles 352
+WINDOW dig seed -571649966 products 32 cycles 352
+WINDOW idle seed 950332049 products 0 cycles 194

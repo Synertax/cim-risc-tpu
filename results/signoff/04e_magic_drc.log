@@ -1,10 +1,12 @@
-MAGIC_DRC_TILES=3 (60um Y-overlap across [-10..2610] x [-10..2610])
-  Tile 0: x=[-10um..2610um] y=[-10um..893um]
-  Tile 1: x=[-10um..2610um] y=[833um..1766um]
-  Tile 2: x=[-10um..2610um] y=[1706um..2610um]
-TILE_DRC_DONE 0 count=0
-TILE_DRC_DONE 1 count=0
-TILE_DRC_DONE 2 count=0
+  Row 0: y=-10.00um..157.28um, planted error found
+  Row 1: y=157.28um..471.84um, planted error found
+  Row 2: y=471.84um..786.40um, planted error found
+  Row 3: y=786.40um..1100.96um, planted error found
+  Row 4: y=1100.96um..1415.52um, planted error found
+  Row 5: y=1415.52um..1730.08um, planted error found
+  Row 6: y=1730.08um..2044.64um, planted error found
+  Row 7: y=2044.64um..2359.20um, planted error found
+  Row 8: y=2359.20um..2610.00um, planted error found
 MAGIC_DRC_RAW_COUNT: 0
 MAGIC_DRC_SUMMARY: non_openram=0 openram_interior=0
 MAGIC_DRC_CHECK PASSED!

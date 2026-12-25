@@ -1,60 +1,60 @@
-               22698 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001011110 dout1=00000100101000000010100000100011
-               22726 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001011111 dout1=00000000010100000100010100001011
-               22754 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010011 din0=11111111111111111111101000010000 wmask0=1111
-               22754 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100000 dout1=00000100101000000010101000100011
-               22782 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100000 dout1=00000100101000000010101000100011
-               22810 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100001 dout1=00000000011000000100010100001011
-               22838 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010100 din0=00000000000000000000001000001000 wmask0=1111
-               22838 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100010 dout1=00000100101000000010110000100011
-               22866 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100010 dout1=00000100101000000010110000100011
-               22894 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100011 dout1=00000000011100000100010100001011
-               22922 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010101 din0=00000000000000000000001001011000 wmask0=1111
-               22922 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100100 dout1=00000100101000000010111000100011
-               22950 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100100 dout1=00000100101000000010111000100011
-               22978 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100101 dout1=00000000100000000100010100001011
-               23006 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010110 din0=00000000000000000000001010101000 wmask0=1111
-               23006 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100110 dout1=00000110101000000010000000100011
-               23034 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100110 dout1=00000110101000000010000000100011
-               23062 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100111 dout1=00000000100100000100010100001011
-               23090 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010111 din0=00000000000000000000001011111000 wmask0=1111
-               23090 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101000 dout1=00000110101000000010001000100011
-               23118 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101000 dout1=00000110101000000010001000100011
-               23146 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101001 dout1=00000000101000000100010100001011
-               23174 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011000 din0=11111111111111111111100101001000 wmask0=1111
-               23174 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101010 dout1=00000110101000000010010000100011
-               23202 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101010 dout1=00000110101000000010010000100011
-               23230 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101011 dout1=00000000101100000100010100001011
-               23258 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011001 din0=11111111111111111111100001011000 wmask0=1111
-               23258 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101100 dout1=00000110101000000010011000100011
-               23286 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101100 dout1=00000110101000000010011000100011
-               23314 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101101 dout1=00000000110000000100010100001011
-               23342 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011010 din0=11111111111111111111011101101000 wmask0=1111
-               23342 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101110 dout1=00000110101000000010100000100011
-               23370 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101110 dout1=00000110101000000010100000100011
-               23398 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101111 dout1=00000000110100000100010100001011
-               23426 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011011 din0=11111111111111111111011001111000 wmask0=1111
-               23426 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110000 dout1=00000110101000000010101000100011
-               23454 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110000 dout1=00000110101000000010101000100011
-               23482 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110001 dout1=00000000111000000100010100001011
-               23510 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011100 din0=00000000000000000000101100011000 wmask0=1111
-               23510 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110010 dout1=00000110101000000010110000100011
-               23538 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110010 dout1=00000110101000000010110000100011
-               23566 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110011 dout1=00000000111100000100010100001011
-               23594 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011101 din0=00000000000000000000101001111000 wmask0=1111
-               23594 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110100 dout1=00000110101000000010111000100011
-               23622 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110100 dout1=00000110101000000010111000100011
-               23650 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110101 dout1=00000000000000000000000001110011
-               23678 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011110 din0=00000000000000000000100111011000 wmask0=1111
-               23678 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110110 dout1=00000000000000000000000000010011
-               23706 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110110 dout1=00000000000000000000000000010011
-               23734 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110111 dout1=00000000000000000000000000010011
-               23762 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011111 din0=00000000000000000000100100111000 wmask0=1111
-               23762 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111000 dout1=00000000000000000000000000010011
-               23790 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
-               23818 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
-               23846 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
-               23874 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
-               23902 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
-               23930 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
-PNR_POST_ROUTE_GLS PASSED! dense=386 cyc, sparse=104 cyc (3.71x), mmio=0x00020000, total_cyc=850, forces=0, errors=0
-/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/04_tb_pnr_gls_v2.sv:302: $finish called at 23954000 (1ps)
+               44567 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001011110 dout1=00000100101000000010100000100011
+               44595 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001011111 dout1=00000000010100000100010100001011
+               44623 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100000 dout1=00000100101000000010101000100011
+               44624 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010011 din0=11111111111111111111101000010000 wmask0=1111
+               44651 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100000 dout1=00000100101000000010101000100011
+               44679 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100001 dout1=00000000011000000100010100001011
+               44707 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100010 dout1=00000100101000000010110000100011
+               44708 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010100 din0=00000000000000000000001000001000 wmask0=1111
+               44735 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100010 dout1=00000100101000000010110000100011
+               44763 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100011 dout1=00000000011100000100010100001011
+               44791 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100100 dout1=00000100101000000010111000100011
+               44792 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010101 din0=00000000000000000000001001011000 wmask0=1111
+               44819 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100100 dout1=00000100101000000010111000100011
+               44847 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100101 dout1=00000000100000000100010100001011
+               44875 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100110 dout1=00000110101000000010000000100011
+               44876 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010110 din0=00000000000000000000001010101000 wmask0=1111
+               44903 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100110 dout1=00000110101000000010000000100011
+               44931 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001100111 dout1=00000000100100000100010100001011
+               44959 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101000 dout1=00000110101000000010001000100011
+               44960 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000010111 din0=00000000000000000000001011111000 wmask0=1111
+               44987 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101000 dout1=00000110101000000010001000100011
+               45015 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101001 dout1=00000000101000000100010100001011
+               45043 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101010 dout1=00000110101000000010010000100011
+               45044 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011000 din0=11111111111111111111100101001000 wmask0=1111
+               45071 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101010 dout1=00000110101000000010010000100011
+               45099 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101011 dout1=00000000101100000100010100001011
+               45127 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101100 dout1=00000110101000000010011000100011
+               45128 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011001 din0=11111111111111111111100001011000 wmask0=1111
+               45155 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101100 dout1=00000110101000000010011000100011
+               45183 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101101 dout1=00000000110000000100010100001011
+               45211 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101110 dout1=00000110101000000010100000100011
+               45212 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011010 din0=11111111111111111111011101101000 wmask0=1111
+               45239 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101110 dout1=00000110101000000010100000100011
+               45267 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001101111 dout1=00000000110100000100010100001011
+               45295 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110000 dout1=00000110101000000010101000100011
+               45296 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011011 din0=11111111111111111111011001111000 wmask0=1111
+               45323 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110000 dout1=00000110101000000010101000100011
+               45351 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110001 dout1=00000000111000000100010100001011
+               45379 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110010 dout1=00000110101000000010110000100011
+               45380 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011100 din0=00000000000000000000101100011000 wmask0=1111
+               45407 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110010 dout1=00000110101000000010110000100011
+               45435 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110011 dout1=00000000111100000100010100001011
+               45463 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110100 dout1=00000110101000000010111000100011
+               45464 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011101 din0=00000000000000000000101001111000 wmask0=1111
+               45491 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110100 dout1=00000110101000000010111000100011
+               45519 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110101 dout1=00000000000000000000000001110011
+               45547 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110110 dout1=00000000000000000000000000010011
+               45548 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011110 din0=00000000000000000000100111011000 wmask0=1111
+               45575 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110110 dout1=00000000000000000000000000010011
+               45603 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001110111 dout1=00000000000000000000000000010011
+               45631 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111000 dout1=00000000000000000000000000010011
+               45632 Writing tb_pnr_gls_v2.u_dut.u_dmem_b0 addr0=000011111 din0=00000000000000000000100100111000 wmask0=1111
+               45659 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
+               45687 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
+               45715 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
+               45743 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
+               45771 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
+               45799 Reading tb_pnr_gls_v2.u_dut.u_imem_b0 addr1=001111001 dout1=00000000000000000000000000010011
+PNR_POST_ROUTE_GLS PASSED! dense=194 cyc, sparse=50 cyc (3.88x), mmio=0x00020000, total_cyc=1631, forces=0, errors=0
+/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/04_tb_pnr_gls_v2.sv:302: $finish called at 45822000 (1ps)

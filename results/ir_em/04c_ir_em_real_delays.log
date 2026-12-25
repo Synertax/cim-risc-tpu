@@ -1,0 +1,143 @@
+OpenROAD 26Q4-3689-gd8cef75187-dirty 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 3 thread(s).
+[INFO ORD-0030] Using 4 thread(s).
+SKY130A_EM_LIMITS_90C: met1=2.80 met2=2.80 met3=6.80 met4=6.80 met5=10.17 mA/um; via1=0.29 via2=0.48 via3=0.48 via4=2.49 mA/cut (source=sky130_fd_sc_hvl__rram__nom.tlef)
+[WARNING STA-1453] clock PRE_CIM_CLK pin u_cim_array.gen_phys_cim.u_phys_cim.u_pre_gate/X has no vcd transitions.
+Annotated 358457 pin activities.
+SWITCHING_FROM_SIMULATION: pins=358457 without=1010
+=== REPORT_POWER (min_ff, 1.95 V, 28.0 ns, all units busy, hard macros without power) ===
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential           3.0719e-03 2.4160e-04 2.6187e-07 3.3137e-03   4.2%
+Combinational        1.6657e-02 3.4401e-02 1.3527e-06 5.1059e-02  64.9%
+Clock                8.2368e-03 5.3733e-03 8.8650e-07 1.3611e-02  17.3%
+Macro                1.0630e-02 1.1987e-05 8.9968e-05 1.0732e-02  13.6%
+Pad                  0.0000e+00 0.0000e+00 0.0000e+00 0.0000e+00   0.0%
+----------------------------------------------------------------
+Total                3.8596e-02 4.0028e-02 9.3107e-05 7.8717e-02 100.0%
+                          49.0%      50.9%       0.1%
+MACRO_POWER: u_core 14.70 mW at 1.95 V
+MACRO_POWER: u_dma  4.02 mW at 1.95 V
+MACRO_POWER: u_sfu  26.27 mW at 1.95 V
+MARKED_IN_RAM_OBS_EXCEPT_PG: 1
+INDEXED_PDN_EM_GEOM: via_boxes=66031 unique_via_keys=65982
+
+=== ANALYZE_POWER_GRID net=VPWR nominal=1.95V ===
+[INFO PSM-0040] All shapes on net VPWR are connected.
+########## IR report #################
+Net              : VPWR
+Corner           : default
+Total power      : 1.24e-01 W
+Supply voltage   : 1.95e+00 V
+Worstcase voltage: 1.94e+00 V
+Average voltage  : 1.94e+00 V
+Average IR drop  : 7.52e-03 V
+Worstcase IR drop: 1.23e-02 V
+Percentage drop  : 0.63 %
+######################################
+########## EM analysis ###############
+Net                : VPWR
+Corner             : default
+Maximum current    : 4.15e-03 A
+Average current    : 2.40e-05 A
+Number of resistors: 274858
+######################################
+IR_SUMMARY net=VPWR nodes=471082 nan=0 min_v=1.937707 max_v=1.950000 worst_drop_v=0.012293 pct=0.630%
+EM_LAYER net=VPWR layer=met1 segs=221950 max_i_mA=  0.0887 worst_util_i_mA=  0.0887 limit_mA= 1.3440 max_util_pct=  6.60% viols=  0 worst=(2547.48,1789.76)-(2550.47,1789.76)
+EM_LAYER net=VPWR layer=met4 segs= 10779 max_i_mA=  4.1460 worst_util_i_mA=  4.1460 limit_mA=10.8800 max_util_pct= 38.11% viols=  0 worst=(81.64,1890.20)-(81.64,1902.64)
+EM_LAYER net=VPWR layer=met5 segs=  9196 max_i_mA=  3.6420 worst_util_i_mA=  3.6420 limit_mA=16.2720 max_util_pct= 22.38% viols=  0 worst=(40.82,1119.40)-(50.82,1119.40)
+EM_LAYER net=VPWR layer=via1 segs= 10574 max_i_mA=  0.0887 worst_util_i_mA=  0.0887 limit_mA= 1.4500 max_util_pct=  6.12% viols=  0 worst=(2553.46,1789.76)-(2553.46,1789.76)
+EM_LAYER net=VPWR layer=via2 segs= 10574 max_i_mA=  0.0887 worst_util_i_mA=  0.0887 limit_mA= 1.9200 max_util_pct=  4.62% viols=  0 worst=(2553.46,1789.76)-(2553.46,1789.76)
+EM_LAYER net=VPWR layer=via3 segs= 10574 max_i_mA=  0.0887 worst_util_i_mA=  0.0887 limit_mA= 1.9200 max_util_pct=  4.62% viols=  0 worst=(2553.46,1789.76)-(2553.46,1789.76)
+EM_LAYER net=VPWR layer=via4 segs=  1211 max_i_mA=  3.3240 worst_util_i_mA=  3.3240 limit_mA= 4.9800 max_util_pct= 66.75% viols=  0 worst=(27.42,1119.40)-(27.42,1119.40)
+EM_SUMMARY net=VPWR segs=274858 nan=0 viols=0 max_abs_current_A=4.146000e-03 max_util_pct=66.75% unmatched_vias=357
+
+=== ANALYZE_POWER_GRID net=VGND nominal=0.00V ===
+[INFO PSM-0040] All shapes on net VGND are connected.
+########## IR report #################
+Net              : VGND
+Corner           : default
+Total power      : 1.24e-01 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 1.26e-02 V
+Average voltage  : 7.50e-03 V
+Average IR drop  : 7.50e-03 V
+Worstcase IR drop: 1.26e-02 V
+Percentage drop  : 0.65 %
+######################################
+########## EM analysis ###############
+Net                : VGND
+Corner             : default
+Maximum current    : 4.18e-03 A
+Average current    : 2.42e-05 A
+Number of resistors: 275663
+######################################
+IR_SUMMARY net=VGND nodes=471082 nan=0 min_v=0.000000 max_v=0.012636 worst_drop_v=0.012636 pct=0.648%
+EM_LAYER net=VGND layer=met1 segs=222692 max_i_mA=  0.0907 worst_util_i_mA=  0.0907 limit_mA= 1.3440 max_util_pct=  6.75% viols=  0 worst=(2547.48,1787.04)-(2550.47,1787.04)
+EM_LAYER net=VGND layer=met4 segs= 10782 max_i_mA=  4.1800 worst_util_i_mA=  4.1800 limit_mA=10.8800 max_util_pct= 38.42% viols=  0 worst=(84.94,1115.00)-(84.94,1139.68)
+EM_LAYER net=VGND layer=met5 segs=  9175 max_i_mA=  3.9030 worst_util_i_mA=  3.9030 limit_mA=16.2720 max_util_pct= 23.99% viols=  0 worst=(45.82,1115.80)-(55.82,1115.80)
+EM_LAYER net=VGND layer=via1 segs= 10607 max_i_mA=  0.0907 worst_util_i_mA=  0.0907 limit_mA= 1.4500 max_util_pct=  6.25% viols=  0 worst=(2557.14,1787.04)-(2557.14,1787.04)
+EM_LAYER net=VGND layer=via2 segs= 10607 max_i_mA=  0.0907 worst_util_i_mA=  0.0907 limit_mA= 1.9200 max_util_pct=  4.72% viols=  0 worst=(2557.14,1787.04)-(2557.14,1787.04)
+EM_LAYER net=VGND layer=via3 segs= 10607 max_i_mA=  0.0907 worst_util_i_mA=  0.0907 limit_mA= 1.9200 max_util_pct=  4.72% viols=  0 worst=(2557.14,1787.04)-(2557.14,1787.04)
+EM_LAYER net=VGND layer=via4 segs=  1193 max_i_mA=  3.3430 worst_util_i_mA=  3.3430 limit_mA= 4.9800 max_util_pct= 67.13% viols=  0 worst=(32.42,1115.80)-(32.42,1115.80)
+EM_SUMMARY net=VGND segs=275663 nan=0 viols=0 max_abs_current_A=4.180000e-03 max_util_pct=67.13% unmatched_vias=350
+ANALOG_PEAK_LOAD_APPLIED: banks=4 power_per_bank=4.875mW total_power=19.5mW total_current=10.0mA
+
+=== ANALYZE_POWER_GRID net=AVDD nominal=1.95V ===
+[INFO PSM-0040] All shapes on net AVDD are connected.
+########## IR report #################
+Net              : AVDD
+Corner           : default
+Total power      : 1.95e-02 W
+Supply voltage   : 1.95e+00 V
+Worstcase voltage: 1.95e+00 V
+Average voltage  : 1.95e+00 V
+Average IR drop  : 2.42e-04 V
+Worstcase IR drop: 8.08e-04 V
+Percentage drop  : 0.04 %
+######################################
+########## EM analysis ###############
+Net                : AVDD
+Corner             : default
+Maximum current    : 1.77e-03 A
+Average current    : 1.11e-04 A
+Number of resistors: 895
+######################################
+IR_SUMMARY net=AVDD nodes=4 nan=0 min_v=1.949192 max_v=1.949343 worst_drop_v=0.000808 pct=0.041%
+EM_LAYER net=AVDD layer=met4 segs=    15 max_i_mA=  0.0000 worst_util_i_mA=  0.0000 limit_mA=27.2000 max_util_pct=  0.00% viols=  0 worst=(1816.45,2412.06)-(1816.45,2441.00)
+EM_LAYER net=AVDD layer=met5 segs=   860 max_i_mA=  1.2250 worst_util_i_mA=  1.2250 limit_mA=32.5440 max_util_pct=  3.76% viols=  0 worst=(1836.54,2425.46)-(1836.54,2435.46)
+EM_LAYER net=AVDD layer=via4 segs=    20 max_i_mA=  1.7660 worst_util_i_mA=  0.6043 limit_mA= 2.4900 max_util_pct= 24.27% viols=  0 worst=(2346.00,2441.00)-(2341.11,2444.36)
+EM_SUMMARY net=AVDD segs=895 nan=0 viols=0 max_abs_current_A=1.766000e-03 max_util_pct=24.27% unmatched_vias=1
+ANALOG_GRID_10MA net=AVDD load_mW=19.5 load_mA=10.0 worst_drop_v=0.000808 pct=0.041% R_eff=0.0808_Ohm
+
+=== ANALYZE_POWER_GRID net=AVSS nominal=0.00V ===
+[INFO PSM-0040] All shapes on net AVSS are connected.
+########## IR report #################
+Net              : AVSS
+Corner           : default
+Total power      : 1.95e-02 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 5.15e-03 V
+Average voltage  : 8.21e-04 V
+Average IR drop  : 8.21e-04 V
+Worstcase IR drop: 5.15e-03 V
+Percentage drop  : 0.26 %
+######################################
+########## EM analysis ###############
+Net                : AVSS
+Corner             : default
+Maximum current    : 2.56e-03 A
+Average current    : 4.12e-04 A
+Number of resistors: 654
+######################################
+IR_SUMMARY net=AVSS nodes=4 nan=0 min_v=0.004901 max_v=0.005150 worst_drop_v=0.005150 pct=0.264%
+EM_LAYER net=AVSS layer=met4 segs=    15 max_i_mA=  0.0000 worst_util_i_mA=  0.0000 limit_mA=27.2000 max_util_pct=  0.00% viols=  0 worst=(1804.45,2406.96)-(1804.45,2441.00)
+EM_LAYER net=AVSS layer=met5 segs=   624 max_i_mA=  1.3040 worst_util_i_mA=  1.3040 limit_mA=32.5440 max_util_pct=  4.01% viols=  0 worst=(533.00,2406.96)-(543.00,2406.96)
+EM_LAYER net=AVSS layer=via4 segs=    15 max_i_mA=  2.5630 worst_util_i_mA=  2.5630 limit_mA= 9.9600 max_util_pct= 25.73% viols=  0 worst=(1804.45,2406.96)-(1803.00,2406.96)
+EM_SUMMARY net=AVSS segs=654 nan=0 viols=0 max_abs_current_A=2.563000e-03 max_util_pct=25.73% unmatched_vias=0
+ANALOG_GRID_10MA net=AVSS load_mW=19.5 load_mA=10.0 worst_drop_v=0.005150 pct=0.264% R_eff=0.5150_Ohm
+PNR_STAGE4C_IR_EM PASSED!

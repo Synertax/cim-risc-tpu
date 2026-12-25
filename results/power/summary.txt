@@ -1,0 +1,5 @@
+idle1  total   27.13 mW  logic    2.54  clock  11.71  flops  2.13  macros  10.75
+ana1   total   37.89 mW  logic   11.07  clock  11.75  flops  2.34  macros  12.72
+ana2   total   37.74 mW  logic   10.90  clock  11.75  flops  2.36  macros  12.72
+dig1   total  116.00 mW  logic   90.35  clock  11.69  flops  3.21  macros  10.74
+dig2   total  121.18 mW  logic   95.51  clock  11.69  flops  3.23  macros  10.74

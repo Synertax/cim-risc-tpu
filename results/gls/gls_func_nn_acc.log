@@ -4,23 +4,23 @@
 Execution Mode                     | Top-1 Acc   | FP32 Agree | Logit RMSE | CosSim  | SQNR    
 ----------------------------------------------------------------------------------------
 FP32 Golden Reference              | 16/16 (100.0%) |  100.0%   |     0.0000 |  1.0000 |      inf
-RTL Exact INT8 CIM                 | 16/16 (100.0%) |  100.0%   |     1.3180 |  0.9685 |   6.3 dB
-RTL 5b WFS pMOS SAR + ZeroSkip     | 16/16 (100.0%) |  100.0%   |     1.3180 |  0.9685 |   6.3 dB
-RTL 6b SAR (1b-SRAM+1C Cal)        | 16/16 (100.0%) |  100.0%   |     1.3661 |  0.9512 |   6.0 dB
-RTL 10b SAR (Lumped Cal)           | 16/16 (100.0%) |  100.0%   |     1.3213 |  0.9676 |   6.3 dB
+RTL Exact INT8 CIM                 | 16/16 (100.0%) |  100.0%   |     0.0350 |  0.9999 |  37.9 dB
+RTL 5b WFS pMOS SAR + ZeroSkip     | 16/16 (100.0%) |  100.0%   |     0.0350 |  0.9999 |  37.9 dB
+RTL 6b SAR (1b-SRAM+1C Cal)        | 16/16 (100.0%) |  100.0%   |     0.8375 |  0.9574 |  10.3 dB
+RTL 10b SAR (Lumped Cal)           | 16/16 (100.0%) |  100.0%   |     0.1067 |  0.9993 |  28.2 dB
 
-Sample 0 Softmax (SFU vs FP32): true=H-Bars, FP32 P[true]=0.9963, RTL SFU P[true]=0.8438, mean abs prob err=0.0381
+Sample 0 Softmax (SFU vs FP32): true=H-Bars, FP32 P[true]=0.9963, RTL SFU P[true]=0.9962, mean abs prob err=0.0000
 
 Sample-by-sample predictions (first 8 / hardest noisy rep):
  S True     | FP32     Exact    WFS5b    SAR6     SAR10    | FP_Logit   Ex_Log   W5_Log
- 1 H-Bars   | H-Bars   H-Bars   H-Bars   H-Bars   H-Bars   |     6.75     3.10     3.10
- 3 V-Bars   | V-Bars   V-Bars   V-Bars   V-Bars   V-Bars   |     6.45     3.45     3.45
- 5 Cross    | Cross    Cross    Cross    Cross    Cross    |     6.74     3.19     3.19
- 7 Box      | Box      Box      Box      Box      Box      |     7.02     3.67     3.67
- 9 Diag-/   | Diag-/   Diag-/   Diag-/   Diag-/   Diag-/   |     6.97     3.54     3.54
-11 Diag-\   | Diag-\   Diag-\   Diag-\   Diag-\   Diag-\   |     7.24     4.77     4.77
-13 Corners  | Corners  Corners  Corners  Corners  Corners  |     7.35     3.18     3.18
-15 Checker  | Checker  Checker  Checker  Checker  Checker  |     6.43     3.54     3.54
+ 1 H-Bars   | H-Bars   H-Bars   H-Bars   H-Bars   H-Bars   |     6.75     6.76     6.76
+ 3 V-Bars   | V-Bars   V-Bars   V-Bars   V-Bars   V-Bars   |     6.45     6.47     6.47
+ 5 Cross    | Cross    Cross    Cross    Cross    Cross    |     6.74     6.71     6.71
+ 7 Box      | Box      Box      Box      Box      Box      |     7.02     6.99     6.99
+ 9 Diag-/   | Diag-/   Diag-/   Diag-/   Diag-/   Diag-/   |     6.97     6.98     6.98
+11 Diag-\   | Diag-\   Diag-\   Diag-\   Diag-\   Diag-\   |     7.24     7.31     7.31
+13 Corners  | Corners  Corners  Corners  Corners  Corners  |     7.35     7.35     7.35
+15 Checker  | Checker  Checker  Checker  Checker  Checker  |     6.43     6.42     6.42
 
 ====================================================================================
 2. PRELOADED-WEIGHT PERFORMANCE & ENERGY COMPARISON (2-Layer 16x16 MLP, 1024 Ops/Inf)

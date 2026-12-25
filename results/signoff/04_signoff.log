@@ -1,0 +1,11 @@
+[G1] Netlist & Banned-Cell Gate PASSED (banned=0, one_zero=0, conb_1=717, nl_sha256=37303365a97c...)
+[G2] Stage 3b2 + 3f + 3g Gate PASSED (repair_rounds=1, taps=1261, tapless=0, contact_pairs=116, ant=0, met5_sig=0)
+[G3] Stage 3c 3-Corner OpenRCX Gate PASSED (max, min, max_cc fresh)
+[G4] Stage 4a max_ss STA PASSED (setup=+1.2827ns, hold=+0.1309ns, real_slew_v=0, cap/fan/mpw=0)
+[G4] Stage 4a min_ff STA PASSED (setup=+9.6217ns, hold=+0.1556ns, real_slew_v=0, cap/fan/mpw=0)
+[G5] Stage 4b 2x Miller Coupling Gate PASSED (audited=552, analog_miller2x_setup=+1.2336ns, analog_miller2x_hold=+0.1257ns; global_stress_info: 2x_setup=-2.7455ns, 0x_maxcc_hold=+0.1105ns, 0x_min_hold=+0.1033ns)
+[G6] Stage 4c 4-Domain IR/EM Gate PASSED (nan=0, viols=0, max_em_util: VPWR=90.40%, VGND=97.91%, AVDD=24.27%, AVSS=25.73%)
+[G7] Stage 4d Zero-RTL Func, NN, & Dual-Corner SDF GLS PASSED (max_ss & min_ff fresh, 0 errors)
+[G8] Stage 4e GDS, CMP Fill, KLayout DRC=0, Magic DRC=0, Magic Ext (139 pins), & Netgen LVS PASSED
+PNR_V2_FULL_SIGNOFF PASSED!
+MEMORY: waited 0 s, ran 4 s, largest process 91 MB, reserved 1 GB

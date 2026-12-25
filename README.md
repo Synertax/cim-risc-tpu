@@ -32,6 +32,7 @@ A small AI accelerator designed from **transistors and RTL all the way to signed
 | **Process** | SkyWater SKY130A (130 nm), 1.8 V |
 | **Die** | 2.6 mm × 2.6 mm = 6.76 mm² |
 | **Clock** | 35.7 MHz signed off (28 ns) · 37.4 MHz max at the slow corner |
+| **Speed** | dense INT8 16 × 16 product: 194 cycles analog, 10 cycles exact digital · 66.9 k / 116.8 k inferences/s on the demo network |
 | **CPU** | RV32I, 5-stage pipeline, + 7 custom CIM instructions |
 | **AI engine** | 16 × 16 charge-domain analog CIM, 4 custom analog macros, 4-bit SAR ADC per column |
 | **Precision** | INT8 × INT8 (also INT4 mixes), **bit-exact** vs. digital |
@@ -68,14 +69,14 @@ Full explanation: [Theory](docs/01_theory.md).
 |---|---|---|
 | ADC code = k, all corners, schematic + post-layout | 100 % | ✅ 100 % (48/48 bank, 336/336 Monte Carlo) |
 | Comparator offset margin to ½ LSB | ≥ 5 σ | ✅ 5.6 – 6.9 σ |
-| Dense INT8 16×16 MVM | ≈ 384 cycles | ✅ 386 cycles |
-| Zero-skip speed-up | > 1× | ✅ 3.71× |
+| Dense INT8 16×16 MVM, analog | ≈ 192 cycles | ✅ 194 cycles |
+| Zero-skip speed-up | > 1× | ✅ 3.88× |
 | NN top-1 vs FP32 | 16/16 | ✅ 16/16 |
-| Setup / hold slack @ 28 ns | ≥ 0 | ✅ +1.227 ns / +0.143 ns |
-| IR drop (digital) | < 5 % | ✅ 1.46 % |
-| 2× coupling on *every* net | info | ⚠️ −2.9 ns (open item) |
+| Setup / hold slack @ 28 ns | ≥ 0 | ✅ +1.283 ns / +0.131 ns |
+| IR drop (digital), every unit busy | < 5 % | ✅ 1.20 % |
+| 2× coupling on *every* net | info | ⚠️ −2.7 ns (open item) |
 
-All 18 checks, with sources and explanations of every difference: [Results](docs/05_results.md).
+All 18 checks, with sources and explanations of every difference: [Results](docs/05_results.md). This is the v3 chip; [what changed since v2](docs/05_results.md#59-what-changed-since-v2).
 
 ## Repository layout
 
@@ -126,10 +127,11 @@ Analog and physical flows need the [IIC-OSIC-TOOLS](https://github.com/iic-jku/I
 ## Known limitations
 
 - **Not fabricated**; no pad ring.
-- **Small array:** at 16×16 the CPU, SRAMs, DMA and SFU dominate area and power. The analog core reaches 4.4 TOPS/W, but whole-chip efficiency is 0.3–2.2 GOPS/W. Scaling to 64×64+ is the next step.
-- **Digital power is a vectorless estimate** (10 % activity).
+- **Small array:** at 16×16 the CPU, SRAMs, DMA and SFU dominate area and power. The analog core reaches 4.4 TOPS/W, but a dense INT8 product at chip level reaches 1.2 GOPS/W on the analog array and 10.6 GOPS/W on the exact digital path. The digital path is also the faster one at this size.
+- **Power is simulated, not measured.**
 - **OpenRAM timing models** are typical-corner only.
-- **Global 2× crosstalk stress** fails by 2.9 ns (realistic analog-boundary stress passes).
+- **Analog energy is about 14 % too low** in the analog tables: the extraction used a Magic version that underestimates coupling. Corrected: about 3.1 TOPS/W at the typical corner, all codes still exact ([details](docs/05_results.md#58-where-actual-differs-from-expected-and-why)).
+- **Global 2× crosstalk stress** fails by 2.7 ns (realistic analog-boundary stress passes).
 
 ## License
 

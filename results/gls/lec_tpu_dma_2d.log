@@ -1,28 +1,38 @@
-[2026-12-02 14:35:38.488] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2196] KEPLER FORMAL: Run.
-[2026-12-02 14:35:38.489] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2229] Input format: VERILOG
-[2026-12-02 14:35:38.489] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:729] Netlist 1: /foss/designs/Digital/cim_risc_tpu/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/06-yosys-synthesis/tpu_dma_2d.nl.v
-[2026-12-02 14:35:38.490] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:729] Netlist 2: /tmp/tpu_dma_2d_nophys.nl.v
-[2026-12-02 14:35:38.490] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2436] Solver: KISSAT
-[2026-12-02 14:35:38.491] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2437] Verification: lec
-[2026-12-02 14:35:38.491] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2455] Compact mode: disabled
-[2026-12-02 14:35:38.491] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2456] Skipped PO reports: disabled
-[2026-12-02 14:35:38.492] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2458] Library: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-[2026-12-02 14:35:38.493] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2682] Loading library file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-2026-12-02 14:35:38,579 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__dlclkp_1 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,579 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__dlclkp_2 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,579 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__dlclkp_4 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,583 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__sdlclkp_1 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,583 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__sdlclkp_2 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,584 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__sdlclkp_4 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,586 [naja] [info] Parsing verilog file(s) for design 1
-2026-12-02 14:35:38,644 [naja] [info] Found top design: tpu_dma_2d
-2026-12-02 14:35:38,645 [naja] [info] Loading library file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-2026-12-02 14:35:38,721 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__dlclkp_1 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,721 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__dlclkp_2 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,721 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__dlclkp_4 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,725 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__sdlclkp_1 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,725 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__sdlclkp_2 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,726 [naja] [warning] In SNLLibertyConstructor, cell sky130_fd_sc_hd__sdlclkp_4 from /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
-2026-12-02 14:35:38,728 [naja] [info] Parsing verilog file(s) for design 2
-2026-12-02 14:35:38,775 [naja] [info] Found top design: tpu_dma_2d
-2026-12-02 14:35:38,829 [naja] [info] No difference was found.
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2531] KEPLER FORMAL: Run.
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2604] Input format: VERILOG
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:808] Netlist 1: layout/tpu_dma_2d/runs/sky130_dma_v4_openram/06-yosys-synthesis/tpu_dma_2d.nl.v
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:808] Netlist 2: /tmp/tmp.n6l2ugwb8d/tpu_dma_2d_nophys.nl.v
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2897] Solver: KISSAT
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2898] Verification: lec
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2942] Compact mode: disabled
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2943] Skipped PO reports: disabled
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2944] SEC latch abstraction: enabled
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2945] SEC data-enabled latch model: enabled
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2947] Library: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+[2026-12-25 05:52:04.555] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3366] Loading library file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_1 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_1 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_2 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_2 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_1 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_1 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_2 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_2 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_4 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,659 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_4 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,660 [naja] [info] Parsing verilog file(s) for design 1
+2026-12-25 05:52:04,701 [naja] [info] Found top design: tpu_dma_2d
+2026-12-25 05:52:04,701 [naja] [info] Loading library file: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_1 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_1 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_2 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxbp_2 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_1 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_1 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_2 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_2 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_4 cannot read test_cell next_state: Scalar term `IQ` referenced at character 11 was not found in the cell interface.
+2026-12-25 05:52:04,802 [naja] [warning] Liberty cell sky130_fd_sc_hd__sedfxtp_4 pin SCE next_state is not a checkable scan mux; active level is NA.
+2026-12-25 05:52:04,803 [naja] [info] Parsing verilog file(s) for design 2
+2026-12-25 05:52:04,852 [naja] [info] Found top design: tpu_dma_2d
+2026-12-25 05:52:04,911 [naja] [info] No difference was found.

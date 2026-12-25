@@ -1,15 +1,15 @@
 
 =========== STA @ 28.0 ns (IO budget 5.6 ns in/out) ===========
 macro          corner              setup_WNS  setup_TNS   s_vios   hold_WNS   h_vios   slew    cap
-cim_risc_core  nom_tt_025C_1v80      10.4644     0.0000        0     0.3052        0      0      0
-cim_risc_core  nom_ss_100C_1v60       3.4128     0.0000        0     0.8729        0    477      0
-cim_risc_core  nom_ff_n40C_1v95      12.3948     0.0000        0     0.1067        0      0      0
-cim_risc_core  min_tt_025C_1v80      10.6237     0.0000        0     0.3016        0      0      0
-cim_risc_core  min_ss_100C_1v60       4.0804     0.0000        0     0.8689        0    290      0
-cim_risc_core  min_ff_n40C_1v95      12.5013     0.0000        0     0.1050        0      0      0
-cim_risc_core  max_tt_025C_1v80      10.2771     0.0000        0     0.3084        0      3      0
-cim_risc_core  max_ss_100C_1v60       2.8438     0.0000        0     0.8766        0    727      0
-cim_risc_core  max_ff_n40C_1v95      12.2697     0.0000        0     0.1083        0      0      0
+cim_risc_core  nom_tt_025C_1v80       4.3458     0.0000        0     0.3125        0      3      0
+cim_risc_core  nom_ss_100C_1v60       2.8538     0.0000        0     0.8797        0    198      0
+cim_risc_core  nom_ff_n40C_1v95       4.4043     0.0000        0     0.1041        0      0      0
+cim_risc_core  min_tt_025C_1v80       4.3287     0.0000        0     0.3100        0      0      0
+cim_risc_core  min_ss_100C_1v60       3.5520     0.0000        0     0.8753        0    139      0
+cim_risc_core  min_ff_n40C_1v95       4.3908     0.0000        0     0.1026        0      0      0
+cim_risc_core  max_tt_025C_1v80       4.3827     0.0000        0     0.3147        0     11      0
+cim_risc_core  max_ss_100C_1v60       2.2252     0.0000        0     0.8833        0    303      0
+cim_risc_core  max_ff_n40C_1v95       4.4319     0.0000        0     0.1045        0      0      0
 tpu_dma_2d     nom_tt_025C_1v80      11.5610     0.0000        0     0.3120        0      0      0
 tpu_dma_2d     nom_ss_100C_1v60       6.6478     0.0000        0     0.8638        0    208      0
 tpu_dma_2d     nom_ff_n40C_1v95      13.1776     0.0000        0     0.1091        0      0      0

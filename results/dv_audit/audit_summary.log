@@ -1,17 +1,17 @@
 cocotb:random_isa_vs_iss                         PASS
-equiv_rtl_vs_src:cim_risc_core                   PASS (1712/1840 + regfile cut)
+equiv_rtl_vs_src:cim_risc_core                   PASS (1752/1880 + regfile cut)
 equiv_rtl_vs_src:regfile                         PASS (1088 points)
 eqy_rtl_vs_src:tpu_dma_2d                        PASS (159 partitions)
-eqy_rtl_vs_src:tpu_sfu                           PASS (581 partitions)
+eqy_rtl_vs_src:tpu_sfu                           PASS (645 partitions)
 formal_sby:hazard_unit                           PASS
 gls0_cim                                         PASS
-gls0_nn                                          FAIL (see /foss/designs/Digital/cim_risc_tpu/layout/post_layout_dv/logs/audit_gls0_nn.log)
+gls0_nn                                          PASS
 gls0_nn_bit_exact                                PASS
 gls0_tpu                                         PASS
 gls_top_sync                                     PASS
-latch_cells:sky130_core_v8_openram               PASS (0)
+latch_cells:sky130_core_v9_byte_enable           PASS (0)
 latch_cells:sky130_dma_v4_openram                PASS (0)
-latch_cells:sky130_sfu_v9_openram                PASS (0)
+latch_cells:sky130_sfu_v10_openram               PASS (0)
 lec:cim_risc_core                                PASS
 lec:tpu_dma_2d                                   PASS
 lec:tpu_sfu                                      PASS
@@ -21,9 +21,15 @@ rtl_cim                                          PASS
 rtl_nn                                           PASS
 rtl_nn_golden                                    PASS
 rtl_tpu                                          PASS
+sdf_cim_max_ss_100C_1v60_28.0ns                  PASS (intermodpath_warn=1, timingcheck_ignored=0, neg_hold_as_zero=6087)
+sdf_cim_min_ff_n40C_1v95_28.0ns                  PASS (intermodpath_warn=1, timingcheck_ignored=0, neg_hold_as_zero=6090)
+sdf_cim_nom_tt_025C_1v80_28.0ns                  PASS (intermodpath_warn=1, timingcheck_ignored=0, neg_hold_as_zero=6090)
+sdf_tpu_max_ss_100C_1v60_28.0ns                  PASS (intermodpath_warn=1, timingcheck_ignored=0, neg_hold_as_zero=6087)
+sdf_tpu_min_ff_n40C_1v95_28.0ns                  PASS (intermodpath_warn=1, timingcheck_ignored=0, neg_hold_as_zero=6090)
+sdf_tpu_nom_tt_025C_1v80_28.0ns                  PASS (intermodpath_warn=1, timingcheck_ignored=0, neg_hold_as_zero=6090)
 signoff_phys:cim_risc_core                       PASS (0 DRC/LVS/XOR/ant/disconn)
 signoff_phys:tpu_dma_2d                          PASS (0 DRC/LVS/XOR/ant/disconn)
 signoff_phys:tpu_sfu                             PASS (0 DRC/LVS/XOR/ant/disconn)
-signoff_timing_drv:cim_risc_core                 PASS (9/9, setup>=2.844ns, hold>=0.105ns, slew=1.250ns<=1.50ns, 0 cap)
+signoff_timing_drv:cim_risc_core                 PASS (9/9, setup>=2.225ns, hold>=0.103ns, slew=1.290ns<=1.50ns, 0 cap)
 signoff_timing_drv:tpu_dma_2d                    PASS (9/9, setup>=6.412ns, hold>=0.107ns, slew=1.100ns<=1.50ns, 0 cap)
-signoff_timing_drv:tpu_sfu                       PASS (9/9, setup>=2.360ns, hold>=0.107ns, slew=1.310ns<=1.50ns, 0 cap)
+signoff_timing_drv:tpu_sfu                       PASS (9/9, setup>=3.893ns, hold>=0.158ns, slew=0.840ns<=1.50ns, 0 cap)
