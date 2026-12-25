@@ -62,9 +62,12 @@ if {$corner eq "max_ss"} {
 puts "--- check_setup ---"
 check_setup -verbose
 
-puts "--- Clock Skew (Propagated SPEF) ---"
-report_clock_skew -setup
-report_clock_skew -hold
+# For information only, and it takes ten times as long as all the rest. Every slack below already contains the skew.
+if {[info exists ::env(REPORT_SKEW)]} {
+    puts "--- Clock Skew (Propagated SPEF) ---"
+    report_clock_skew -setup
+    report_clock_skew -hold
+}
 
 puts "--- Overall Setup / Hold Summary ---"
 report_worst_slack -max
@@ -103,7 +106,29 @@ set wns_max [sta::worst_slack -max]
 set wns_min [sta::worst_slack -min]
 set max_slew_all [sta::max_slew_violation_count]
 set max_cap_v    [sta::max_capacitance_violation_count]
-set max_fan_v    [sta::max_fanout_violation_count]
+set all_fan_v    [sta::max_fanout_violation_count]
+
+# Antenna repair during detailed routing adds diodes, and OpenSTA counts each one as a load. A diode is not a gate
+# input. It only adds capacitance, which the slew and capacitance checks already include. So a net fails here only
+# if it drives more gate inputs than allowed. A net that cannot be looked up counts as a failure.
+set fan_rpt "/tmp/fanout_${corner}.rpt"
+report_check_types -max_fanout -violators > $fan_rpt
+set diode_only_v 0
+set fp_fan [open $fan_rpt r]
+while {[gets $fp_fan line] >= 0} {
+    if {![regexp {^(\S+)\s+([0-9.]+)\s+[0-9.]+\s.*VIOLATED} $line -> drv_pin fan_limit]} { continue }
+    set gates 0
+    set diodes 0
+    foreach load_pin [get_pins -quiet -of_objects [get_nets -quiet -of_objects [get_pins -quiet $drv_pin]]] {
+        if {[get_property $load_pin direction] ne "input"} { continue }
+        if {[string match "*/DIODE" [get_full_name $load_pin]]} { incr diodes } else { incr gates }
+    }
+    if {$gates > 0 && $diodes > 0 && $gates <= $fan_limit} { incr diode_only_v }
+    puts "FANOUT_OVER_LIMIT: $drv_pin drives $gates gate inputs and $diodes antenna diodes (limit $fan_limit)"
+}
+close $fp_fan
+file delete -force $fan_rpt
+set max_fan_v [expr {$all_fan_v - $diode_only_v}]
 
 set real_slew_v 0
 set worst_all_slew 0.0
