@@ -107,9 +107,11 @@ if {$reuse_drt} {
 }
 
 # 2. Automated Post-DRT 0-Antenna Closure Loop (strictly BEFORE filler_placement!)
+#    Adding diodes moves wires, and some of the moved wires break the rule themselves. Each round leaves about a tenth
+#    to a third of the nets. The state is saved after each round, and REUSE_DRT_RAW=1 continues from there.
 set ant_v [check_antennas -report_file $WORK/antenna.rpt]
 puts "POST_DRT_ANTENNA_INITIAL: violating_nets=$ant_v"
-for {set aiter 1} {$aiter <= 5 && $ant_v > 0} {incr aiter} {
+for {set aiter 1} {$aiter <= 10 && $ant_v > 0} {incr aiter} {
     set margin [expr {$aiter == 1 ? 5 : 10}]
     puts "=== POST-DRT ANTENNA ECO ITER $aiter (violating_nets=$ant_v, ratio_margin=$margin) ==="
     repair_antennas sky130_fd_sc_hd__diode_2 -iterations 1 -ratio_margin $margin -allow_congestion
@@ -124,6 +126,7 @@ for {set aiter 1} {$aiter <= 5 && $ant_v > 0} {incr aiter} {
         -verbose 1
     set ant_v [check_antennas -report_file $WORK/antenna.rpt]
     puts "POST_DRT_ANTENNA_ITER_${aiter}: violating_nets=$ant_v"
+    write_db $raw_out_db
 }
 if {$ant_v == 0} {
     write_db $WORK/03_drt_clean.odb

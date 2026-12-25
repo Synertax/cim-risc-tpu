@@ -4,6 +4,7 @@
 #             - max    : max.tlef + rules.openrcx.sky130A.max.calibre -lef_res
 #             - min    : min.tlef + rules.openrcx.sky130A.min.calibre -lef_res
 #             - max_cc : max.tlef + rules.openrcx.sky130A.max.calibre -lef_res -coupling_threshold 0.05
+#           env IN_DEF and OUT_SPEF take another layout or write to another file (stage 3b2)
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
@@ -13,7 +14,7 @@ set RCX  "/foss/pdks/sky130A/libs.tech/librelane"
 set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
 set corner $::env(CORNER)
-set_thread_count 12
+set_thread_count [expr {[info exists ::env(THREADS)] ? $::env(THREADS) : 12}]
 
 if {$corner eq "max"} {
     set tlef       "$PDK/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__max.tlef"
@@ -34,6 +35,7 @@ if {$corner eq "max"} {
     puts "ERROR: Unknown CORNER=$corner (expected max, min, or max_cc)"
     exit 1
 }
+if {[info exists ::env(OUT_SPEF)]} { set spef $::env(OUT_SPEF) }
 
 puts "=== OPENRCX EXTRACTION (corner=$corner, tlef=$tlef, rules=$rules) ==="
 read_lef $tlef
@@ -45,7 +47,7 @@ read_lef $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lef/tpu_dma_2d
 read_lef $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lef/tpu_sfu.lef
 read_lef $CIM/cim_bank_16x4.lef
 
-read_def $WORK/cim_soc_top_pnr.def
+read_def [expr {[info exists ::env(IN_DEF)] ? $::env(IN_DEF) : "$WORK/cim_soc_top_pnr.def"}]
 
 define_process_corner -ext_model_index 0 $corner_tag
 if {$corner eq "max_cc"} {
