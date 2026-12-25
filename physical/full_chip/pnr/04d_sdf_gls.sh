@@ -344,8 +344,9 @@ run_power_gls() {
     local vvp_out="$SIM_TMP/power_gls.vvp"
     local vcd_out="$WORK/04d_power_load.vcd"
     echo "=== Running Stage 4d Zero-RTL Power Load GLS (0.2 ns per gate) ==="
-    # Every gate gets a delay. The zero-delay models would hide the glitches of the adder trees.
-    sed -E 's/\bbuf[[:space:]]+(buf[0-9]+)[[:space:]]*\(/buf #0.2 \1 (/' \
+    # Every gate gets a delay. The zero-delay models would hide the glitches of the adder trees. Only the clock buffers
+    # get none: the clock tree is a long chain of fast ones, and with 0.2 ns each the clock would come after the data.
+    sed -E '/^module sky130_fd_sc_hd__clkbuf/,/^endmodule/! s/\bbuf[[:space:]]+(buf[0-9]+)[[:space:]]*\(/buf #0.2 \1 (/' \
         "$PDK/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v" > "$WORK/sky130_fd_sc_hd_delayed.v"
     iverilog -g2012 -DFUNCTIONAL "-DUNIT_DELAY=#0.3" "-DVCD_FILE=\"$vcd_out\"" \
         -o "$vvp_out" \
