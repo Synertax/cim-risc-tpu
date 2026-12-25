@@ -3,7 +3,8 @@
 #           True-GRT Calibrated Sky130A RC + OpenRAM SS Derate ECO Closure,
 #           Macro Near-Pin Shielding, and Pre-DRT Antenna Repair -> work_v3/03_grt.odb
 # Invoked via 03_route_spef.sh with STAGE in:
-#   {pass1_drv, timing_opt, drv_opt, final_ant, verify_final}
+#   {pass1_drv, align_openram, close, antenna, final_ant, verify_final}
+# and CORNER in {max_ss (default), min_ff}. min_ff is only for closing hold.
 # =============================================================================
 set PROJ "/foss/designs/Digital/cim_risc_tpu"
 set PNR  "$PROJ/layout/cim_soc_top/pnr_v2"
@@ -14,18 +15,21 @@ set CIM  "/foss/designs/Analog/cim_array/bank/macro"
 
 set stage [expr {[info exists ::env(STAGE)] ? $::env(STAGE) : "pass1_drv"}]
 set in_db [expr {[info exists ::env(IN_DB)] ? $::env(IN_DB) : [expr {$stage eq "pass1_drv" ? "$WORK/02_cts.odb" : "$WORK/03_grt_step.odb"}]}]
-puts "=== STAGE3A SUB-STAGE: $stage (IN_DB=$in_db) ==="
+set corner [expr {[info exists ::env(CORNER)] ? $::env(CORNER) : "max_ss"}]
+if {$corner ni {max_ss min_ff}} { puts "ERROR: Unknown CORNER=$corner"; exit 1 }
+puts "=== STAGE3A SUB-STAGE: $stage $corner (IN_DB=$in_db) ==="
 
 set_thread_count 12
 
-# 1. Load SS libraries (SFU v10!) & checkpoint database
-read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib]
+# 1. Load the libraries of the corner & checkpoint database
+lassign [expr {$corner eq "min_ff" ? {ff_n40C_1v95 min_ff_n40C_1v95} : {ss_100C_1v60 max_ss_100C_1v60}}] lib_pvt lib_corner
+read_liberty [pdk_lib $PDK/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__${lib_pvt}.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib]
 read_liberty [pdk_lib $PDK/sky130_sram_macros/lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib]
-read_liberty $PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final/lib/max_ss_100C_1v60/cim_risc_core__max_ss_100C_1v60.lib
-read_liberty $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lib/max_ss_100C_1v60/tpu_dma_2d__max_ss_100C_1v60.lib
-read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/max_ss_100C_1v60/tpu_sfu__max_ss_100C_1v60.lib
-read_liberty $CIM/lib/cim_bank_16x4_ss_100C_1v60.lib
+read_liberty $PROJ/layout/cim_risc_core/runs/sky130_core_v9_byte_enable/final/lib/$lib_corner/cim_risc_core__${lib_corner}.lib
+read_liberty $PROJ/layout/tpu_dma_2d/runs/sky130_dma_v4_openram/final/lib/$lib_corner/tpu_dma_2d__${lib_corner}.lib
+read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/$lib_corner/tpu_sfu__${lib_corner}.lib
+read_liberty $CIM/lib/cim_bank_16x4_${lib_pvt}.lib
 
 read_db $in_db
 read_sdc $PNR/cim_soc_top_pnr.sdc
@@ -63,9 +67,20 @@ foreach pat {*u_pre_root_buf*} {
 }
 
 source $PNR/pnr_rc_cal.tcl
-apply_sky130_max_rc
 source $PNR/openram_derate.tcl
-apply_openram_ss_derate
+if {$corner eq "min_ff"} {
+    apply_sky130_min_rc
+    apply_openram_ff_derate
+} else {
+    apply_sky130_max_rc
+    apply_openram_ss_derate
+}
+
+# A locked (dont_touch) cell cannot be reconnected, so its net can only be helped by a stronger driver.
+proc has_locked_load {iterms} {
+    foreach it $iterms { if {[[$it getInst] isDoNotTouch]} { return 1 } }
+    return 0
+}
 
 proc safe_repair_design {args} {
     set oram_pins [get_pins -of_objects [get_cells {u_imem* u_dmem* u_spad*}] -filter {name =~ addr* || name =~ wmask* || name =~ dout*}]
@@ -247,6 +262,8 @@ proc polish_drv {tag} {
     foreach nname $fix_nets {
         set db_net [$block findNet $nname]
         if {$db_net eq "NULL" || [llength [$db_net getBTerms]] > 0} { continue }
+        # A buffer in one clock branch shifts the clock of everything behind it. Stage "close" handles slow clock nets.
+        if {[$db_net getSigType] eq "CLOCK"} { continue }
         set drv_iterm "NULL"
         set load_iterms {}
         foreach it [$db_net getITerms] {
@@ -278,6 +295,7 @@ proc polish_drv {tag} {
             }
         }
 
+        if {[has_locked_load $load_iterms]} { continue }
         set dbb [$drv_iterm getBBox]
         set dx [expr {([$dbb xMin] + [$dbb xMax]) / 2.0}]
         set dy [expr {([$dbb yMin] + [$dbb yMax]) / 2.0}]
@@ -558,6 +576,260 @@ proc align_openram_dout1 {} {
     check_placement -verbose
 }
 
+# -----------------------------------------------------------------------------
+# Stage "close": repair on the routed state
+# -----------------------------------------------------------------------------
+# Run an edit, legalize, and route only the nets it touched. All other nets keep their route and so their timing.
+# A full reroute would move thousands of nets a little and open new violations each time.
+proc edit_and_reroute {script} {
+    global WORK
+    global_route -start_incremental -allow_congestion
+    uplevel 1 $script
+    global_connect
+    set_placement_padding -global -left 1 -right 1; set_placement_padding -masters {sky130_fd_sc_hd__diode_2 sky130_fd_sc_hd__tapvpwrvgnd_1} -left 0 -right 0
+    detailed_placement
+    check_placement -verbose
+    global_route -end_incremental -allow_congestion -congestion_report_file $WORK/grt_congestion.rpt
+}
+
+# repair_timing refuses to start (EST-0104) while the tool has nets listed as outdated. Estimating from the routes
+# updates every net but leaves that list as it is. Estimating from the placement empties it.
+proc fresh_parasitics {} {
+    estimate_parasitics -placement
+    estimate_parasitics -global_routing
+}
+
+# Drivers and nets with a slow edge or too much load, worst first, as {net reason}
+proc bad_nets {bad_slews} {
+    global block
+    set seen [dict create]
+    set out {}
+    foreach item [lsort -real -decreasing -index 0 $bad_slews] {
+        set net [get_nets -of_objects [get_pins [lindex $item 1]]]
+        if {[llength $net] == 0} { continue }
+        set nname [get_full_name $net]
+        if {[dict exists $seen $nname]} { continue }
+        dict set seen $nname 1
+        lappend out [list $nname [format "slew=%.2f" [lindex $item 0]]]
+    }
+    set rpt "/tmp/close_cap_[pid].rpt"
+    report_check_types -max_capacitance -violators > $rpt
+    set fp [open $rpt r]
+    while {[gets $fp line] >= 0} {
+        if {![regexp {^\s*(\S+)\s+[0-9.]+\s+[0-9.]+\s+-[0-9.]+\s+\(VIOLATED\)} $line -> pname]} { continue }
+        set net [get_nets -of_objects [get_pins -quiet $pname]]
+        if {[llength $net] == 0} { continue }
+        set nname [get_full_name $net]
+        if {[dict exists $seen $nname]} { continue }
+        dict set seen $nname 1
+        lappend out [list $nname "cap"]
+    }
+    close $fp
+    file delete -force $rpt
+    return $out
+}
+
+proc route_length_um {net} {
+    global dbu
+    set len 0
+    foreach gd [$net getGuides] {
+        set b [$gd getBox]
+        set len [expr {$len + abs(([$b xMax] - [$b xMin]) - ([$b yMax] - [$b yMin]))}]
+    }
+    return [expr {$len / $dbu}]
+}
+
+# The routed grid cell closest to a pin. Legalizing can move a cell a little off its route, diodes above all.
+proc nearest_route_cell {adj_name cell} {
+    upvar 1 $adj_name adj
+    if {[info exists adj($cell)]} { return $cell }
+    lassign [split $cell ,] cx cy
+    set best ""; set best_d 1e9
+    foreach c [array names adj] {
+        lassign [split $c ,] x y
+        set d [expr {abs($x - $cx) + abs($y - $cy)}]
+        if {$d < $best_d} { set best_d $d; set best $c }
+    }
+    return [expr {$best_d <= 6 ? $best : ""}]
+}
+
+# Buffers along the route of one net. Many nets lie across a macro, so the router leads them around it, several times
+# the straight distance. The placer and repair_design only see the straight line, and a buffer halfway along that would
+# sit on the macro or on its wrong side. So follow the route guides from the driver to the farthest load and place a
+# buffer every seg_um. Returns the number of buffers.
+set route_buf_idx 0
+proc buffer_along_route {net seg_um} {
+    global db block dbu route_buf_idx
+    if {[llength [$net getBTerms]] > 0} { return 0 }
+    set is_clk [expr {[$net getSigType] eq "CLOCK"}]
+    set master [$db findMaster [expr {$is_clk ? "sky130_fd_sc_hd__clkbuf_16" : "sky130_fd_sc_hd__buf_8"}]]
+    set guides [$net getGuides]
+    set drv "NULL"; set loads {}
+    foreach it [$net getITerms] {
+        if {[$it isOutputSignal]} { set drv $it } elseif {[$it isInputSignal]} { lappend loads $it }
+    }
+    if {[llength $guides] == 0 || $drv eq "NULL" || [llength $loads] == 0 || [has_locked_load $loads]} { return 0 }
+    if {[string match "*u_pre_root_buf*" [[$drv getInst] getName]]} { return 0 }
+
+    # The route as a graph of routing-grid cells
+    set g [expr {int(6.9 * $dbu)}]
+    foreach gd $guides {
+        set b [$gd getBox]
+        set x0 [expr {[$b xMin] / $g}]; set x1 [expr {([$b xMax] - 1) / $g}]
+        set y0 [expr {[$b yMin] / $g}]; set y1 [expr {([$b yMax] - 1) / $g}]
+        for {set x $x0} {$x <= $x1} {incr x} {
+            for {set y $y0} {$y <= $y1} {incr y} {
+                if {![info exists adj($x,$y)]} { set adj($x,$y) {} }
+                if {$x < $x1} { lappend adj($x,$y) [expr {$x + 1}],$y; lappend adj([expr {$x + 1}],$y) $x,$y }
+                if {$y < $y1} { lappend adj($x,$y) $x,[expr {$y + 1}]; lappend adj($x,[expr {$y + 1}]) $x,$y }
+            }
+        }
+    }
+    set cells {}
+    foreach it [concat [list $drv] $loads] {
+        set b [$it getBBox]
+        set c [nearest_route_cell adj "[expr {([$b xMin] + [$b xMax]) / 2 / $g}],[expr {([$b yMin] + [$b yMax]) / 2 / $g}]"]
+        if {$c eq ""} { return 0 }
+        lappend cells $c
+    }
+    set root [lindex $cells 0]
+    set par($root) ""; set dist($root) 0; set q [list $root]
+    for {set qi 0} {$qi < [llength $q]} {incr qi} {
+        set u [lindex $q $qi]
+        foreach v $adj($u) {
+            if {![info exists dist($v)]} { set dist($v) [expr {$dist($u) + 1}]; set par($v) $u; lappend q $v }
+        }
+    }
+    set far ""; set fd -1
+    foreach c [lrange $cells 1 end] {
+        if {![info exists dist($c)]} { return 0 }
+        if {$dist($c) > $fd} { set fd $dist($c); set far $c }
+    }
+    set path {}
+    for {set u $far} {$u ne ""} {set u $par($u)} { set path [linsert $path 0 $u] }
+    set k 0
+    foreach u $path { set on($u) $k; incr k }
+
+    # Where along the main path? A weak driver gets its first buffer nearby.
+    set weak [expr {![regexp {_(8|12|16)$} [[[$drv getInst] getMaster] getName]]}]
+    set at {}
+    set d [expr {$weak ? min(150.0, 0.5 * $seg_um) : $seg_um}]
+    while {$d < $fd * 6.9 - 0.35 * $seg_um} { lappend at [expr {int($d / 6.9)}]; set d [expr {$d + $seg_um}] }
+    if {[llength $at] == 0} { return 0 }
+
+    # Each load hangs on the segment of the main path it branches off from
+    set leave {}
+    foreach c [lrange $cells 1 end] {
+        set u $c
+        while {![info exists on($u)]} { set u $par($u) }
+        lappend leave $on($u)
+    }
+    set seg_nets [list $net]
+    set prev $net
+    foreach a $at {
+        lassign [split [lindex $path $a] ,] cx cy
+        lassign [clamp_legal_xy [expr {($cx + 0.5) * $g}] [expr {($cy + 0.5) * $g}] \
+            [expr {60.0 * $dbu}] [expr {2540.0 * $dbu}] [expr {42.0 * $dbu}] [expr {2540.0 * $dbu}] $dbu] px py
+        incr route_buf_idx
+        while {[$block findInst "route_b${route_buf_idx}"] ne "NULL" || [$block findNet "route_n${route_buf_idx}"] ne "NULL"} { incr route_buf_idx }
+        set nn [odb::dbNet_create $block "route_n${route_buf_idx}"]
+        if {$is_clk} { $nn setSigType CLOCK }
+        set bi [odb::dbInst_create $block $master "route_b${route_buf_idx}"]
+        $bi setOrigin $px $py; $bi setOrient R0; $bi setPlacementStatus PLACED
+        [$bi findITerm A] connect $prev
+        [$bi findITerm X] connect $nn
+        lappend seg_nets $nn
+        set prev $nn
+    }
+    foreach it $loads lv $leave {
+        set n 0
+        foreach a $at { if {$a <= $lv} { incr n } }
+        if {$n > 0} { $it disconnect; $it connect [lindex $seg_nets $n] }
+    }
+    return [llength $at]
+}
+
+# Next larger size for the driver of a net. Returns 1 if there was one.
+proc upsize_driver {net} {
+    global db
+    foreach it [$net getITerms] {
+        if {![$it isOutputSignal]} { continue }
+        set inst [$it getInst]
+        if {[$inst isDoNotTouch]} { return 0 }
+        if {![regexp {^(sky130_fd_sc_hd__\w+)_([0-9]+)$} [[$inst getMaster] getName] -> base size]} { return 0 }
+        foreach bigger {2 4 8 16} {
+            if {$bigger > $size && $bigger >= 4 && [$db findMaster "${base}_$bigger"] ne "NULL"} {
+                replace_cell [$inst getName] "${base}_$bigger"
+                return 1
+            }
+        }
+    }
+    return 0
+}
+
+# Slow edges and overloaded drivers. A long net gets buffers along its route, a short one a stronger driver.
+proc repair_bad_nets {names} {
+    global block
+    set buffered 0; set upsized 0; set left {}
+    foreach item $names {
+        lassign $item nname why
+        set net [$block findNet $nname]
+        if {$net eq "NULL"} { lappend left "$nname ($why)"; continue }
+        set len [route_length_um $net]
+        set n 0
+        if {$len >= 500.0} { set n [buffer_along_route $net 600.0] }
+        if {$n > 0} { incr buffered $n; continue }
+        if {[$net getSigType] ne "CLOCK" && [upsize_driver $net]} { incr upsized; continue }
+        if {$len >= 150.0} { set n [buffer_along_route $net [expr {0.5 * $len}]] }
+        if {$n > 0} { incr buffered $n } else { lappend left "$nname ($why, [format %.0f $len] um)" }
+    }
+    puts "CLOSE_BAD_NETS: nets=[llength $names] route_buffers=$buffered upsized=$upsized unchanged=[llength $left] [lrange $left 0 4]"
+    return [expr {$buffered + $upsized}]
+}
+
+# Nets that detour around a macro, before they become slow
+proc buffer_detours {min_um min_ratio seg_um} {
+    global block dbu
+    set nets 0; set bufs 0
+    foreach net [$block getNets] {
+        if {[$net getSigType] ne "SIGNAL" || [llength [$net getGuides]] == 0} { continue }
+        set len [route_length_um $net]
+        if {$len < $min_um} { continue }
+        set tb [$net getTermBBox]
+        if {$len < $min_ratio * ([$tb xMax] - [$tb xMin] + [$tb yMax] - [$tb yMin]) / $dbu} { continue }
+        set n [buffer_along_route $net $seg_um]
+        if {$n > 0} { incr nets; incr bufs $n }
+    }
+    puts "CLOSE_DETOURS: nets=$nets route_buffers=$bufs (route >= $min_um um and >= $min_ratio x the straight distance)"
+    return $bufs
+}
+
+proc worst_path {min_max} {
+    set worst ""
+    foreach p [find_timing_paths -path_delay $min_max -group_path_count 1] {
+        if {$worst eq "" || [get_property $p slack] < [get_property $worst slack]} { set worst $p }
+    }
+    if {$worst eq ""} { return "none" }
+    return "[get_full_name [get_property $worst startpoint]] -> [get_full_name [get_property $worst endpoint]]"
+}
+
+# Measure, report, and keep the database if it is the closest to the targets so far. How far a state is from them is
+# counted in ns; 0 means it meets them all.
+proc close_check {tag} {
+    global c_wns c_hold c_bad c_score c_best c_best_tag tgt_setup tgt_hold WORK
+    lassign [measure_grt_metrics 1.25 1] c_wns c_hold nslow wslew wpin cap fan c_bad
+    set c_score [expr {max(0.0, $tgt_setup - $c_wns) + max(0.0, $tgt_hold - $c_hold) + 0.02 * $nslow + max(0.0, $wslew - 1.25) + 0.05 * ($cap + $fan)}]
+    puts [format "CLOSE %-4s wns=%.4f hold=%.4f slow=%d worst_slew=%.2f (%s) cap_v=%d fan_v=%d off_target=%.3f" \
+        $tag $c_wns $c_hold $nslow $wslew $wpin $cap $fan $c_score]
+    puts "  worst setup [worst_path max]"
+    puts "  worst hold  [worst_path min]"
+    if {$c_score < $c_best} {
+        set c_best $c_score; set c_best_tag $tag
+        tighten_detoured_openram_guides
+        write_db $WORK/03_grt_close.odb
+    }
+}
+
 proc report_top10_bad_slews {bad_slews} {
     if {[llength $bad_slews] > 0} {
         puts "=== TOP 10 SLEW > 1.25 ns PINS ==="
@@ -608,6 +880,52 @@ if {$stage eq "pass1_drv"} {
     } else {
         puts "=== SKIPPING PASS1 DRV (Pass 1 already clean!) ==="
     }
+    write_db $WORK/03_grt_step.odb
+
+} elseif {$stage eq "close"} {
+    # Each round: detours, then slow edges and overloads, then setup and hold. Every part starts from complete routes.
+    set tgt_setup [expr {[info exists ::env(SETUP_TGT)] ? double($::env(SETUP_TGT)) : 0.10}]
+    set tgt_hold  [expr {[info exists ::env(HOLD_TGT)]  ? double($::env(HOLD_TGT))  : ($corner eq "min_ff" ? 0.14 : 0.10)}]
+    set rounds    [expr {[info exists ::env(ROUNDS)] ? $::env(ROUNDS) : 6}]
+    set c_best 1e9; set c_best_tag "none"
+
+    # Take the routes over from the database
+    global_route -start_incremental -allow_congestion
+    global_route -end_incremental -allow_congestion
+    close_check "0"
+    for {set r 1} {$r <= $rounds && $c_score > 0.0} {incr r} {
+        if {$corner eq "max_ss"} {
+            set n 0
+            edit_and_reroute { set n [buffer_detours 1200.0 1.8 700.0] }
+            if {$n > 0} { close_check "${r}a" }
+            set names [bad_nets $c_bad]
+            if {[llength $names] > 0} {
+                edit_and_reroute { repair_bad_nets $names }
+                close_check "${r}b"
+            }
+        }
+        if {$c_wns < $tgt_setup || $c_hold < $tgt_hold} {
+            fresh_parasitics
+            if {$c_wns < $tgt_setup} { repair_timing -setup -setup_margin [expr {$tgt_setup + 0.20}] }
+            if {[sta::worst_slack -min] < $tgt_hold} { repair_timing -hold -hold_margin [expr {$tgt_hold + 0.08}] -max_buffer_percent 10 }
+            edit_and_reroute {}
+            close_check "${r}c"
+        }
+    }
+    file rename -force $WORK/03_grt_close.odb $WORK/03_grt_step.odb
+    puts [format "STAGE3A_CLOSE(%s): best=%s off_target=%.3f" $corner $c_best_tag $c_best]
+    if {$c_best <= 0.0} { puts "STAGE3A_CLOSE_CONVERGED=1" }
+
+} elseif {$stage eq "antenna"} {
+    # Jumpers and diodes for the antenna rules, while the routes are still global. The diodes load the nets and push
+    # cells aside, so stage "close" has to run again after this.
+    global_route -start_incremental -allow_congestion
+    global_route -end_incremental -allow_congestion
+    set before [check_antennas]
+    set added [repair_antennas sky130_fd_sc_hd__diode_2 -iterations 3 -ratio_margin 10 -allow_congestion]
+    global_connect
+    check_placement -verbose
+    puts "STAGE3A_ANTENNA: violating_nets=$before diodes=$added remaining=[check_antennas]"
     write_db $WORK/03_grt_step.odb
 
 } elseif {$stage eq "timing_opt"} {
