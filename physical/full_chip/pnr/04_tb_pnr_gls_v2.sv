@@ -34,6 +34,9 @@ module tb_pnr_gls_v2;
     logic [31:0] ext_din0, ext_raw0, ext_raw1;
     logic        halted, cim_busy, cim_done, dma_busy, sfu_busy, active_bank;
 
+    // The chip copies its program from here into the instruction SRAMs after reset (word address)
+    localparam int BOOT_BASE = 3072;
+
     // Backing EXT_MEM (16 KB = 4096 x 32b synchronous 1RW1R SRAM)
     // Output delay #3.0 ns sits strictly inside SDC set_input_delay [1.50, 4.00] ns
     logic [31:0] ext_mem [0:4095];
@@ -113,8 +116,7 @@ module tb_pnr_gls_v2;
     integer pc_w;
     task automatic emit(input logic [31:0] insn);
         begin
-            if (pc_w < 512) u_dut.u_imem_b0.mem[pc_w]       = insn;
-            else            u_dut.u_imem_b1.mem[pc_w - 512] = insn;
+            ext_mem[BOOT_BASE + pc_w] = insn;
             pc_w = pc_w + 1;
         end
     endtask
@@ -166,8 +168,6 @@ module tb_pnr_gls_v2;
         err_cnt  = 0;
 
         for (r = 0; r < 512; r = r + 1) begin
-            u_dut.u_imem_b0.mem[r] = 32'h0000_0013;
-            u_dut.u_imem_b1.mem[r] = 32'h0000_0013;
             u_dut.u_dmem_b0.mem[r] = 32'd0;
             u_dut.u_dmem_b1.mem[r] = 32'd0;
         end
@@ -175,7 +175,7 @@ module tb_pnr_gls_v2;
             u_dut.u_spad0.mem[r] = 32'd0;
             u_dut.u_spad1.mem[r] = 32'd0;
         end
-        for (r = 0; r < 4096; r = r + 1) ext_mem[r] = 32'd0;
+        for (r = 0; r < 4096; r = r + 1) ext_mem[r] = (r < BOOT_BASE) ? 32'd0 : 32'h0000_0013;
 
         for (r = 0; r < 16; r = r + 1) begin
             a_dense[r]  = (r % 2 == 0) ? (8'sd17 + r * 3) : -(8'sd11 + r * 4);

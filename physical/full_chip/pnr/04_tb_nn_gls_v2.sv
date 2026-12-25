@@ -111,10 +111,8 @@ module tb_nn_gls_v2;
 
         $readmemh("/foss/designs/Digital/cim_risc_tpu/sim/nn_prog.hex", prog_tmp);
         $readmemh("/foss/designs/Digital/cim_risc_tpu/sim/nn_ext.hex",  ext_mem);
-        for (i = 0; i < 512; i = i + 1) begin
-            u_dut.u_imem_b0.mem[i] = prog_tmp[i];
-            u_dut.u_imem_b1.mem[i] = prog_tmp[512 + i];
-        end
+        // The chip copies its program from the last 4 KB of external memory into the instruction SRAMs after reset
+        for (i = 0; i < 1024; i = i + 1) ext_mem[3072 + i] = prog_tmp[i];
 
         repeat (5) @(posedge clk);
         #3.0 rst_n = 1'b1;
