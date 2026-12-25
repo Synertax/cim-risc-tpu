@@ -8,6 +8,10 @@
 //   Mode 2: 10-bit SAR Lumped Cal             -> logits @ 0x1000_2400, cycles @ DMEM[4..5]
 //   Mode 3: 5-bit WFS pMOS SAR + Zero-Skip    -> logits @ 0x1000_2800, cycles @ DMEM[6..7]
 //           + 8-Bank Resident W1(B0)/W2(B1)
+//
+// The CPU never touches a single result. The vector unit reads them from the result window (0x3000_2000) and adds the
+// bias. GELU writes the hidden activations as int8 through the packed view of SPAD1 (0x21ss_1000). Products, transfers
+// and vector operations overlap; the CPU only starts them.
 // =============================================================================
 
     li   s0, 0x40000000      // DMA MMIO
@@ -161,102 +165,67 @@ w_dma_b1:
     andi t1, t1, 1
     bne  t1, x0, w_dma_b1
 
-    // === TIMED LAYER 1 (WEIGHTS PRELOADED) ===
-    csrr s6, cycle
-    addi s3, x0, 0           // sample s = 0..15
-    addi s4, x0, 16
-    li   s5, 0x10000400      // X_test[s] ptr
-    li   s7, 0x20001000      // H_packed[s] ptr in SPAD1
-
-l1_sample_loop:
-    // Stream 4 words of X[s] -> CIM activation buffer (0x3000_1000)
-    sw   s5, 0(s0)
-    li   t0, 0x30001000
-    sw   t0, 4(s0)
-    li   t0, 0x00010004
-    sw   t0, 8(s0)
-    addi t0, x0, 1
-    sw   t0, 20(s0)
-w_dma_x1:
-    lw   t1, 20(s0)
-    andi t1, t1, 1
-    bne  t1, x0, w_dma_x1
-
-    cim.mac 0, 0
-    cim.sync
-
-    // Read acc[0..15] >>> 5 into SPAD0+0x000
-    addi t2, x0, 0
-    li   t3, 0x20000000
-l1_rd_loop:
-    cim.rd t0, t2, 0
-    srai   t0, t0, 5
-    sw     t0, 0(t3)
-    addi   t3, t3, 4
-    addi   t2, t2, 1
-    bne    t2, s4, l1_rd_loop
-
-    // SFU_RES_ADD: SPAD0+0x000 + b1(SPAD0+0x040) -> SPAD0+0x080
-    li   t0, 0x20000000
-    sw   t0, 0(s1)
+    // Settings that stay the same for both layers
+    li   s8, 0x30002000      // result window: acc[c] >>> shift in cim_cfg
+    li   s9, 0x20000080      // hidden values before GELU (SPAD0)
     li   t0, 0x20000040
-    sw   t0, 4(s1)
-    li   t0, 0x20000080
-    sw   t0, 8(s1)
-    sw   s4, 12(s1)
+    sw   t0, 4(s1)           // vector unit: B = bias
+    addi t0, x0, 16
+    sw   t0, 12(s1)          //              16 values
     li   t0, 0x00010000
     sw   t0, 16(s1)
-    addi t0, x0, 5
-    sw   t0, 20(s1)
-w_sfu_add1:
-    lw   t1, 20(s1)
-    andi t1, t1, 1
-    bne  t1, x0, w_sfu_add1
+    addi t1, x0, 1           // start (GELU, or a DMA transfer)
+    addi t2, x0, 5           // start RES_ADD
 
-    // SFU_GELU: SPAD0+0x080 -> SPAD0+0x0C0
-    li   t0, 0x20000080
-    sw   t0, 0(s1)
-    li   t0, 0x200000C0
-    sw   t0, 8(s1)
-    addi t0, x0, 1
-    sw   t0, 20(s1)
-w_sfu_gelu:
-    lw   t1, 20(s1)
-    andi t1, t1, 1
-    bne  t1, x0, w_sfu_gelu
+    // === TIMED LAYER 1 (WEIGHTS PRELOADED) ===
+    csrr s6, cycle
+    cim.cfg x0, a4, 5        // results >>> 5
+    li   t0, 0x30001000
+    sw   t0, 4(s0)           // DMA: 4 words into the activation buffer
+    li   t0, 0x00010004
+    sw   t0, 8(s0)
+    addi s3, x0, 16          // samples to go
+    li   s5, 0x10000400      // X_test[s] ptr
+    li   s7, 0x21041000      // H_packed[s] in SPAD1: packed view, >>> 4 (hidden scale 1/16, no clipping)
 
-    // Requantize Q8.8 -> int8 (>>> 2) & pack 16 hidden activations into 4 words at s7
-    li   t3, 0x200000C0
-    addi t5, x0, 4           // shift=4 (hidden scale 1/16, no clipping)
-    addi s8, x0, 0           // grp = 0..3
-    addi s9, x0, 4
-l1_pack_grp:
-    lw   t0, 12(t3)
-    cim.act.requant_i8 t0, t0, t5
-    addi t4, x0, 0
-    cim.act.pack4 t4, t4, t0
+    sw   s5, 0(s0)
+    sw   t1, 20(s0)
+w_dma_x0:
+    lw   t0, 20(s0)
+    andi t0, t0, 1
+    bne  t0, x0, w_dma_x0
+    cim.mac 0, 0
 
-    lw   t0, 8(t3)
-    cim.act.requant_i8 t0, t0, t5
-    cim.act.pack4 t4, t4, t0
-
-    lw   t0, 4(t3)
-    cim.act.requant_i8 t0, t0, t5
-    cim.act.pack4 t4, t4, t0
-
-    lw   t0, 0(t3)
-    cim.act.requant_i8 t0, t0, t5
-    cim.act.pack4 t4, t4, t0
-
-    sw   t4, 0(s7)
-    addi t3, t3, 16
-    addi s7, s7, 4
-    addi s8, s8, 1
-    bne  s8, s9, l1_pack_grp
-
+l1_sample_loop:
+    addi s3, s3, -1
+    sw   s8, 0(s1)           // result + b1 -> hidden values; waits for the product by itself
+    sw   s9, 8(s1)
+    sw   t2, 20(s1)
+    beq  s3, x0, w_sfu_add1
     addi s5, s5, 16
-    addi s3, s3, 1
-    bne  s3, s4, l1_sample_loop
+    sw   s5, 0(s0)           // next activations; the DMA waits for the product as well
+    sw   t1, 20(s0)
+w_sfu_add1:
+    lw   t0, 20(s1)
+    andi t0, t0, 1
+    bne  t0, x0, w_sfu_add1
+    beq  s3, x0, l1_gelu
+w_dma_x1:
+    lw   t0, 20(s0)
+    andi t0, t0, 1
+    bne  t0, x0, w_dma_x1
+    cim.mac 0, 0             // the next product runs while GELU works on this one
+
+l1_gelu:
+    sw   s9, 0(s1)
+    sw   s7, 8(s1)
+    sw   t1, 20(s1)
+    addi s7, s7, 64
+w_sfu_gelu:
+    lw   t0, 20(s1)
+    andi t0, t0, 1
+    bne  t0, x0, w_sfu_gelu
+    bne  s3, x0, l1_sample_loop
 
     csrr t0, cycle
     sub  t0, t0, s6
@@ -297,59 +266,51 @@ w_dma_b2:
 
     // === TIMED LAYER 2 (WEIGHTS PRELOADED) ===
     csrr s6, cycle
-    addi s3, x0, 0
-    li   s7, 0x20001000      // H_packed[s]
-    mv   s10, a1             // output EXT_MEM ptr
-
-l2_sample_loop:
-    sw   s7, 0(s0)
+    cim.cfg x0, a4, 3        // results >>> 3
     li   t0, 0x30001000
-    sw   t0, 4(s0)
+    sw   t0, 4(s0)           // DMA: 4 words into the activation buffer
     li   t0, 0x00010004
     sw   t0, 8(s0)
-    addi t0, x0, 1
-    sw   t0, 20(s0)
-w_dma_h:
-    lw   t1, 20(s0)
-    andi t1, t1, 1
-    bne  t1, x0, w_dma_h
+    addi t1, x0, 1
+    addi s3, x0, 16          // samples to go
+    li   s7, 0x20001000      // H_packed[s]
+    mv   s10, a1             // logits (EXT_MEM)
+    sw   s8, 0(s1)           // vector unit: A = result window
 
+    sw   s7, 0(s0)
+    sw   t1, 20(s0)
+w_dma_h0:
+    lw   t0, 20(s0)
+    andi t0, t0, 1
+    bne  t0, x0, w_dma_h0
+    j    l2_mac
+
+l2_sample_loop:
+    sw   s10, 8(s1)          // result + b2 -> logits; waits for the product by itself
+    sw   t2, 20(s1)
+    addi s10, s10, 64
+    beq  s3, x0, w_sfu_add2
+    addi s7, s7, 16
+    sw   s7, 0(s0)
+    sw   t1, 20(s0)
+w_sfu_add2:
+    lw   t0, 20(s1)
+    andi t0, t0, 1
+    bne  t0, x0, w_sfu_add2
+    beq  s3, x0, l2_done
+w_dma_h:
+    lw   t0, 20(s0)
+    andi t0, t0, 1
+    bne  t0, x0, w_dma_h
+l2_mac:
+    addi s3, s3, -1
     bne  a5, x0, l2_mac_b1
     cim.mac 0, 0
-    j    l2_mac_sync
+    j    l2_sample_loop
 l2_mac_b1:
     cim.mac 0, 1
-l2_mac_sync:
-    cim.sync
-
-    addi t2, x0, 0
-    li   t3, 0x20000000
-l2_rd_loop:
-    cim.rd t0, t2, 0
-    srai   t0, t0, 3
-    sw     t0, 0(t3)
-    addi   t3, t3, 4
-    addi   t2, t2, 1
-    bne    t2, s4, l2_rd_loop
-
-    // SFU_RES_ADD: SPAD0+0x000 + b2(SPAD0+0x040) -> s10 (EXT_MEM logits)
-    li   t0, 0x20000000
-    sw   t0, 0(s1)
-    li   t0, 0x20000040
-    sw   t0, 4(s1)
-    sw   s10, 8(s1)
-    sw   s4, 12(s1)
-    addi t0, x0, 5
-    sw   t0, 20(s1)
-w_sfu_add2:
-    lw   t1, 20(s1)
-    andi t1, t1, 1
-    bne  t1, x0, w_sfu_add2
-
-    addi s7, s7, 16
-    addi s10, s10, 64
-    addi s3, s3, 1
-    bne  s3, s4, l2_sample_loop
+    j    l2_sample_loop
+l2_done:
 
     csrr t0, cycle
     sub  t0, t0, s6

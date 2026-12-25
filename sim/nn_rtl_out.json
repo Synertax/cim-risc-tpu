@@ -1,11 +1,11 @@
 {
-  "total_cycles": 81677,
+  "total_cycles": 43752,
   "wfs_sar_starts": 2048,
   "cycles": {
-    "exact_l1": 8885, "exact_l2": 4099,
-    "sar6_l1": 16949,  "sar6_l2": 12163,
-    "sar10_l1": 10037, "sar10_l2": 5251,
-    "sar5_wfs_l1": 12853, "sar5_wfs_l2": 8099
+    "exact_l1": 3683, "exact_l2": 1209,
+    "sar6_l1": 9437,  "sar6_l2": 9273,
+    "sar10_l1": 3753, "sar10_l2": 2434,
+    "sar5_wfs_l1": 5300, "sar5_wfs_l2": 5266
   },
   "exact_logits": [
     [1695, -294, -366, -182, -367, -130, -162, -255, 2, 0, -5, 3, 0, 3, -3, -1  ],
