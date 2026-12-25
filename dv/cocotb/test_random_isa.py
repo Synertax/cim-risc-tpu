@@ -401,6 +401,68 @@ async def test_halt_no_shadow(dut):
 
 
 @cocotb.test()
+async def test_byte_lanes(dut):
+    """Directed: every load type from every byte position, with positive and negative data, and every SB / SH position.
+    Each load is checked twice: as written to the register file, and as forwarded to the next instruction."""
+    cocotb.start_soon(Clock(dut.clk, 28, unit="ns").start())
+
+    words = [0x80FF7F01, 0x017F80FF, 0xFE0182C0, 0x7E3C0F55]
+    loads = [(name, f3, 1, off) for name, f3 in (("lb", 0b000), ("lbu", 0b100)) for off in range(4)]
+    loads += [(name, f3, 2, off) for name, f3 in (("lh", 0b001), ("lhu", 0b101)) for off in (0, 2)]
+    stores = [("sb", 0b000, 1, off) for off in range(4)] + [("sh", 0b001, 2, off) for off in (0, 2)]
+
+    prog, expect, out = [], [], 0x100                                       # results from byte address 0x100
+    def li(rd, value):
+        prog.append(enc_u((value + 0x800) >> 12, rd, OP_LUI))
+        prog.append(enc_i(value, rd, 0, rd, OP_ALUI))
+    def sw(rs, addr):
+        prog.append(enc_s(addr, rs, 0, 0b010, OP_STORE))
+
+    for i, word in enumerate(words):
+        li(1, word)
+        sw(1, 4 * i)
+        for name, f3, size, off in loads:
+            prog.append(enc_i(4 * i + off, 0, f3, 2, OP_LOAD))
+            prog.append(enc_r(0, 0, 2, 0, 3, OP_ALU))                       # add x3, x2, x0 uses the load at once
+            sw(2, out)
+            sw(3, out + 4)
+            want = u32(int.from_bytes(word.to_bytes(4, "little")[off:off + size], "little", signed=name in ("lb", "lh")))
+            expect += [(out, want, f"{name} byte {off} of 0x{word:08x}"), (out + 4, want, f"{name} byte {off} of 0x{word:08x}, forwarded")]
+            out += 8
+
+    background, data = 0x11223344, 0xA5C3F09E
+    for name, f3, size, off in stores:
+        li(1, background)
+        sw(1, out)
+        li(2, data)
+        prog.append(enc_s(out + off, 2, 0, f3, OP_STORE))
+        lanes = bytearray(background.to_bytes(4, "little"))
+        lanes[off:off + size] = data.to_bytes(4, "little")[:size]
+        expect.append((out, int.from_bytes(lanes, "little"), f"{name} to byte {off}"))
+        out += 4
+    prog.append(0x00000073)                                                 # HALT
+
+    dut.rst_n.value = 0
+    await FallingEdge(dut.clk)
+    load_openram_imem_and_clear_dmem(dut, prog + [0x00000013] * (1024 - len(prog)))
+    for _ in range(4):
+        await FallingEdge(dut.clk)
+    dut.rst_n.value = 1
+    for _ in range(2000):
+        await RisingEdge(dut.clk)
+        if int(dut.halted.value) == 1:
+            break
+    else:
+        raise AssertionError("byte-lane test did not halt!")
+    for _ in range(2):
+        await RisingEdge(dut.clk)
+
+    bad = [f"{what}: got 0x{got:08x}, want 0x{want:08x}" for addr, want, what in expect if (got := read_openram_dmem(dut, addr >> 2)) != want]
+    assert not bad, f"{len(bad)} of {len(expect)} wrong: " + "; ".join(bad[:6])
+    dut._log.info(f"Directed byte-lane test PASS ({len(expect)} results)")
+
+
+@cocotb.test()
 async def test_cim_stall_forwarding(dut):
     """Directed regression for MEM/WB -> EX forwarding across cim_stall (rs1, rs2, lw, cim.ldw)."""
     cocotb.start_soon(Clock(dut.clk, 28, unit="ns").start())
