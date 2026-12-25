@@ -585,8 +585,15 @@ module cim_risc_core (
     wire [1:0] bo = ex_mem_alu_out[1:0];
     assign dmem_wdata = (ex_mem_funct3[1:0]==2'b00) ? {4{ex_mem_rs2_val[7:0]}} : (ex_mem_funct3[1:0]==2'b01) ? {2{ex_mem_rs2_val[15:0]}} : ex_mem_rs2_val;
     assign dmem_wmask = (ex_mem_funct3[1:0]==2'b00) ? (4'b0001 << bo) : (ex_mem_funct3[1:0]==2'b01) ? (bo[1] ? 4'b1100 : 4'b0011) : 4'b1111;
-    wire [31:0] ld_sh = dmem_rdata >> {bo, 3'b000};
-    wire [31:0] ld_al = (ex_mem_funct3[1:0]==2'b00) ? {{24{ld_sh[7]&~ex_mem_funct3[2]}}, ld_sh[7:0]} : (ex_mem_funct3[1:0]==2'b01) ? {{16{ld_sh[15]&~ex_mem_funct3[2]}}, ld_sh[15:0]} : dmem_rdata;
+
+    // Byte and halfword loads. SRAM read data is launched on the falling clock edge and arrives late in this
+    // cycle, so the whole word goes straight into the MEM/WB register. Here we only decode which bytes of it
+    // are wanted; they are picked and sign-extended in WB.
+    wire       ld_b    = ex_mem_is_load && (ex_mem_funct3[1:0] == 2'b00);
+    wire       ld_h    = ex_mem_is_load && (ex_mem_funct3[1:0] == 2'b01);
+    wire       ld_sext = !ex_mem_funct3[2];
+    wire [3:0] ld_at   = 4'b0001 << bo;             // the byte the address points at
+    wire [3:0] ld_next = {ld_at[2:0], 1'b0};        // the byte above it
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -610,14 +617,20 @@ module cim_risc_core (
 
     // =========================================================================
     // MEM/WB Pipeline Registers & CSR Updates
-    // (WB writeback mux placed before MEM/WB register to shorten EX forwarding path)
+    // (WB writeback mux placed before MEM/WB register to shorten EX forwarding path.
+    //  Only the byte pick of loads sits behind it, because SRAM data arrives late.)
     // =========================================================================
     logic [31:0] mem_stage_wb_data;
-    logic [31:0] mem_wb_wdata;
+    logic [31:0] mem_wb_raw;        // whole memory word, CIM result or ALU result
+    logic        mem_wb_word;       // result[31:16] is raw[31:16]
+    logic [3:0]  mem_wb_lo;         // one-hot: the byte that becomes result[7:0]
+    logic [3:1]  mem_wb_hi;         // one-hot: the byte that becomes result[15:8]
+    logic [3:0]  mem_wb_sign_h;     // one-hot: the byte whose sign fills result[31:16]
+    logic [3:0]  mem_wb_sign_b;     // one-hot: the byte whose sign fills result[15:8]
 
     always @* begin
         if (ex_mem_is_load) begin
-            mem_stage_wb_data = ld_al;
+            mem_stage_wb_data = dmem_rdata;
         end else if (ex_mem_is_cim_rd) begin
             mem_stage_wb_data = cim_rd_data;
         end else begin
@@ -630,7 +643,12 @@ module cim_risc_core (
             mem_wb_valid     <= 1'b0;
             mem_wb_reg_we    <= 1'b0;
             mem_wb_rd        <= 5'd0;
-            mem_wb_wdata     <= 32'd0;
+            mem_wb_raw       <= 32'd0;
+            mem_wb_word      <= 1'b0;
+            mem_wb_lo        <= 4'd0;
+            mem_wb_hi        <= 3'd0;
+            mem_wb_sign_h    <= 4'd0;
+            mem_wb_sign_b    <= 4'd0;
             csr_cycle        <= 32'd0;
             csr_instret      <= 32'd0;
             csr_cim_cfg      <= 32'd0;
@@ -651,7 +669,12 @@ module cim_risc_core (
                 mem_wb_valid     <= ex_mem_valid;
                 mem_wb_reg_we    <= ex_mem_reg_we;
                 mem_wb_rd        <= ex_mem_rd;
-                mem_wb_wdata     <= mem_stage_wb_data;
+                mem_wb_raw       <= mem_stage_wb_data;
+                mem_wb_word      <= !(ld_b || ld_h);
+                mem_wb_lo        <= (ld_b || ld_h) ? ld_at : 4'b0001;
+                mem_wb_hi        <= ld_b ? 3'b000 : ld_h ? ld_next[3:1] : 3'b001;
+                mem_wb_sign_h    <= !ld_sext ? 4'd0 : ld_b ? ld_at : ld_h ? ld_next : 4'd0;
+                mem_wb_sign_b    <= (ld_sext && ld_b) ? ld_at : 4'd0;
 
                 if (ex_mem_valid) begin
                     csr_instret <= csr_instret + 32'd1;
@@ -669,7 +692,17 @@ module cim_risc_core (
         end
     end
 
-    assign wb_wdata = mem_wb_wdata;
+    wire [3:0] wb_msb = {mem_wb_raw[31], mem_wb_raw[23], mem_wb_raw[15], mem_wb_raw[7]};
+
+    assign wb_wdata[31:16] = ({16{mem_wb_word}} & mem_wb_raw[31:16]) | {16{|(wb_msb & mem_wb_sign_h)}};
+    assign wb_wdata[15:8]  = ({8{mem_wb_hi[1]}} & mem_wb_raw[15:8])
+                           | ({8{mem_wb_hi[2]}} & mem_wb_raw[23:16])
+                           | ({8{mem_wb_hi[3]}} & mem_wb_raw[31:24])
+                           | {8{|(wb_msb & mem_wb_sign_b)}};
+    assign wb_wdata[7:0]   = ({8{mem_wb_lo[0]}} & mem_wb_raw[7:0])
+                           | ({8{mem_wb_lo[1]}} & mem_wb_raw[15:8])
+                           | ({8{mem_wb_lo[2]}} & mem_wb_raw[23:16])
+                           | ({8{mem_wb_lo[3]}} & mem_wb_raw[31:24]);
 
     // =========================================================================
     // Hazard & Forwarding Control
