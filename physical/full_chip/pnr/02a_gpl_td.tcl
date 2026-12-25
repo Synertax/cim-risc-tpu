@@ -20,6 +20,22 @@ read_liberty $PROJ/layout/tpu_sfu/runs/sky130_sfu_v10_openram/final/lib/max_ss_1
 read_liberty $CIM/lib/cim_bank_16x4_ss_100C_1v60.lib
 
 read_db $WORK/01_pdn.odb
+
+# The gaps between the macros are 100 to 160 um high and open on one side only. Filled with generic logic they need
+# more wires in and out than fit, and the router then pushes nets over the macros. Limit the density there during
+# global placement. The limits are removed again below, because the legalizer treats such an area as closed.
+foreach {x0 y0 x1 y1 dens} {
+      40 1437  690 1589 12
+      40 2217  690 2316 25
+    1857 2217 2560 2318 18
+    1857 1643 2560 1801 18
+    1857 1069 2560 1227 18
+    1857  495 2560  653 18
+} {
+    create_blockage -region [list $x0 $y0 $x1 $y1] -max_density $dens
+}
+# The 19 um strip at the right edge is a dead end from both sides, so no logic at all there.
+create_blockage -region {2540.2 40 2560 2316}
 read_sdc $PNR/cim_soc_top_pnr.sdc
 
 set_dont_use {
@@ -82,6 +98,15 @@ puts "=== ROUTABILITY-DRIVEN GLOBAL PLACEMENT (2600x2600, density=0.48, pad=2) =
 global_placement -density 0.48 -pad_left 2 -pad_right 2 -routability_driven -routability_target_rc_metric 1.00 -routability_inflation_ratio_coef 2.5
 if {[llength $rst_net] > 0} {
     unset_dont_touch $rst_net
+}
+set keep_y [expr {int(2318.0 * [[ord::get_db_block] getDbUnitsPerMicron])}]
+foreach b [[ord::get_db_block] getBlockages] {
+    # the analog bay keep-out (y >= 2318 um) stays
+    if {[[$b getBBox] yMin] < $keep_y} { odb::dbBlockage_destroy $b }
+}
+if {[llength [[ord::get_db_block] getBlockages]] != 1} {
+    puts "ERROR: Expected only the analog bay placement blockage to remain!"
+    exit 1
 }
 write_db $WORK/02_gpl.odb
 
