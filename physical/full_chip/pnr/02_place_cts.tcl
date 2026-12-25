@@ -394,6 +394,66 @@ proc replicate_broadcast_ffs {} {
     check_placement -verbose
 }
 
+# Clock buffers for the weight gates whose 16 flops sit too far apart to be driven directly: one clkbuf_8 in
+# the middle of each cluster, and for the longest reach a clkbuf_16 right behind the gate to drive them.
+# They switch only while weights are being loaded.
+proc buffer_spread_gated_nets {} {
+    set db [ord::get_db]
+    set block [[$db getChip] getBlock]
+    set dbu [expr {double([$block getDbUnitsPerMicron])}]
+    set master [$db findMaster sky130_fd_sc_hd__clkbuf_8]
+    set root_master [$db findMaster sky130_fd_sc_hd__clkbuf_16]
+    set gates {}
+    foreach inst [$block getInsts] {
+        if {[string match *u_w_icg* [$inst getName]]} { lappend gates $inst }
+    }
+    set idx 0; set added 0
+    foreach inst $gates {
+        set net [[$inst findITerm GCLK] getNet]
+        set bb [$net getTermBBox]
+        set span [expr {([$bb xMax] - [$bb xMin] + [$bb yMax] - [$bb yMin]) / $dbu}]
+        set k [expr {$span > 900.0 ? 4 : ($span > 500.0 ? 2 : 0)}]
+        if {$k == 0} { continue }
+        set pts {}
+        foreach it [$net getITerms] {
+            if {![$it isInputSignal]} { continue }
+            set b [$it getBBox]
+            lappend pts [list [expr {([$b xMin] + [$b xMax]) / 2}] [expr {([$b yMin] + [$b yMax]) / 2}] $it]
+        }
+        incr idx
+        if {$span > 700.0} {
+            set gb [$inst getBBox]
+            set rinst [odb::dbInst_create $block $root_master "clkbuf_wicg_${idx}_r"]
+            set rnet  [odb::dbNet_create $block "wicg_net_${idx}_r"]
+            $rnet setSigType CLOCK
+            $rinst setOrigin [$gb xMax] [$gb yMin]
+            $rinst setOrient R0
+            $rinst setPlacementStatus PLACED
+            [$rinst findITerm A] connect $net
+            [$rinst findITerm X] connect $rnet
+            set net $rnet
+            incr added
+        }
+        set c 0
+        foreach grp [split_2d_clusters $pts $k] {
+            set sx 0; set sy 0
+            foreach p $grp { incr sx [lindex $p 0]; incr sy [lindex $p 1] }
+            lassign [clamp_bay_xy [expr {$sx / [llength $grp]}] [expr {$sy / [llength $grp]}] $dbu] cx cy
+            set binst [odb::dbInst_create $block $master "clkbuf_wicg_${idx}_${c}"]
+            set bnet  [odb::dbNet_create $block "wicg_net_${idx}_${c}"]
+            $bnet setSigType CLOCK
+            $binst setOrigin $cx $cy
+            $binst setOrient R0
+            $binst setPlacementStatus PLACED
+            foreach p $grp { [lindex $p 2] disconnect; [lindex $p 2] connect $bnet }
+            [$binst findITerm A] connect $net
+            [$binst findITerm X] connect $bnet
+            incr c; incr added
+        }
+    }
+    puts "BUFFERED_SPREAD_GATED_NETS: gates=[llength $gates] split=$idx buffers=$added"
+}
+
 # 3. Apply calibrated Sky130A max RC + OpenRAM SS derate (1.35x late / 0.90x early)
 source $PNR/pnr_rc_cal.tcl
 apply_sky130_max_rc
@@ -423,6 +483,18 @@ replicate_broadcast_ffs
 
 # 4. Top-Level Clock Tree Synthesis (CTS) for clk & gated u_quiet_icg/1024 ICG trees
 puts "=== CLOCK TREE SYNTHESIS ==="
+# Newer OpenROAD versions copy each clock gate once per sink cluster (1,024 -> 7,056). The copies sit on the part
+# of the clock that never stops and raise its load from 37 to 95 pF. Each weight gate drives only 16 flops, so
+# leave those nets without a tree. buffer_spread_gated_nets handles the ones whose flops sit far apart.
+set gated_nets {}
+foreach p [get_pins -of_objects [get_cells -hier *u_w_icg*] -filter "name == GCLK"] {
+    lappend gated_nets [get_nets -of_objects $p]
+}
+if {[llength $gated_nets] != 1024} {
+    puts "ERROR: Expected 1024 weight clock gates, found [llength $gated_nets]!"
+    exit 1
+}
+set_cts_config -skip_nets $gated_nets
 clock_tree_synthesis \
     -root_buf sky130_fd_sc_hd__clkbuf_16 \
     -buf_list {sky130_fd_sc_hd__clkbuf_8 sky130_fd_sc_hd__clkbuf_16} \
@@ -432,6 +504,7 @@ clock_tree_synthesis \
 
 set_propagated_clock [all_clocks]
 repair_clock_nets
+buffer_spread_gated_nets
 set_placement_padding -global -left 1 -right 1; set_placement_padding -masters {sky130_fd_sc_hd__diode_2 sky130_fd_sc_hd__tapvpwrvgnd_1} -left 0 -right 0
 detailed_placement
 check_placement -verbose
@@ -480,12 +553,16 @@ set_placement_padding -global -left 1 -right 1; set_placement_padding -masters {
 detailed_placement
 check_placement -verbose
 estimate_parasitics -placement
-# Incremental post-DPL setup & DRV closure so legalization never leaves negative WNS or cap_v
-for {set ptouch 1} {$ptouch <= 2} {incr ptouch} {
-    if {[sta::worst_slack -max] >= 0.15 && [sta::max_capacitance_violation_count] == 0 && [sta::max_fanout_violation_count] == 0} {
+# Incremental post-DPL setup, hold & DRV closure so legalization never leaves negative WNS or cap_v.
+# Setup repair can undo a hold fix, so hold is checked here too.
+for {set ptouch 1} {$ptouch <= 3} {incr ptouch} {
+    set hold_now [sta::worst_slack -min]
+    if {[sta::worst_slack -max] >= 0.15 && $hold_now >= 0.05 && [sta::max_capacitance_violation_count] == 0 && [sta::max_fanout_violation_count] == 0} {
         break
     }
-    repair_timing -setup -setup_margin 0.35
+    puts "TOUCHUP $ptouch: setup [sta::worst_slack -max] hold $hold_now"
+    if {[sta::worst_slack -max] < 0.35} { repair_timing -setup -setup_margin 0.35 }
+    if {$hold_now < 0.05} { repair_timing -hold -hold_margin 0.15 }
     safe_repair_design -slew_margin 10 -cap_margin 20
     polish_drv "postdpl_${ptouch}"
     set_placement_padding -global -left 1 -right 1; set_placement_padding -masters {sky130_fd_sc_hd__diode_2 sky130_fd_sc_hd__tapvpwrvgnd_1} -left 0 -right 0
