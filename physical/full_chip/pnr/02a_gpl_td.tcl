@@ -21,27 +21,8 @@ read_liberty $CIM/lib/cim_bank_16x4_ss_100C_1v60.lib
 
 read_db $WORK/01_pdn.odb
 
-# The gaps between the macros are 100 to 160 um high and open on one side only. Filled with generic logic they need
-# more wires in and out than fit, and the router then pushes nets over the macros. The strip along the bottom edge and
-# the three channels above it carry all wires to and from the lower memories, so they need free tracks as well. Limit
-# the density there during global placement. The limits are removed again below, because the legalizer treats such an
-# area as closed.
-foreach {x0 y0 x1 y1 dens} {
-      40 1437  690 1589 12
-      40 2217  690 2316 25
-    1857 2217 2560 2318 18
-    1857 1643 2560 1801 18
-    1857 1069 2560 1227 18
-    1857  495 2560  653 18
-     560   40 2540   69 10
-     541   69  729  476 30
-    1011   69 1199  476 30
-    1681   69 1856  476 30
-} {
-    create_blockage -region [list $x0 $y0 $x1 $y1] -max_density $dens
-}
-# The 19 um strip at the right edge is a dead end from both sides, so no logic at all there.
-create_blockage -region {2540.2 40 2560 2316}
+source $PNR/density_limits.tcl
+create_density_limits
 read_sdc $PNR/cim_soc_top_pnr.sdc
 
 set_dont_use {
@@ -105,15 +86,7 @@ global_placement -density 0.48 -pad_left 2 -pad_right 2 -routability_driven -rou
 if {[llength $rst_net] > 0} {
     unset_dont_touch $rst_net
 }
-set keep_y [expr {int(2318.0 * [[ord::get_db_block] getDbUnitsPerMicron])}]
-foreach b [[ord::get_db_block] getBlockages] {
-    # the analog bay keep-out (y >= 2318 um) stays
-    if {[[$b getBBox] yMin] < $keep_y} { odb::dbBlockage_destroy $b }
-}
-if {[llength [[ord::get_db_block] getBlockages]] != 1} {
-    puts "ERROR: Expected only the analog bay placement blockage to remain!"
-    exit 1
-}
+remove_density_limits
 # u_pre_root_buf is where the precharge clock starts, and nothing may be inserted in front of it. Keep the gate that drives
 # it right beside it. The long wires are then on the gate's inputs, which repair_design can buffer.
 set pre_gate "NULL"; set pre_root "NULL"

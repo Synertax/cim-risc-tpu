@@ -629,6 +629,17 @@ proc bad_nets {bad_slews} {
     return $out
 }
 
+# The database escapes brackets in names of flattened nets, the timer does not. findNet alone misses those nets.
+proc find_net {name} {
+    global block net_by_name
+    set net [$block findNet $name]
+    if {$net ne "NULL"} { return $net }
+    if {![info exists net_by_name]} {
+        foreach n [$block getNets] { set net_by_name([string map [list [format %c 92] {}] [$n getName]]) $n }
+    }
+    return [expr {[info exists net_by_name($name)] ? $net_by_name($name) : "NULL"}]
+}
+
 proc route_length_um {net} {
     global dbu
     set len 0
@@ -773,7 +784,7 @@ proc repair_bad_nets {names} {
     set buffered 0; set upsized 0; set left {}
     foreach item $names {
         lassign $item nname why
-        set net [$block findNet $nname]
+        set net [find_net $nname]
         if {$net eq "NULL"} { lappend left "$nname ($why)"; continue }
         set len [route_length_um $net]
         set n 0

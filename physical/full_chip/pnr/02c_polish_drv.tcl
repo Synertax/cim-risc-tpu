@@ -76,6 +76,17 @@ report_worst_slack -max
 report_tns
 puts "pre_cap_v=[sta::max_capacitance_violation_count] pre_fan_v=[sta::max_fanout_violation_count]"
 
+# The database escapes brackets in names of flattened nets, the timer does not. findNet alone misses those nets.
+proc find_net {name} {
+    global block net_by_name
+    set net [$block findNet $name]
+    if {$net ne "NULL"} { return $net }
+    if {![info exists net_by_name]} {
+        foreach n [$block getNets] { set net_by_name([string map [list [format %c 92] {}] [$n getName]]) $n }
+    }
+    return [expr {[info exists net_by_name($name)] ? $net_by_name($name) : "NULL"}]
+}
+
 set total_changed 0
 set buf16_master [$db findMaster sky130_fd_sc_hd__buf_16]
 set minx [expr {int(round(60.0 * $dbu))}]
@@ -84,6 +95,8 @@ set miny [expr {int(round(60.0 * $dbu))}]
 set maxy [expr {int(round(2540.0 * $dbu))}]
 for {set pass 1} {$pass <= 4} {incr pass} {
     estimate_parasitics -placement
+    # Asking for the worst slack updates all delays. Without it the edge times below are those of the last pass.
+    sta::worst_slack -max
     set fix_nets {}
     set fixed_set [dict create]
 
@@ -130,8 +143,10 @@ for {set pass 1} {$pass <= 4} {incr pass} {
     set changed 0
     foreach nname $fix_nets {
         set reason [dict get $fixed_set $nname]
-        set db_net [$block findNet $nname]
+        set db_net [find_net $nname]
         if {$db_net eq "NULL"} { continue }
+        # A buffer in one clock branch shifts the clock behind it. Stage 2b2 splits slow clock nets instead.
+        if {[$db_net getSigType] eq "CLOCK"} { continue }
         set drv_iterm "NULL"
         set load_iterms {}
         foreach it [$db_net getITerms] {
