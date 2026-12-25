@@ -23,10 +23,10 @@
 //      unsigned, zero-skip, accumulation, quiet mode, analog and digital. Results
 //      must match a plain integer model, and cycle counts must stay in budget.
 //      +BOOTS=n runs n random programs instead of 2, +SEED=n changes them.
-//   5. The hardware result path. The vector unit (adding a bias) or the DMA
-//      fetches the results of random products by itself, with random shifts,
-//      into memory words or packed into scratchpad bytes at any position. The
-//      transfer starts right after CIM.MAC, without waiting for the product.
+//   5. The hardware result path. The vector unit (adding a bias), the DMA, or
+//      both at once fetch the results of random products by themselves, with
+//      random shifts, into memory words or packed into scratchpad bytes at any
+//      position. They start right after CIM.MAC, without waiting for it.
 //      Meanwhile the CPU reads results with CIM.RD and loads the very words
 //      being written. All of it must match a plain integer model, and no
 //      other byte may change.
@@ -242,8 +242,14 @@ module tb_cim_soc_top_pnr;
     // -------------------------------------------------------------------------
     // Test 5
     // -------------------------------------------------------------------------
-    logic               r_dma   [0:MAX_PROD-1]; // 1 = DMA, 0 = vector unit adding the bias
-    logic               r_pack  [0:MAX_PROD-1]; // 1 = scratchpad bytes, 0 = words in external memory
+    localparam int R_NONE = 0, R_WORDS = 1, R_PACKED = 2;
+    integer             r_sfu   [0:MAX_PROD-1]; // what the vector unit does: nothing, words in external memory, scratchpad bytes
+    integer             r_dma   [0:MAX_PROD-1]; // same for the DMA
+    logic               r_sync  [0:MAX_PROD-1]; // 1 = the CPU waits for the product first, so both units run freely
+    logic               r_dma1  [0:MAX_PROD-1]; // 1 = the DMA starts first
+    integer             r_gap   [0:MAX_PROD-1]; // instructions between the two starts
+    integer             r_late  [0:MAX_PROD-1]; // instructions before the CPU starts to read along
+    logic [23:0]        r_word  [0:MAX_PROD-1]; // which of the 5 scratchpad words its 8 loads read
     logic [4:0]         r_s1    [0:MAX_PROD-1]; // shift of the result window (cim.cfg)
     logic [4:0]         r_s2    [0:MAX_PROD-1]; // shift of the packed view (part of its address)
     logic               r_sp    [0:MAX_PROD-1]; // scratchpad 0 or 1
@@ -251,11 +257,13 @@ module tb_cim_soc_top_pnr;
     logic [31:0]        r_fill  [0:MAX_PROD-1]; // what is in the scratchpad before
     logic signed [31:0] r_bias  [0:MAX_PROD-1][0:15];
 
+    // Results of one product, 40 words: 16 result words, 8 values from CIM.RD, 8 loads made meanwhile, 5 scratchpad words after it
+    localparam int SLOT5 = 40;
+
     // x1 = SAR, x2 = DMA, x22 = vector unit, x21 = first scratchpad word, x20 = result pointer
     task automatic build_result_path_program();
-        integer t, j, c, r, b, g, loop_pc;
-        logic [31:0] dst, spad;
-        logic [4:0]  unit;
+        integer t, j, c, g, loop_pc;
+        logic [31:0] spad, bytes, words;
         build_program();                      // weights, activations and the weight transfer...
         pc_w = after_weights;                 // ...but other code for the products
         for (t = 0; t < n_prod; t = t + 1) for (c = 0; c < 16; c = c + 1) ext_mem[BIAS_BASE + 16 * t + c] = r_bias[t][c];
@@ -267,9 +275,9 @@ module tb_cim_soc_top_pnr;
         sw(5'd8, 5'd22, 12'h000); sw(5'd8, 5'd2, 12'h000);             // both read the result window
         li(5'd9, BASE_EXT_MEM + A_BASE * 4);
         for (t = 0; t < n_prod; t = t + 1) begin
-            unit = r_dma[t] ? 5'd2 : 5'd22;
-            spad = (r_sp[t] ? BASE_SPAD1 : BASE_SPAD0) + (r_first[t] / 4) * 4;
-            dst  = r_pack[t] ? (BASE_SPAD_I8 + {11'd0, r_s2[t], 3'd0, r_sp[t], 12'd0} + 4 * r_first[t]) : (BASE_EXT_MEM + (RES_BASE + 32 * t) * 4);
+            spad  = (r_sp[t] ? BASE_SPAD1 : BASE_SPAD0) + (r_first[t] / 4) * 4;
+            bytes = BASE_SPAD_I8 + {11'd0, r_s2[t], 3'd0, r_sp[t], 12'd0} + 4 * r_first[t];
+            words = BASE_EXT_MEM + (RES_BASE + SLOT5 * t) * 4;
             li(5'd5, {16'd0, p_ctrl[t]}); sw(5'd5, 5'd1, 12'h000);
             cim(CIM_CFG, 5'd0, 5'd0, {1'b0, p_cfg[t][10:5], r_s1[t]});
             for (g = 0; g < 4; g = g + 1) begin
@@ -279,55 +287,72 @@ module tb_cim_soc_top_pnr;
             li(5'd21, spad);
             li(5'd6, r_fill[t]);
             for (j = 0; j < 5; j = j + 1) sw(5'd6, 5'd21, 4 * j);
-            li(5'd3, dst); sw(5'd3, unit, r_dma[t] ? 12'h004 : 12'h008);
-            if (!r_dma[t]) begin li(5'd3, BASE_EXT_MEM + (BIAS_BASE + 16 * t) * 4); sw(5'd3, 5'd22, 12'h004); end
-            addi(5'd3, 5'd0, r_dma[t] ? 12'd1 : 12'd5);                // start, or RES_ADD and start
+            if (r_sfu[t] != R_NONE) begin
+                li(5'd3, (r_sfu[t] == R_WORDS) ? words : bytes);      sw(5'd3, 5'd22, 12'h008);
+                li(5'd3, BASE_EXT_MEM + (BIAS_BASE + 16 * t) * 4);    sw(5'd3, 5'd22, 12'h004);
+            end
+            if (r_dma[t] != R_NONE) begin li(5'd3, (r_dma[t] == R_WORDS) ? words : bytes); sw(5'd3, 5'd2, 12'h004); end
+            addi(5'd3, 5'd0, 12'd5);                                   // RES_ADD and start
+            addi(5'd7, 5'd0, 12'd1);                                   // start
             cim(CIM_MAC, 5'd0, 5'd0, {8'd0, p_bank[t], p_accum[t]});
-            sw(5'd3, unit, 12'h014);
+            if (r_sync[t]) cim(CIM_SYNC, 5'd0, 5'd0, 12'd0);
+            if (r_dma1[t] && (r_dma[t] != R_NONE)) sw(5'd7, 5'd2, 12'h014);
+            else if (r_sfu[t] != R_NONE)           sw(5'd3, 5'd22, 12'h014);
+            if ((r_sfu[t] != R_NONE) && (r_dma[t] != R_NONE)) for (j = 0; j < r_gap[t]; j = j + 1) addi(5'd0, 5'd0, 12'd0);
+            if (r_dma1[t] && (r_dma[t] != R_NONE)) begin if (r_sfu[t] != R_NONE) sw(5'd3, 5'd22, 12'h014); end
+            else if (r_dma[t] != R_NONE)           sw(5'd7, 5'd2, 12'h014);
+            for (j = 0; j < r_late[t]; j = j + 1) addi(5'd0, 5'd0, 12'd0);
             for (j = 0; j < 8; j = j + 1) begin                         // the CPU reads along
                 addi(5'd28, 5'd0, (2 * j + t) % 16);
                 cim(CIM_RD, 5'd6, 5'd28, 12'd0);      sw(5'd6, 5'd20, 64 + 4 * j);
-                lw(5'd6, 5'd21, 4 * (j % 5));         sw(5'd6, 5'd20, 96 + 4 * j);
+                if (j % 4 == 1) begin                                   // four loads in four cycles
+                    for (g = 0; g < 4; g = g + 1) lw(5'd10 + g[4:0], 5'd21, 4 * r_word[t][3 * (j - 1 + g) +: 3]);
+                    for (g = 0; g < 4; g = g + 1) sw(5'd10 + g[4:0], 5'd20, 96 + 4 * (j - 1 + g));
+                end
             end
             loop_pc = pc_w;
-            lw(5'd4, unit, 12'h014);
+            lw(5'd4, 5'd2,  12'h014);
+            lw(5'd5, 5'd22, 12'h014);
+            emit({7'd0, 5'd5, 5'd4, 3'b110, 5'd4, 7'b0110011});         // or x4, x4, x5
             emit({12'h001, 5'd4, 3'b111, 5'd4, OP_ALUI});
             bne(5'd4, 5'd0, loop_pc);
-            if (r_pack[t]) for (j = 0; j < 5; j = j + 1) begin lw(5'd6, 5'd21, 4 * j); sw(5'd6, 5'd20, 4 * j); end
-            addi(5'd20, 5'd20, 12'd128);
+            for (j = 0; j < 5; j = j + 1) begin lw(5'd6, 5'd21, 4 * j); sw(5'd6, 5'd20, 128 + 4 * j); end
+            addi(5'd20, 5'd20, 4 * SLOT5);
         end
     endtask
 
     task automatic check_result_path();
         integer t, r, c, j, res, w, k;
-        logic signed [31:0] v;
+        logic signed [31:0] v, v_sfu, v_dma;
         logic [7:0] old_b, new_b;
         logic [7:0] bytes [0:19];
         check("test 5 products run", 0, mac_n, n_prod);
         for (c = 0; c < 16; c = c + 1) acc[c] = 32'sd0;
         for (t = 0; t < n_prod; t = t + 1) begin
-            res = RES_BASE + 32 * t;
+            res = RES_BASE + SLOT5 * t;
             for (j = 0; j < 20; j = j + 1) bytes[j] = r_fill[t][8 * (j % 4) +: 8];
             for (c = 0; c < 16; c = c + 1) begin
                 if (!p_accum[t]) acc[c] = 32'sd0;
                 for (r = 0; r < 16; r = r + 1)
                     acc[c] = acc[c] + act_val(act[t][r], p_cfg[t]) * wgt_val(wgt[p_bank[t]][r][c], p_cfg[t]);
-                v = acc[c] >>> r_s1[t];
-                if (!r_dma[t]) v = v + r_bias[t][c];
-                if (r_pack[t]) begin
-                    v = v >>> r_s2[t];
+                v_dma = acc[c] >>> r_s1[t];
+                v_sfu = v_dma + r_bias[t][c];
+                if (r_sfu[t] == R_WORDS) check("result word from the SFU", 100 * t + c, ext_mem[res + c], v_sfu);
+                if (r_dma[t] == R_WORDS) check("result word from the DMA", 100 * t + c, ext_mem[res + c], v_dma);
+                if ((r_sfu[t] == R_PACKED) || (r_dma[t] == R_PACKED)) begin
+                    v = ((r_sfu[t] == R_PACKED) ? v_sfu : v_dma) >>> r_s2[t];
                     bytes[r_first[t] % 4 + c] = (v > 32'sd127) ? 8'h7F : (v < -32'sd128) ? 8'h80 : v[7:0];
-                end else check("result word", 100 * t + c, ext_mem[res + c], v);
+                end
             end
-            if (r_pack[t]) for (j = 0; j < 5; j = j + 1)
-                check("packed word", 100 * t + j, ext_mem[res + j], {bytes[4*j+3], bytes[4*j+2], bytes[4*j+1], bytes[4*j]});
+            for (j = 0; j < 5; j = j + 1)
+                check("scratchpad word", 100 * t + j, ext_mem[res + 32 + j], {bytes[4*j+3], bytes[4*j+2], bytes[4*j+1], bytes[4*j]});
             for (j = 0; j < 8; j = j + 1) begin
                 check("CIM.RD during the transfer", 100 * t + j, ext_mem[res + 16 + j], acc[(2 * j + t) % 16]);
                 w = ext_mem[res + 24 + j];
                 for (k = 0; k < 4; k = k + 1) begin             // every byte the CPU saw is either still old or already new
-                    old_b = r_fill[t][8 * k +: 8]; new_b = bytes[4 * (j % 5) + k];
+                    old_b = r_fill[t][8 * k +: 8]; new_b = bytes[4 * r_word[t][3 * j +: 3] + k];
                     if ((w[8*k +: 8] !== old_b) && (w[8*k +: 8] !== new_b)) begin
-                        $display("FAIL load during the transfer, product %0d, word %0d, byte %0d: got %02x, neither %02x nor %02x", t, j % 5, k, w[8*k +: 8], old_b, new_b);
+                        $display("FAIL load during the transfer, product %0d, word %0d, byte %0d: got %02x, neither %02x nor %02x", t, r_word[t][3 * j +: 3], k, w[8*k +: 8], old_b, new_b);
                         err_cnt = err_cnt + 1;
                     end
                 end
@@ -513,12 +538,24 @@ module tb_cim_soc_top_pnr;
                 p_cfg[t]    = {k[6:5], k[7], 2'b00, k[8], 5'd0};
                 p_analog[t] = k[9];
                 p_ctrl[t]   = k[9] ? (k[10] ? 16'h5519 : 16'h1519) : 16'h0000;
-                {r_dma[t], r_pack[t]} = t + k[11];                          // all four kinds in every program
+                case ((t + k[11]) % 6)                                      // all kinds in every program
+                    0:       begin r_sfu[t] = R_WORDS;  r_dma[t] = R_NONE;   end
+                    1:       begin r_sfu[t] = R_NONE;   r_dma[t] = R_WORDS;  end
+                    2:       begin r_sfu[t] = R_WORDS;  r_dma[t] = R_PACKED; end
+                    3:       begin r_sfu[t] = R_PACKED; r_dma[t] = R_NONE;   end
+                    4:       begin r_sfu[t] = R_NONE;   r_dma[t] = R_PACKED; end
+                    default: begin r_sfu[t] = R_PACKED; r_dma[t] = R_WORDS;  end
+                endcase
                 r_sp[t]     = k[12];
                 r_s1[t]     = (k[14:13] == 2'd0) ? k[19:15] : k[17:15];     // mostly small shifts
                 r_s2[t]     = (k[21:20] == 2'd0) ? k[26:22] : k[24:22];
                 r_fill[t]   = $random(seed);
                 r_first[t]  = $unsigned($random(seed)) % 1005;
+                r_sync[t]   = k[27];
+                r_dma1[t]   = k[28];
+                r_gap[t]    = k[31:29];
+                r_late[t]   = $unsigned($random(seed)) % 12;
+                for (i = 0; i < 8; i = i + 1) r_word[t][3 * i +: 3] = $unsigned($random(seed)) % 5;
                 for (r = 0; r < 16; r = r + 1) act[t][r] = $random(seed);
                 i = 4 + $unsigned($random(seed)) % 27;                      // biases from 5 to 31 bits
                 for (c = 0; c < 16; c = c + 1) r_bias[t][c] = $signed($random(seed)) >>> i;
