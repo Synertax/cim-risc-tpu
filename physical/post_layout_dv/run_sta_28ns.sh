@@ -5,12 +5,14 @@
 # Run INSIDE iic-osic-tools:
 #   bash /foss/designs/Digital/cim_risc_tpu/layout/post_layout_dv/run_sta_28ns.sh [period_ns]
 # IO budget: 20 % of period in / 20 % out (same rule OpenLane used).
-# Ports with their own arrival time in the macro constraints (CPU memory data) keep it.
+# Ports with their own arrival time in the macro constraints (CPU memory data) keep it at 28 ns. The memories launch
+# this data on the falling clock edge, so at another period it moves by half of the difference.
 # =============================================================================
 set -uo pipefail
 export PATH="/foss/tools/bin:/foss/tools/sak:/usr/local/bin:/usr/bin:/bin:${PATH}"
 PERIOD="${1:-28.0}"
 IO=$(python3 -c "print(round(0.2*$PERIOD,4))")
+half_shift() { python3 -c "print(f'{$1 + ($PERIOD - 28) / 2:.4f}')"; }
 
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 LOG="$PROJ/layout/post_layout_dv/logs/sta_${PERIOD}ns"; mkdir -p "$LOG"
@@ -63,6 +65,7 @@ for m in cim_risc_core tpu_dma_2d tpu_sfu; do
   r="$PROJ/${RUN[$m]}/final"
   sed -E -e "s/-period [0-9.]+/-period $PERIOD/" \
          -e "s/(set_(input|output)_delay )5\.6000 /\1$IO /" \
+         -e "s/(set_input_delay )23\.4000 /\1$(half_shift 23.4) /; s/(set_input_delay )17\.6000 /\1$(half_shift 17.6) /" \
          "$r/sdc/$m.sdc" > "$LOG/$m.sdc"
   for c in $CORNERS; do
     while [ "$(jobs -rp | wc -l)" -ge "$STA_JOBS" ]; do sleep 0.5; done
