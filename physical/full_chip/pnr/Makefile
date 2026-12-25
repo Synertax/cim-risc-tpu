@@ -6,8 +6,11 @@
 #   make -j sta_max_ss    run one step and what it needs
 #
 # A step is done when it ends without an error and its log says that it passed.
-# work_v3/done/<step> records this. If a script or the RTL changes, all steps
-# that depend on it run again, so the gate never sees an old result.
+# work_v3/done/<step> records this. If a script, the RTL of the chip top or a
+# layout of a hard macro changes, all steps that depend on it run again.
+# This flow does not build the hard macros (CPU, DMA, SFU). After a change to
+# their RTL, harden them first, set the new run name in the scripts and below,
+# and let ../../post_layout_dv/run_dv_audit.sh prove that they match the RTL.
 # THREADS is the number of threads for detailed routing and IR drop.
 # On 8 threads the layout takes about 2.5 hours.
 # Every step says how much memory it needs, and with_memory.py lets it start
@@ -69,7 +72,12 @@ $(LAYOUT) $(CHECKS) gate: %: $(DONE)/%
 # --- Synthesis, floorplan, placement, clock tree ---
 SETUP := cim_soc_top_pnr.sdc pdk_lib.tcl pnr_rc_cal.tcl openram_derate.tcl
 
-$(DONE)/synth: 00_synth.sh cim_soc_top_pnr.sv cim_sar_mmio_ctrl.sv $(wildcard ../../../rtl/*.sv)
+MACRO_RUNS := ../../cim_risc_core/runs/sky130_core_v9_byte_enable ../../tpu_dma_2d/runs/sky130_dma_v4_openram \
+              ../../tpu_sfu/runs/sky130_sfu_v10_openram
+MACROS     := $(foreach r,$(MACRO_RUNS),$(foreach m,$(word 3,$(subst /, ,$(r))),\
+              $(r)/final/lef/$(m).lef $(r)/final/gds/$(m).gds $(r)/final/nl/$(m).nl.v))
+
+$(DONE)/synth: 00_synth.sh cim_soc_top_pnr.sv cim_sar_mmio_ctrl.sv $(wildcard ../../../rtl/*.sv) $(MACROS)
 	$(call run,bash 00_synth.sh,00_synth.console.log,PASSED,2)
 
 $(DONE)/floorplan: $(DONE)/synth 01_floorplan_pdn.tcl
