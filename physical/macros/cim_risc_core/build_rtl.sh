@@ -15,6 +15,7 @@ sv2v \
   rtl/regfile.sv \
   rtl/alu.sv \
   rtl/hazard_unit.sv \
+  rtl/muldiv.sv \
   rtl/cim_risc_core.sv \
   > "$LAYOUT_DIR/src/cim_risc_core.v"
 
@@ -32,6 +33,7 @@ iverilog -g2012 -Wall -o /tmp/cim_soc_sv2v.vvp \
   rtl/tpu_dma_2d.sv \
   rtl/tpu_sfu.sv \
   "$LAYOUT_DIR/src/cim_risc_core.v" \
+  rtl/cpu_timer.sv \
   rtl/cim_soc_top.sv \
   tb/tb_cim_soc.sv
 

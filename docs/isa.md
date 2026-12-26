@@ -58,7 +58,44 @@ Start the next product only after the transfer has finished, or it reads the new
 
 **Quiet mode.** With `CTRL[14]` set, the CPU, DMA, SFU and SRAM clocks stop for two of the three cycles of every analog bit-plane, so only one digital clock edge in three reaches them while an analog product runs.
 
-## 4. Build & Simulate the Testbenches (`iverilog -g2012`)
+## 4. The CPU: RV32IM with Interrupts
+
+The CPU runs RV32I plus multiply and divide (`M`) and the control register instructions (`Zicsr`). `mul`, `mulh`, `mulhu` and `mulhsu` take 4 cycles in EX, `div`, `divu`, `rem` and `remu` 35. `fence` does nothing, because memory accesses are never reordered.
+
+| Register | Address | Meaning |
+|---|---|---|
+| `mstatus` | `0x300` | `[3]` MIE: interrupts on, `[7]` MPIE: MIE before the trap |
+| `mie`, `mip` | `0x304`, `0x344` | Enabled and pending interrupts: `[7]` timer, `[16]` CIM product done, `[17]` DMA done, `[18]` SFU done |
+| `mtvec` | `0x305` | Address of the trap handler. **0 after reset: a trap halts the CPU.** This is what `halt` (`ecall`) does |
+| `mscratch`, `mepc`, `mcause` | `0x340`–`0x342` | As in the RISC-V specification. Causes: 2 unknown instruction, 3 `ebreak`, 11 `ecall`, `0x8000_0000` + bit number for interrupts |
+| `mcycle(h)`, `minstret(h)` | `0xB00`, `0xB02`, `0xB80`, `0xB82` | Counters, also readable as `cycle` and `instret` (`0xC00`…) |
+
+- The timer interrupt stays pending as long as the timer is at or past its compare value. The other three are events: hardware sets the bit when the block finishes, and software clears it by writing `mip`.
+- `wfi` stops the pipeline until an interrupt enabled in `mie` is pending, even if `mstatus` has interrupts switched off. To sleep until a block is done, switch interrupts off in `mstatus`, check the busy bit, sleep, and switch them on again. With interrupts on, a handler could clear the event between the check and `wfi`, and the CPU would not wake up. `dma_wait()` and `sfu_wait()` in `sw/lib/cim.h` do this.
+- Timer at `0x4000_0400`: `+0x00` time and `+0x04` its upper half, counting clock cycles; `+0x08` and `+0x0C` the 64-bit compare value, all ones after reset.
+- Not built: traps for unaligned accesses, `mtval`, vectored interrupts, an interrupt pin. Unknown control registers read 0.
+
+## 5. Programs in C
+
+`sw/build.sh <name> <files>` compiles for the chip with the RISC-V compiler of the `iic-osic-tools` container. `sw/lib` holds the start-up code, the linker script and `cim.h`, the library for the CIM array, the DMA, the SFU, the timer and the interrupts. `sw/run_tests.sh` builds three programs and runs them on the SoC model and on the chip top, which copies them from the external memory first.
+
+```c
+#include "cim.h"
+cim_load_weights(0, w);                     // int8_t w[16][16], [input][output]
+cim_matvec(out, x, 16, 0, bias, 5);         // out[c] = (sum of x[i] * w[i][c] >> 5) + bias[c]
+```
+
+| What | Where | Room |
+|---|---|---|
+| Program | IMEM, copied from `0x1000_3000` at reset | 4 KB |
+| Constants and start values | EXT_MEM, from `0x1000_0000` | 12 KB with `EXT_BSS` buffers |
+| Variables and stack | DMEM | 4 KB |
+
+- `main()` returns its result to address 0 of DMEM; the testbench expects 0.
+- 64-bit division pulls in library routines of 1.4 KB each and takes about 650 cycles. Avoid it where you can.
+- The demo network in C needs 160 cycles per sample, against 122 in assembly (`programs/nn_infer.s`).
+
+## 6. Build & Simulate the Testbenches (`iverilog -g2012`)
 ```bash
 python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex
 python3 tools/asm.py programs/test_tpu_full.s -o sim/prog_tpu.hex

@@ -14,6 +14,8 @@ rtl/cim_sram_array.sv
 rtl/regfile.sv
 rtl/alu.sv
 rtl/hazard_unit.sv
+rtl/muldiv.sv
+rtl/cpu_timer.sv
 rtl/cim_risc_core.sv
 rtl/tpu_dma_2d.sv
 rtl/tpu_sfu.sv

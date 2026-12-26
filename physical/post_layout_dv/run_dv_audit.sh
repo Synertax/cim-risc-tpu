@@ -32,7 +32,7 @@ SFU_RUN="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}"
 PKG="rtl/cim_isa_pkg.sv"
 OPENRAM="rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v rtl/sram_bank_arb_1rw1r.sv rtl/hw_result_path.sv rtl/word_fifo.sv"
 BEHAV="$PKG $OPENRAM rtl/cim_icg_cell.sv rtl/cim_col_slice.sv rtl/cim_analog_16x16_wrap.sv ../../Analog/cim_array/bank/macro/verilog/cim_bank_16x4.v ../../Analog/cim_array/macro/verilog/cim_col_adc.v rtl/sar_adc10_col_bank.sv rtl/cim_sram_array.sv"
-FULL_RTL="$BEHAV rtl/regfile.sv rtl/alu.sv rtl/hazard_unit.sv rtl/cim_risc_core.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv rtl/cim_soc_top.sv"
+FULL_RTL="$BEHAV rtl/regfile.sv rtl/alu.sv rtl/hazard_unit.sv rtl/muldiv.sv rtl/cpu_timer.sv rtl/cim_risc_core.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv rtl/cim_soc_top.sv"
 NL_FINAL="$CORE_RUN/final/nl/cim_risc_core.nl.v $DMA_RUN/final/nl/tpu_dma_2d.nl.v $SFU_RUN/final/nl/tpu_sfu.nl.v"
 
 declare -A RES
@@ -136,6 +136,8 @@ fi
   && grep -q "DONE (PASS" "$LOG/audit_sby_hazard.log" \
   && record formal_sby:hazard_unit PASS || record formal_sby:hazard_unit "FAIL (see audit_sby_hazard.log)"
 
+bash "$PROJ/sw/run_tests.sh" > "$LOG/audit_c_programs.log" 2>&1 && grep -q "^C TESTS PASSED" "$LOG/audit_c_programs.log" \
+  && record sw:c_programs PASS || record sw:c_programs "FAIL (see audit_c_programs.log)"
 bash "$PROJ/dv/cocotb/run_cocotb.sh" > "$LOG/audit_cocotb_isa.log" 2>&1 \
   && grep -Eq "PASS=[1-9][0-9]* FAIL=0" "$LOG/audit_cocotb_isa.log" \
   && record cocotb:random_isa_vs_iss PASS || record cocotb:random_isa_vs_iss "FAIL (see audit_cocotb_isa.log)"
@@ -191,7 +193,7 @@ fi
 
 cat > "$TMP/core_cut.ys" <<EOF
 plugin -i slang
-read_slang $PROJ/$PKG $PROJ/rtl/regfile.sv $PROJ/rtl/alu.sv $PROJ/rtl/hazard_unit.sv $PROJ/rtl/cim_risc_core.sv --top cim_risc_core
+read_slang $PROJ/$PKG $PROJ/rtl/regfile.sv $PROJ/rtl/alu.sv $PROJ/rtl/hazard_unit.sv $PROJ/rtl/muldiv.sv $PROJ/rtl/cim_risc_core.sv --top cim_risc_core
 hierarchy -top cim_risc_core
 proc; flatten -noscopeinfo; opt_clean
 rename cim_risc_core gold

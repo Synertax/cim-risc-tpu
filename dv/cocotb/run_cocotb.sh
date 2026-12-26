@@ -26,6 +26,8 @@ sources = [
     proj / "rtl" / "regfile.sv",
     proj / "rtl" / "alu.sv",
     proj / "rtl" / "hazard_unit.sv",
+    proj / "rtl" / "muldiv.sv",
+    proj / "rtl" / "cpu_timer.sv",
     proj / "rtl" / "tpu_dma_2d.sv",
     proj / "rtl" / "tpu_sfu.sv",
     proj / "rtl" / "sar_adc10_col_bank.sv",

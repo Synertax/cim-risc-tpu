@@ -28,9 +28,11 @@ iverilog -g2012 -Wall -o /tmp/tpu_dma_sv2v.vvp \
   rtl/regfile.sv \
   rtl/alu.sv \
   rtl/hazard_unit.sv \
+  rtl/muldiv.sv \
   rtl/cim_risc_core.sv \
   "$LAYOUT_DIR/src/tpu_dma_2d.v" \
   rtl/tpu_sfu.sv \
+  rtl/cpu_timer.sv \
   rtl/cim_soc_top.sv \
   tb/tb_tpu_soc.sv
 

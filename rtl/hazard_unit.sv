@@ -3,6 +3,8 @@
 // Module: hazard_unit
 // Description: Full EX/MEM & MEM/WB data forwarding, 1-cycle load-use interlock
 //              (for LW and CIM.RD), branch flush, and decoupled CIM busy stall.
+//              An instruction that needs several cycles in EX (multiply, divide,
+//              WFI) holds itself and everything behind it, while MEM goes on empty.
 // =============================================================================
 module hazard_unit (
     // EX stage operand forwarding sources
@@ -32,6 +34,7 @@ module hazard_unit (
 
     // Control & CIM array / synchronous DMEM status
     input  logic       ex_redirect,
+    input  logic       ex_wait,             // The instruction in EX is not finished
     input  logic       ex_mem_is_cim_array_op,
     input  logic       ex_mem_is_halt,
     input  logic       cim_busy,
@@ -57,6 +60,7 @@ module hazard_unit (
     logic cim_stall;
     logic mem_stall;
     logic halt_freeze;
+    logic ex_hold;
 
     always @* begin
         // Forwarding to EX stage
@@ -89,10 +93,12 @@ module hazard_unit (
         mem_stall   = cim_stall || dmem_stall;
         halt_freeze = halted || (ex_mem_valid && ex_mem_is_halt && !cim_busy);
 
+        ex_hold     = ex_wait && !halt_freeze;
+
         stall_mem     = mem_stall;
-        stall_ex      = mem_stall;
-        stall_id      = mem_stall || load_use_hazard;
-        stall_if      = mem_stall || load_use_hazard || halt_freeze;
+        stall_ex      = mem_stall || ex_hold;
+        stall_id      = mem_stall || ex_hold || load_use_hazard;
+        stall_if      = mem_stall || ex_hold || load_use_hazard || halt_freeze;
 
         flush_id      = !mem_stall && (ex_redirect || halt_freeze);
         flush_ex      = !mem_stall && (ex_redirect || load_use_hazard || halt_freeze);

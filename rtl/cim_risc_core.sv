@@ -3,6 +3,10 @@
 // Module: cim_risc_core
 // Description: 5-stage (IF -> ID -> EX -> MEM -> WB) pipelined 32-bit RISC core
 //              with custom CIM instructions and non-blocking CIM execution.
+//              RV32IM, machine mode only. Traps and interrupts are taken in EX,
+//              where branches are decided: everything older finishes, the
+//              instruction in EX and everything younger is dropped. As long as no
+//              trap handler is set (mtvec = 0), a trap halts the CPU instead.
 // =============================================================================
 module cim_risc_core (
     input  logic        clk,
@@ -35,6 +39,11 @@ module cim_risc_core (
     input  logic        cim_done,
     input  logic [31:0] cim_rd_data,
 
+    // Interrupt sources: timer (level), DMA and SFU (when they finish). CIM uses cim_done
+    input  logic        timer_irq,
+    input  logic        dma_busy,
+    input  logic        sfu_busy,
+
     output logic        halted
 );
     import cim_isa_pkg::*;
@@ -51,6 +60,14 @@ module cim_risc_core (
     logic [31:0] csr_instret;
     logic [31:0] csr_cim_cfg;
     logic        cim_done_sticky;
+    logic [31:0] csr_cycleh, csr_instreth;
+    logic        mstatus_mie, mstatus_mpie;
+    logic [31:2] csr_mtvec, csr_mepc;
+    logic [31:0] csr_mscratch;
+    logic        mcause_irq;
+    logic [4:0]  mcause_code;
+    logic [3:0]  mie, mip;              // {SFU, DMA, CIM, timer}
+    logic        dma_busy_d1, sfu_busy_d1;
 
     assign cim_cfg_out = csr_cim_cfg;
 
@@ -157,7 +174,9 @@ module cim_risc_core (
     logic        id_alu_src_a_pc;
     logic [3:0]  id_alu_op;
     logic        id_is_load, id_is_store, id_is_branch, id_is_jal, id_is_jalr;
-    logic        id_is_halt, id_is_csr;
+    logic        id_is_csr, id_is_mret, id_is_wfi, id_is_md;
+    logic        id_is_exc;             // ECALL, EBREAK or an unknown instruction
+    logic [3:0]  id_exc_code;
     logic        id_is_cim_act, id_is_cim_rd, id_is_cim_cfg, id_is_cim_array_op;
     logic [2:0]  id_cim_op;
 
@@ -174,8 +193,12 @@ module cim_risc_core (
         id_is_branch       = 1'b0;
         id_is_jal          = 1'b0;
         id_is_jalr         = 1'b0;
-        id_is_halt         = 1'b0;
         id_is_csr          = 1'b0;
+        id_is_mret         = 1'b0;
+        id_is_wfi          = 1'b0;
+        id_is_md           = 1'b0;
+        id_is_exc          = 1'b0;
+        id_exc_code        = 4'd2;
         id_is_cim_act      = 1'b0;
         id_is_cim_rd       = 1'b0;
         id_is_cim_cfg      = 1'b0;
@@ -187,6 +210,7 @@ module cim_risc_core (
                 id_uses_rs1 = 1'b1;
                 id_uses_rs2 = 1'b1;
                 id_reg_we   = 1'b1;
+                id_is_md    = (id_funct7 == 7'b0000001);
                 case (id_funct3)
                     3'b000: id_alu_op = id_funct7[5] ? ALU_SUB : ALU_ADD;
                     3'b001: id_alu_op = ALU_SLL;
@@ -272,13 +296,25 @@ module cim_risc_core (
             end
 
             OP_SYS: begin
-                if (id_funct3 == 3'b000) begin
-                    id_is_halt = 1'b1;
-                end else if (id_funct3 == 3'b010) begin
-                    id_is_csr = 1'b1;
-                    id_reg_we = 1'b1;
+                if (id_funct3[1:0] != 2'b00) begin
+                    id_is_csr   = 1'b1;
+                    id_reg_we   = 1'b1;
+                    id_uses_rs1 = !id_funct3[2];
+                end else begin
+                    case (if_id_instr[31:20])
+                        12'h302: id_is_mret = 1'b1;
+                        12'h105: id_is_wfi  = 1'b1;
+                        default: begin
+                            id_is_exc   = 1'b1;
+                            id_exc_code = (if_id_instr[31:20] == 12'h000) ? 4'd11 :   // ECALL
+                                          (if_id_instr[31:20] == 12'h001) ? 4'd3  :   // EBREAK
+                                                                            4'd2;
+                        end
+                    endcase
                 end
             end
+
+            OP_FENCE: ;
 
             OP_CIM: begin
                 id_cim_op = id_funct3;
@@ -318,11 +354,11 @@ module cim_risc_core (
                     CIM_SYNC: begin
                         id_is_cim_array_op = 1'b1;
                     end
-                    default: ;
+                    default: id_is_exc = 1'b1;
                 endcase
             end
 
-            default: ;
+            default: id_is_exc = 1'b1;
         endcase
     end
 
@@ -360,7 +396,8 @@ module cim_risc_core (
     logic        id_ex_alu_src_b_imm, id_ex_alu_src_a_pc;
     logic [3:0]  id_ex_alu_op;
     logic        id_ex_is_load, id_ex_is_store, id_ex_is_branch, id_ex_is_jal, id_ex_is_jalr;
-    logic        id_ex_is_halt, id_ex_is_csr;
+    logic        id_ex_is_csr, id_ex_is_mret, id_ex_is_wfi, id_ex_is_md, id_ex_is_exc;
+    logic [3:0]  id_ex_exc_code;
     logic        id_ex_is_cim_act, id_ex_is_cim_rd, id_ex_is_cim_cfg, id_ex_is_cim_array_op;
     logic [2:0]  id_ex_cim_op;
 
@@ -377,6 +414,7 @@ module cim_risc_core (
             id_ex_funct3          <= 3'd0;
             id_ex_act_funct       <= 3'd0;
             id_ex_csr_addr        <= 12'd0;
+            id_ex_exc_code        <= 4'd0;
             id_ex_reg_we          <= 1'b0;
             id_ex_alu_src_b_imm   <= 1'b0;
             id_ex_alu_src_a_pc    <= 1'b0;
@@ -386,8 +424,11 @@ module cim_risc_core (
             id_ex_is_branch       <= 1'b0;
             id_ex_is_jal          <= 1'b0;
             id_ex_is_jalr         <= 1'b0;
-            id_ex_is_halt         <= 1'b0;
             id_ex_is_csr          <= 1'b0;
+            id_ex_is_mret         <= 1'b0;
+            id_ex_is_wfi          <= 1'b0;
+            id_ex_is_md           <= 1'b0;
+            id_ex_is_exc          <= 1'b0;
             id_ex_is_cim_act      <= 1'b0;
             id_ex_is_cim_rd       <= 1'b0;
             id_ex_is_cim_cfg      <= 1'b0;
@@ -401,8 +442,11 @@ module cim_risc_core (
             id_ex_is_branch       <= 1'b0;
             id_ex_is_jal          <= 1'b0;
             id_ex_is_jalr         <= 1'b0;
-            id_ex_is_halt         <= 1'b0;
             id_ex_is_csr          <= 1'b0;
+            id_ex_is_mret         <= 1'b0;
+            id_ex_is_wfi          <= 1'b0;
+            id_ex_is_md           <= 1'b0;
+            id_ex_is_exc          <= 1'b0;
             id_ex_is_cim_act      <= 1'b0;
             id_ex_is_cim_rd       <= 1'b0;
             id_ex_is_cim_cfg      <= 1'b0;
@@ -428,15 +472,19 @@ module cim_risc_core (
             id_ex_is_branch       <= id_is_branch;
             id_ex_is_jal          <= id_is_jal;
             id_ex_is_jalr         <= id_is_jalr;
-            id_ex_is_halt         <= id_is_halt;
             id_ex_is_csr          <= id_is_csr;
+            id_ex_is_mret         <= id_is_mret;
+            id_ex_is_wfi          <= id_is_wfi;
+            id_ex_is_md           <= id_is_md;
+            id_ex_is_exc          <= id_is_exc;
+            id_ex_exc_code        <= id_exc_code;
             id_ex_is_cim_act      <= id_is_cim_act;
             id_ex_is_cim_rd       <= id_is_cim_rd;
             id_ex_is_cim_cfg      <= id_is_cim_cfg;
             id_ex_is_cim_array_op <= id_is_cim_array_op;
             id_ex_cim_op          <= id_cim_op;
         end else begin
-            // Capture active MEM/WB forwards before flush_mem clears MEM/WB during cim_stall
+            // Capture active MEM/WB forwards before MEM/WB moves on or is cleared
             if (fwd_a == 2'b10) id_ex_rs1_data <= wb_wdata;
             if (fwd_b == 2'b10) id_ex_rs2_data <= wb_wdata;
         end
@@ -455,6 +503,41 @@ module cim_risc_core (
     logic        ex_br_taken;
     logic [31:0] ex_result;
     logic [31:0] ex_csr_val;
+    logic [31:0] cim_cfg_now;           // With a CIM.CFG that is still in MEM
+
+    // Traps and interrupts
+    logic        ex_wait, ex_irq, ex_trap, ex_halt, ex_commit;
+    logic [3:0]  irq_on;
+    logic        md_done;
+    logic        md_run;                // Started, not done
+    logic [31:0] md_result;
+    logic [31:0] csr_src, csr_wdata;
+    logic        csr_we;
+
+    assign irq_on    = mie & mip;
+    assign ex_wait   = id_ex_valid && ((id_ex_is_md && !md_done) || (id_ex_is_wfi && (irq_on == 4'd0)));
+    // An interrupt waits until WFI, a multiplication or a division has finished, and is taken on the next instruction.
+    // So the program goes on behind WFI after the handler, and no division starts again
+    assign ex_irq    = id_ex_valid && mstatus_mie && (irq_on != 4'd0) && !id_ex_is_md && !id_ex_is_wfi && (csr_mtvec != 30'd0);
+    assign ex_trap   = ex_irq || (id_ex_valid && id_ex_is_exc && (csr_mtvec != 30'd0));
+    assign ex_halt   = id_ex_is_exc && (csr_mtvec == 30'd0);
+    assign ex_commit = id_ex_valid && !stall_ex && !kill_ex_stage;
+
+    muldiv u_muldiv (
+        .clk    (clk),
+        .rst_n  (rst_n),
+        .start  (id_ex_valid && id_ex_is_md && !md_done && !md_run && !stall_mem && !kill_ex_stage),
+        .funct3 (id_ex_funct3),
+        .op_a   (ex_fwd_rs1),
+        .op_b   (ex_fwd_rs2),
+        .ack    (ex_commit),
+        .done   (md_done),
+        .result (md_result)
+    );
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) md_run <= 1'b0;
+        else        md_run <= id_ex_valid && id_ex_is_md && !md_done && !stall_mem && !kill_ex_stage;
+    end
 
     always @* begin
         case (fwd_a)
@@ -475,7 +558,19 @@ module cim_risc_core (
             CSR_CYCLE:      ex_csr_val = csr_cycle;
             CSR_INSTRET:    ex_csr_val = csr_instret;
             CSR_CIM_STATUS: ex_csr_val = {30'd0, cim_done_sticky, cim_busy};
-            CSR_CIM_CFG:    ex_csr_val = csr_cim_cfg;
+            CSR_CIM_CFG:    ex_csr_val = cim_cfg_now;
+            CSR_MCYCLE:     ex_csr_val = csr_cycle;
+            CSR_MINSTRET:   ex_csr_val = csr_instret;
+            CSR_CYCLEH,   CSR_MCYCLEH:   ex_csr_val = csr_cycleh;
+            CSR_INSTRETH, CSR_MINSTRETH: ex_csr_val = csr_instreth;
+            CSR_MSTATUS:    ex_csr_val = {24'h000018, mstatus_mpie, 3'd0, mstatus_mie, 3'd0};
+            CSR_MISA:       ex_csr_val = 32'h40801100;      // RV32, I, M, own instructions
+            CSR_MIE:        ex_csr_val = {13'd0, mie[3:1], 8'd0, mie[0], 7'd0};
+            CSR_MIP:        ex_csr_val = {13'd0, mip[3:1], 8'd0, mip[0], 7'd0};
+            CSR_MTVEC:      ex_csr_val = {csr_mtvec, 2'b00};
+            CSR_MEPC:       ex_csr_val = {csr_mepc, 2'b00};
+            CSR_MCAUSE:     ex_csr_val = {mcause_irq, 26'd0, mcause_code};
+            CSR_MSCRATCH:   ex_csr_val = csr_mscratch;
             default:        ex_csr_val = 32'd0;
         endcase
     end
@@ -496,8 +591,10 @@ module cim_risc_core (
             ex_result = id_ex_pc + 32'd4;
         end else if (id_ex_is_csr) begin
             ex_result = ex_csr_val;
+        end else if (id_ex_is_md) begin
+            ex_result = md_result;
         end else if (id_ex_is_cim_cfg) begin
-            ex_result = csr_cim_cfg;
+            ex_result = cim_cfg_now;
         end else if (id_ex_is_cim_rd || (id_ex_is_cim_array_op && (id_ex_cim_op == CIM_LDA))) begin
             ex_result = ex_fwd_rs1 + id_ex_imm;
         end else if (id_ex_is_cim_array_op && (id_ex_cim_op == CIM_LDW)) begin
@@ -506,13 +603,72 @@ module cim_risc_core (
             ex_result = ex_alu_res;
         end
 
-        ex_redirect = id_ex_valid &&
-                      ((id_ex_is_branch && ex_br_taken) || id_ex_is_jal || id_ex_is_jalr);
+        ex_redirect = ex_trap || (id_ex_valid &&
+                      ((id_ex_is_branch && ex_br_taken) || id_ex_is_jal || id_ex_is_jalr || id_ex_is_mret));
 
-        if (id_ex_is_jalr) begin
+        if (ex_trap) begin
+            ex_redirect_pc = {csr_mtvec, 2'b00};
+        end else if (id_ex_is_mret) begin
+            ex_redirect_pc = {csr_mepc, 2'b00};
+        end else if (id_ex_is_jalr) begin
             ex_redirect_pc = (ex_fwd_rs1 + id_ex_imm) & 32'hFFFFFFFE;
         end else begin
             ex_redirect_pc = id_ex_pc + id_ex_imm;
+        end
+    end
+
+    // Writes to the machine-mode registers. They take effect in EX, so the next instruction already sees them
+    assign csr_src   = id_ex_funct3[2] ? {27'd0, id_ex_rs1} : ex_fwd_rs1;
+    assign csr_wdata = (id_ex_funct3[1:0] == 2'b01) ? csr_src :
+                       (id_ex_funct3[1:0] == 2'b10) ? (ex_csr_val | csr_src) : (ex_csr_val & ~csr_src);
+    assign csr_we    = ex_commit && !ex_trap && id_ex_is_csr && ((id_ex_funct3[1:0] == 2'b01) || (id_ex_rs1 != 5'd0));
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            mstatus_mie  <= 1'b0;
+            mstatus_mpie <= 1'b0;
+            mie          <= 4'd0;
+            mip          <= 4'd0;
+            csr_mtvec    <= 30'd0;
+            csr_mepc     <= 30'd0;
+            csr_mscratch <= 32'd0;
+            mcause_irq   <= 1'b0;
+            mcause_code  <= 5'd0;
+            dma_busy_d1  <= 1'b0;
+            sfu_busy_d1  <= 1'b0;
+        end else begin
+            if (csr_we) begin
+                case (id_ex_csr_addr)
+                    CSR_MSTATUS:  begin mstatus_mie <= csr_wdata[3]; mstatus_mpie <= csr_wdata[7]; end
+                    CSR_MIE:      mie          <= {csr_wdata[18:16], csr_wdata[7]};
+                    CSR_MIP:      mip[3:1]     <= mip[3:1] & csr_wdata[18:16];      // Software can only clear them
+                    CSR_MTVEC:    csr_mtvec    <= csr_wdata[31:2];
+                    CSR_MEPC:     csr_mepc     <= csr_wdata[31:2];
+                    CSR_MSCRATCH: csr_mscratch <= csr_wdata;
+                    CSR_MCAUSE:   begin mcause_irq <= csr_wdata[31]; mcause_code <= csr_wdata[4:0]; end
+                    default: ;
+                endcase
+            end
+
+            if (ex_commit && ex_trap) begin
+                mstatus_mie  <= 1'b0;
+                mstatus_mpie <= mstatus_mie;
+                csr_mepc     <= id_ex_pc[31:2];
+                mcause_irq   <= ex_irq;
+                mcause_code  <= !ex_irq   ? {1'b0, id_ex_exc_code} :
+                                irq_on[1] ? 5'd16 : irq_on[2] ? 5'd17 : irq_on[3] ? 5'd18 : 5'd7;
+            end else if (ex_commit && id_ex_is_mret) begin
+                mstatus_mie  <= mstatus_mpie;
+                mstatus_mpie <= 1'b1;
+            end
+
+            // A new event wins over a write that clears the bit in the same cycle
+            dma_busy_d1 <= dma_busy;
+            sfu_busy_d1 <= sfu_busy;
+            mip[0]      <= timer_irq;
+            if (cim_done)                 mip[1] <= 1'b1;
+            if (dma_busy_d1 && !dma_busy) mip[2] <= 1'b1;
+            if (sfu_busy_d1 && !sfu_busy) mip[3] <= 1'b1;
         end
     end
 
@@ -545,8 +701,8 @@ module cim_risc_core (
             ex_mem_is_cim_array_op <= 1'b0;
             ex_mem_cim_op          <= 3'd0;
             ex_mem_funct3          <= 3'd0;
-        end else if (kill_ex_stage) begin
-            // Squash instruction immediately following HALT so it never enters EX/MEM
+        end else if (kill_ex_stage || (!stall_mem && (stall_ex || ex_trap))) begin
+            // Nothing enters EX/MEM: after a HALT, on a trap, and while EX needs more cycles
             ex_mem_valid           <= 1'b0;
             ex_mem_reg_we          <= 1'b0;
             ex_mem_is_load         <= 1'b0;
@@ -565,7 +721,7 @@ module cim_risc_core (
             ex_mem_reg_we          <= id_ex_reg_we;
             ex_mem_is_load         <= id_ex_is_load;
             ex_mem_is_store        <= id_ex_is_store;
-            ex_mem_is_halt         <= id_ex_is_halt;
+            ex_mem_is_halt         <= ex_halt;
             ex_mem_is_cim_rd       <= id_ex_is_cim_rd;
             ex_mem_is_cim_cfg      <= id_ex_is_cim_cfg;
             ex_mem_is_cim_array_op <= id_ex_is_cim_array_op;
@@ -578,6 +734,8 @@ module cim_risc_core (
     // MEM Stage (Synchronous 1-cycle OpenRAM DMEM Access + CIM Array Dispatch)
     // =========================================================================
     logic dmem_rd_wait;
+
+    assign cim_cfg_now = (ex_mem_valid && ex_mem_is_cim_cfg) ? (ex_mem_rs1_val | ex_mem_imm) : csr_cim_cfg;
 
     assign dmem_re    = ex_mem_valid && ex_mem_is_load && !dmem_rd_wait;
     assign dmem_we    = ex_mem_valid && ex_mem_is_store;
@@ -651,12 +809,15 @@ module cim_risc_core (
             mem_wb_sign_b    <= 4'd0;
             csr_cycle        <= 32'd0;
             csr_instret      <= 32'd0;
+            csr_cycleh       <= 32'd0;
+            csr_instreth     <= 32'd0;
             csr_cim_cfg      <= 32'd0;
             cim_done_sticky  <= 1'b0;
             halted           <= 1'b0;
         end else begin
             if (!halted) begin
                 csr_cycle <= csr_cycle + 32'd1;
+                if (csr_cycle == 32'hFFFFFFFF) csr_cycleh <= csr_cycleh + 32'd1;
             end
             if (cim_done) begin
                 cim_done_sticky <= 1'b1;
@@ -678,6 +839,7 @@ module cim_risc_core (
 
                 if (ex_mem_valid) begin
                     csr_instret <= csr_instret + 32'd1;
+                    if (csr_instret == 32'hFFFFFFFF) csr_instreth <= csr_instreth + 32'd1;
                     if (ex_mem_is_cim_cfg) begin
                         csr_cim_cfg <= ex_mem_rs1_val | ex_mem_imm;
                     end
@@ -727,6 +889,7 @@ module cim_risc_core (
         .id_ex_is_load          (id_ex_is_load),
         .id_ex_is_cim_rd        (id_ex_is_cim_rd),
         .ex_redirect            (ex_redirect),
+        .ex_wait                (ex_wait),
         .ex_mem_is_cim_array_op (ex_mem_is_cim_array_op),
         .ex_mem_is_halt         (ex_mem_is_halt),
         .cim_busy               (cim_busy),

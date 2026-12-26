@@ -5,6 +5,7 @@
 __pycache__/
 *.pyc
 sim_build/
+sim/sw/
 results.xml
 
 # EDA run directories and large databases (regenerate with the flow scripts)

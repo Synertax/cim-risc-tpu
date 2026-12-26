@@ -28,6 +28,7 @@ module hazard_unit_formal (
     input  logic       id_ex_is_load,
     input  logic       id_ex_is_cim_rd,
     input  logic       ex_redirect,
+    input  logic       ex_wait,
     input  logic       ex_mem_is_cim_array_op,
     input  logic       ex_mem_is_halt,
     input  logic       cim_busy,
@@ -39,7 +40,10 @@ module hazard_unit_formal (
     input  logic [31:0] dmem_rdata,
     input  logic        core_cim_busy,
     input  logic        core_cim_done,
-    input  logic [31:0] core_cim_rd_data
+    input  logic [31:0] core_cim_rd_data,
+    input  logic        timer_irq,
+    input  logic        dma_busy,
+    input  logic        sfu_busy
 );
     logic [1:0] fwd_a, fwd_b;
     logic       stall_if, stall_id, stall_ex, stall_mem;
@@ -66,6 +70,7 @@ module hazard_unit_formal (
         .id_ex_is_load          (id_ex_is_load),
         .id_ex_is_cim_rd        (id_ex_is_cim_rd),
         .ex_redirect            (ex_redirect),
+        .ex_wait                (ex_wait),
         .ex_mem_is_cim_array_op (ex_mem_is_cim_array_op),
         .ex_mem_is_halt         (ex_mem_is_halt),
         .cim_busy               (cim_busy),
@@ -115,6 +120,9 @@ module hazard_unit_formal (
         .cim_busy         (core_cim_busy),
         .cim_done         (core_cim_done),
         .cim_rd_data      (core_cim_rd_data),
+        .timer_irq        (timer_irq),
+        .dma_busy         (dma_busy),
+        .sfu_busy         (sfu_busy),
         .halted           (core_halted)
     );
 
@@ -160,7 +168,10 @@ module hazard_unit_formal (
             assert(flush_mem);
             assert(!flush_id && !flush_ex && !kill_ex_stage);
         end else begin
-            assert(!stall_mem && !stall_ex && !flush_mem);
+            assert(!stall_mem && !flush_mem);
+            // Only an unfinished instruction holds EX by itself, and a HALT in front of it wins
+            assert(stall_ex == (ex_wait && !halted && !(ex_mem_valid && ex_mem_is_halt)));
+            if (stall_ex) assert(stall_if && stall_id);
         end
 
         // 7. Halted or committing HALT freezes IF, flushes ID/EX, and kills EX->EX/MEM shadow slot
@@ -182,6 +193,7 @@ module hazard_unit_formal (
     logic        prev_stall_id;
     logic        prev_flush_id;
     logic        prev_stall_ex;
+    logic        prev_stall_mem;
     logic        prev_flush_ex;
     logic [1:0]  prev_fwd_a;
     logic [1:0]  prev_fwd_b;
@@ -193,6 +205,9 @@ module hazard_unit_formal (
     logic        prev_if_id_valid;
     logic [31:0] prev_instret;
     logic [31:0] prev_pc;
+    logic        prev_trap;
+    logic [31:0] prev_id_ex_pc;
+    logic [31:2] prev_mtvec;
 
     initial f_past_valid = 1'b0;
 
@@ -207,6 +222,7 @@ module hazard_unit_formal (
         prev_stall_id       <= u_core.stall_id;
         prev_flush_id       <= u_core.flush_id;
         prev_stall_ex       <= u_core.stall_ex;
+        prev_stall_mem      <= u_core.stall_mem;
         prev_flush_ex       <= u_core.flush_ex;
         prev_fwd_a          <= u_core.fwd_a;
         prev_fwd_b          <= u_core.fwd_b;
@@ -218,12 +234,15 @@ module hazard_unit_formal (
         prev_if_id_valid    <= u_core.if_id_valid;
         prev_instret        <= u_core.csr_instret;
         prev_pc             <= u_core.pc;
+        prev_trap           <= u_core.ex_commit && u_core.ex_trap;
+        prev_id_ex_pc       <= u_core.id_ex_pc;
+        prev_mtvec          <= u_core.csr_mtvec;
 
         if (f_past_valid && rst_n && prev_rst_n) begin
             // Inductive invariants: decode guarantees load, store, and halt are mutually exclusive
             assert(!(u_core.id_ex_is_load && u_core.id_ex_is_store));
             assert(!(u_core.ex_mem_is_load && u_core.ex_mem_is_store));
-            assert(!(u_core.id_ex_is_halt && u_core.id_ex_is_load));
+            assert(!(u_core.id_ex_is_exc && u_core.id_ex_is_load));
             assert(!(u_core.ex_mem_is_halt && u_core.ex_mem_is_load));
             // Sync DMEM read and write are mutually exclusive; read wait clears in 1 cycle
             assert(!(dmem_re && dmem_we));
@@ -252,20 +271,37 @@ module hazard_unit_formal (
             end
             // During cim_stall (stall_ex && !flush_ex), active MEM/WB forwards are
             // latched into ID/EX before flush_mem clears MEM/WB so EX never sees stale data.
+            // WFI also holds EX, but uses no operands, and MEM goes on meanwhile.
             if (prev_stall_ex && !prev_flush_ex) begin
                 if (prev_fwd_a == 2'b10) begin
                     assert(u_core.id_ex_rs1_data == prev_wb_wdata);
-                    assert(u_core.ex_fwd_rs1     == prev_wb_wdata);
+                    if (prev_stall_mem || u_core.id_ex_is_md) assert(u_core.ex_fwd_rs1 == prev_wb_wdata);
                 end else begin
                     assert(u_core.id_ex_rs1_data == prev_id_ex_rs1_data);
                 end
                 if (prev_fwd_b == 2'b10) begin
                     assert(u_core.id_ex_rs2_data == prev_wb_wdata);
-                    assert(u_core.ex_fwd_rs2     == prev_wb_wdata);
+                    if (prev_stall_mem || u_core.id_ex_is_md) assert(u_core.ex_fwd_rs2 == prev_wb_wdata);
                 end else begin
                     assert(u_core.id_ex_rs2_data == prev_id_ex_rs2_data);
                 end
             end
+            // A trap drops the instruction in EX, turns interrupts off, and the handler is what runs next
+            if (prev_trap) begin
+                assert(!u_core.ex_mem_valid);
+                assert(!u_core.id_ex_valid);
+                assert(!u_core.if_id_valid);
+                assert(!u_core.mstatus_mie);
+                assert(u_core.csr_mepc == prev_id_ex_pc[31:2]);
+                assert(u_core.pc == {prev_mtvec, 2'b00});
+            end
+            // No interrupt without permission, and never without a handler
+            if (u_core.ex_irq) begin
+                assert(u_core.mstatus_mie && ((u_core.mie & u_core.mip) != 4'd0));
+                assert(u_core.csr_mtvec != 30'd0);
+            end
+            // An instruction that is not finished never moves on
+            if (u_core.ex_wait) assert(!u_core.ex_commit);
             // No CIM command dispatched while cim_busy is asserted
             if (core_cim_busy) begin
                 assert(!cim_cmd_valid);

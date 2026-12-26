@@ -47,6 +47,7 @@ package cim_isa_pkg;
     localparam logic [6:0] OP_JAL    = 7'b1101111;
     localparam logic [6:0] OP_JALR   = 7'b1100111;
     localparam logic [6:0] OP_SYS    = 7'b1110011;
+    localparam logic [6:0] OP_FENCE  = 7'b0001111; // Memory order is always kept, so nothing to do
     localparam logic [6:0] OP_CIM    = 7'b0001011; // Custom-0 opcode space
 
     // -------------------------------------------------------------------------
@@ -95,12 +96,27 @@ package cim_isa_pkg;
     localparam logic [2:0] BR_GEU = 3'b111;
 
     // -------------------------------------------------------------------------
-    // CSR Addresses (OP_SYS, funct3 = 3'b010)
+    // CSR Addresses (OP_SYS, funct3 != 0)
     // -------------------------------------------------------------------------
     localparam logic [11:0] CSR_CYCLE      = 12'hC00;
     localparam logic [11:0] CSR_INSTRET    = 12'hC02;
     localparam logic [11:0] CSR_CIM_STATUS = 12'hCC0;
     localparam logic [11:0] CSR_CIM_CFG    = 12'hCC1;
+    localparam logic [11:0] CSR_CYCLEH     = 12'hC80;
+    localparam logic [11:0] CSR_INSTRETH   = 12'hC82;
+    // Machine mode: traps and interrupts
+    localparam logic [11:0] CSR_MSTATUS    = 12'h300; // [3] MIE, [7] MPIE
+    localparam logic [11:0] CSR_MISA       = 12'h301;
+    localparam logic [11:0] CSR_MIE        = 12'h304; // Bits as in mip
+    localparam logic [11:0] CSR_MTVEC      = 12'h305; // 0: a trap halts the CPU
+    localparam logic [11:0] CSR_MSCRATCH   = 12'h340;
+    localparam logic [11:0] CSR_MEPC       = 12'h341;
+    localparam logic [11:0] CSR_MCAUSE     = 12'h342;
+    localparam logic [11:0] CSR_MIP        = 12'h344; // [7] timer, [16] CIM, [17] DMA, [18] SFU finished
+    localparam logic [11:0] CSR_MCYCLE     = 12'hB00;
+    localparam logic [11:0] CSR_MCYCLEH    = 12'hB80;
+    localparam logic [11:0] CSR_MINSTRET   = 12'hB02;
+    localparam logic [11:0] CSR_MINSTRETH  = 12'hB82;
 
     // -------------------------------------------------------------------------
     // ADC Quantization Modes in cim_cfg[7:6]

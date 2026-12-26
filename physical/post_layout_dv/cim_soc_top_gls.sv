@@ -417,6 +417,8 @@ module cim_soc_top #(
 
     // Physical 4x cim_bank_16x4 MMIO status (base 0x4000_0300)
     logic        phys_mmio_we;
+    logic        tim_mmio_we, timer_irq;
+    logic [31:0] tim_mmio_rdata;
     logic [15:0] phys_timeout_sticky;
     logic        phys_cim_busy;
 
@@ -426,6 +428,7 @@ module cim_soc_top #(
         else if (cpu_addr[11:8] == 4'h1) cpu_mmio_rdata_comb = sfu_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h2) cpu_mmio_rdata_comb = sar_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h3) cpu_mmio_rdata_comb = {14'd0, USE_PHYS_CIM_BANK, phys_cim_busy, phys_timeout_sticky};
+        else if (cpu_addr[11:8] == 4'h4) cpu_mmio_rdata_comb = tim_mmio_rdata;
         else                             cpu_mmio_rdata_comb = 32'd0;
     end
 
@@ -567,6 +570,13 @@ module cim_soc_top #(
     assign sfu_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400001);
     assign sar_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400002) && dig_clk_en;
     assign phys_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400003) && dig_clk_en;
+    assign tim_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400004);
+
+    cpu_timer u_timer (
+        .clk(dig_clk), .rst_n(rst_sync_n),
+        .mmio_we(tim_mmio_we), .mmio_addr(cpu_addr[3:0]), .mmio_wdata(cpu_wdata), .mmio_rdata(tim_mmio_rdata),
+        .irq(timer_irq)
+    );
 
     // =========================================================================
     // Submodule Instantiations (Ports match hardened final/nl/*.nl.v macros)
@@ -595,6 +605,9 @@ module cim_soc_top #(
         .cim_busy         (cim_busy),
         .cim_done         (cim_done),
         .cim_rd_data      (cim_rd_data),
+        .timer_irq        (timer_irq),
+        .dma_busy         (dma_busy),
+        .sfu_busy         (sfu_busy),
         .halted           (halted)
     );
 

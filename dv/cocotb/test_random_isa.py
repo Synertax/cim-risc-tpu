@@ -1,15 +1,19 @@
-"""Cocotb randomized RV32I + CIM.ACT instruction-stream testbench with a golden
+"""Cocotb randomized RV32IM + CIM.ACT instruction-stream testbench with a golden
 Python Instruction Set Simulator (ISS) reference model.
 
 Exercises:
   - ALU R-type (ADD, SUB, AND, OR, XOR, SLT, SLTU, SLL, SRL, SRA)
   - ALUI I-type (ADDI, ANDI, ORI, XORI, SLTI, SLTIU, SLLI, SRLI, SRAI)
+  - MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU, also with 0, -1 and -2^31
+  - CSRRW / CSRRS / CSRRC and their immediate forms on mscratch
   - LUI, AUIPC
   - LB / LBU / LH / LHU / LW and SB / SH / SW, with immediate load-use hazards
     and RAW/WAR/WAW forwarding chains
   - Taken / untaken conditional branches (BEQ, BNE, BLT, BGE, BLTU, BGEU)
   - JAL / JALR forward jumps
   - Custom CIM.ACT instructions (relu, relu_clamp, clamp_i8, requant_i8, pack4)
+  - The same programs once more with a timer interrupt every few dozen cycles. The handler restores what it uses,
+    so the result has to be the same as without interrupts
   - Verifies exact architectural register file (x0..x31) and DMEM state vs ISS!
 """
 import random
@@ -79,10 +83,28 @@ def store_lanes(word: int, addr: int, data: int, f3: int) -> int:
     return (word & ~mask & 0xFFFFFFFF) | ((data << shift) & mask)
 
 
+def muldiv(f3: int, a: int, b: int) -> int:
+    sa, sb = s32(a), s32(b)
+    if f3 == 0: return u32(a * b)
+    if f3 == 1: return u32((sa * sb) >> 32)
+    if f3 == 2: return u32((sa * b) >> 32)
+    if f3 == 3: return u32((a * b) >> 32)
+    signed = f3 in (4, 6)
+    x, y = (sa, sb) if signed else (a, b)
+    if y == 0:
+        q, rem = -1, x
+    else:
+        q = abs(x) // abs(y)
+        q = -q if (x < 0) != (y < 0) else q
+        rem = x - q * y
+    return u32(q if f3 in (4, 5) else rem)
+
+
 def run_iss(imem: list[int], max_steps: int = 5000):
-    """Golden architectural RV32I + CIM.ACT reference simulator."""
+    """Golden architectural RV32IM + CIM.ACT reference simulator. It knows no interrupts."""
     regs = [0] * 32
     dmem = [0] * 1024
+    mscratch = 0
     pc = 0
     for _ in range(max_steps):
         ins = imem[(pc >> 2) & 0x3FF]
@@ -106,7 +128,8 @@ def run_iss(imem: list[int], max_steps: int = 5000):
         a, b = regs[rs1], regs[rs2]
 
         if op == OP_ALU:
-            if f3 == 0:   res = u32(a - b) if (f7 & 0x20) else u32(a + b)
+            if f7 == 1:   res = muldiv(f3, a, b)
+            elif f3 == 0: res = u32(a - b) if (f7 & 0x20) else u32(a + b)
             elif f3 == 1: res = u32(a << (b & 31))
             elif f3 == 2: res = 1 if s32(a) < s32(b) else 0
             elif f3 == 3: res = 1 if a < b else 0
@@ -136,7 +159,7 @@ def run_iss(imem: list[int], max_steps: int = 5000):
         elif op == OP_STORE:
             addr = u32(a + imm_s)
             slot = (addr >> 2) & 0x3FF
-            dmem[slot] = store_lanes(dmem[slot], addr, b, f3)
+            if addr < 0x40000000: dmem[slot] = store_lanes(dmem[slot], addr, b, f3)
         elif op == OP_BRANCH:
             taken = (
                 (f3 == 0 and a == b) or
@@ -169,18 +192,50 @@ def run_iss(imem: list[int], max_steps: int = 5000):
         elif op == OP_CIM and f3 in (0b001, 0b010, 0b011, 0b110):
             # CIM_LDW (001), CIM_LDA (010), CIM_MAC (011), CIM_SYNC (110): no GPR/DMEM side-effect
             pass
+        elif op == OP_SYS and f3 & 3:
+            if (ins >> 20) == 0x340:
+                src = rs1 if f3 & 4 else a
+                old, mscratch = mscratch, {1: src, 2: mscratch | src, 3: mscratch & ~src}[f3 & 3]
+                if rd: regs[rd] = old
         elif op == OP_SYS and f3 == 0:
             return regs, dmem
         pc = next_pc
     raise AssertionError(f"ISS did not halt within {max_steps} steps (last pc=0x{pc:x})!")
 
 
-def gen_random_program(seed: int, n_insns: int = 160) -> list[int]:
+HANDLER, SAVE = 960, 0x700      # word address of the handler, DMEM bytes it may use
+
+def csr(addr, rs1, f3, rd=0):
+    return enc_i(addr, rs1, f3, rd, OP_SYS)
+
+def handler_code() -> list[int]:
+    """Counts the interrupts, sets the next one to a varying time, and puts back every register it uses."""
+    return [
+        enc_s(SAVE, 17, 0, 2, OP_STORE), enc_s(SAVE + 4, 18, 0, 2, OP_STORE), enc_s(SAVE + 8, 19, 0, 2, OP_STORE),
+        enc_i(SAVE + 12, 0, 2, 18, OP_LOAD), enc_i(1, 18, 0, 18, OP_ALUI), enc_s(SAVE + 12, 18, 0, 2, OP_STORE),
+        enc_i(13, 0, 0, 17, OP_ALUI), enc_r(1, 17, 18, 0, 18, OP_ALU), enc_i(63, 18, 7, 18, OP_ALUI),     # count * 13 & 63
+        enc_u(0x40000, 19, OP_LUI), enc_i(0x400, 19, 2, 17, OP_LOAD), enc_r(0, 17, 18, 0, 18, OP_ALU),    # + mtime
+        enc_i(20, 18, 0, 18, OP_ALUI), enc_s(0x408, 18, 19, 2, OP_STORE),
+        csr(0x344, 0, 5),                                                                                # clear CIM event
+        enc_i(SAVE, 0, 2, 17, OP_LOAD), enc_i(SAVE + 4, 0, 2, 18, OP_LOAD), enc_i(SAVE + 8, 0, 2, 19, OP_LOAD),
+        0x30200073,                                                                                      # mret
+    ]
+
+
+def gen_random_program(seed: int, n_insns: int = 160, interrupts: bool = False) -> list[int]:
     rng = random.Random(seed)
     imem = [0x00000013] * 1024
     # Seed registers x1..x15 with interesting corner-case / random values;
     # keep x30 = 0x800 (DMEM Bank 1 base, word 512) and x31 = 0
     pc = 0
+    if interrupts:
+        for k, ins in enumerate(handler_code()):
+            imem[HANDLER + k] = ins
+        for ins in (enc_u(1, 1, OP_LUI), enc_i(HANDLER * 4 - 4096, 1, 0, 1, OP_ALUI), csr(0x305, 1, 1),   # mtvec
+                    enc_u(0x40000, 2, OP_LUI), enc_s(0x40C, 0, 2, 2, OP_STORE), enc_s(0x408, 0, 2, 2, OP_STORE),
+                    enc_u(0x10, 1, OP_LUI), enc_i(0x80, 1, 0, 1, OP_ALUI), csr(0x304, 1, 1),                # timer, CIM
+                    csr(0x300, 8, 6)):                                                                    # go
+            imem[pc] = ins; pc += 1
     imem[pc] = enc_i(0x400, 0, 0, 30, OP_ALUI); pc += 1
     imem[pc] = enc_r(0, 30, 30, 0, 30, OP_ALU); pc += 1
     for r in range(1, 16):
@@ -198,8 +253,8 @@ def gen_random_program(seed: int, n_insns: int = 160) -> list[int]:
         kind = rng.choices(
             ["alu", "alui", "lui", "auipc", "store", "load_use", "load_br", "load_b2b",
              "load_sw", "load_jalr", "branch_fwd", "jal_fwd", "jalr_fwd", "cim_act", "cim_stall_fwd",
-             "sub_store", "sub_load"],
-            weights=[18, 15, 4, 4, 10, 8, 6, 6, 6, 4, 8, 4, 4, 9, 8, 16, 16],
+             "sub_store", "sub_load", "md", "csr"],
+            weights=[18, 15, 4, 4, 10, 8, 6, 6, 6, 4, 8, 4, 4, 9, 8, 16, 16, 20, 5],
         )[0]
         if kind in ("jalr_fwd", "load_jalr") and any((pc + d) in jump_targets for d in range(1, 5)):
             kind = "jal_fwd"
@@ -212,6 +267,13 @@ def gen_random_program(seed: int, n_insns: int = 160) -> list[int]:
             f3 = rng.randint(0, 7)
             f7 = 0x20 if (f3 in (0, 5) and rng.random() < 0.5) else 0x00
             imem[pc] = enc_r(f7, rs2, rs1, f3, rd, OP_ALU); pc += 1
+        elif kind == "md":
+            if rng.random() < 0.3:      # corner cases as operand
+                imem[pc] = rng.choice([enc_i(-1, 0, 0, 7, OP_ALUI), enc_u(0x80000, 7, OP_LUI), enc_i(0, 0, 0, 7, OP_ALUI)]); pc += 1
+                rs2 = 7
+            imem[pc] = enc_r(1, rs2, rs1, rng.randint(0, 7), rd, OP_ALU); pc += 1
+        elif kind == "csr":
+            imem[pc] = csr(0x340, rs1, rng.choice([1, 2, 3, 5, 6, 7]), rd); pc += 1
         elif kind == "alui":
             f3 = rng.randint(0, 7)
             if f3 in (1, 5):
@@ -314,6 +376,10 @@ def gen_random_program(seed: int, n_insns: int = 160) -> list[int]:
             else:
                 imem[pc] = enc_r(0, prod_r, rs1, 0, cons_r, OP_ALU); pc += 1  # rs2 forwarded
 
+    pc += 3     # NOPs, so that the last jump cannot skip what follows
+    if interrupts:
+        imem[pc] = csr(0x300, 8, 7); pc += 1    # interrupts off
+        imem[pc] = csr(0x305, 0, 5); pc += 1    # no handler: ECALL halts again
     # Dump all 32 registers to DMEM[256..287] so testbench can check architectural state cleanly
     for r in range(32):
         imem[pc] = enc_s(1024 + r * 4, r, 0, 0b010, OP_STORE); pc += 1
@@ -593,8 +659,20 @@ async def test_random_isa_vs_iss(dut):
     """Run 40 independent randomized RV32I+CIM programs and compare vs Python ISS."""
     cocotb.start_soon(Clock(dut.clk, 28, unit="ns").start())
 
-    for seed in range(1, 41):
-        imem = gen_random_program(seed=100 + seed, n_insns=160)
+    await compare_programs(dut, range(1, 41), interrupts=False)
+
+
+@cocotb.test()
+async def test_random_isa_with_interrupts(dut):
+    """The same comparison while a timer and the CIM array interrupt the programs at varying places."""
+    cocotb.start_soon(Clock(dut.clk, 28, unit="ns").start())
+    await compare_programs(dut, range(41, 71), interrupts=True)
+
+
+async def compare_programs(dut, seeds, interrupts):
+    taken = 0
+    for seed in seeds:
+        imem = gen_random_program(seed=100 + seed, n_insns=160, interrupts=interrupts)
         exp_regs, exp_dmem = run_iss(imem)
 
         dut.rst_n.value = 0
@@ -605,12 +683,12 @@ async def test_random_isa_vs_iss(dut):
         dut.rst_n.value = 1
 
         # Wait until halted
-        for cyc in range(5000):
+        for cyc in range(20000):
             await RisingEdge(dut.clk)
             if int(dut.halted.value) == 1:
                 break
         else:
-            raise AssertionError(f"Seed {seed}: DUT did not halt within 5000 cycles!")
+            raise AssertionError(f"Seed {seed}: DUT did not halt within 20000 cycles!")
 
         for _ in range(2):
             await RisingEdge(dut.clk)
@@ -629,3 +707,9 @@ async def test_random_isa_vs_iss(dut):
                 f"Seed {seed} DMEM[{slot}]: RTL=0x{got:08x} != ISS=0x{exp_dmem[slot]:08x}"
             )
         dut._log.info(f"Seed {seed}: PASS (halted in {cyc} cycles; 32 regs + 64 DMEM slots across Bank0/Bank1 bit-exact vs ISS)")
+        if interrupts:
+            n = read_openram_dmem(dut, (SAVE + 12) >> 2)
+            assert n > 10, f"Seed {seed}: only {n} interrupts"
+            taken += n
+    if interrupts:
+        dut._log.info(f"{taken} interrupts taken, results as without interrupts")
