@@ -14,7 +14,8 @@
 // =============================================================================
 // Module: cim_result_window
 // Description: The SFU (port A) and the DMA read the 16 column results like a
-//              small memory: acc[c] >>> cim_cfg[4:0], 32 bits, not saturated.
+//              small memory: acc[c] >>> shift, 32 bits, not saturated. The
+//              shift is cim_cfg[4:0] at the start of the product.
 //              A read waits while a product is running, and for CIM.RD.
 //              The SFU goes before the DMA.
 // =============================================================================

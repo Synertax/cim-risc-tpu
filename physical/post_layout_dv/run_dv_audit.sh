@@ -30,7 +30,7 @@ DMA_RUN="${DMA_RUN:-layout/tpu_dma_2d/runs/sky130_dma_v4_openram}"
 SFU_RUN="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}"
 
 PKG="rtl/cim_isa_pkg.sv"
-OPENRAM="rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v rtl/sram_bank_arb_1rw1r.sv rtl/hw_result_path.sv"
+OPENRAM="rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v rtl/sram_bank_arb_1rw1r.sv rtl/hw_result_path.sv rtl/word_fifo.sv"
 BEHAV="$PKG $OPENRAM rtl/cim_icg_cell.sv rtl/cim_col_slice.sv rtl/cim_analog_16x16_wrap.sv ../../Analog/cim_array/bank/macro/verilog/cim_bank_16x4.v ../../Analog/cim_array/macro/verilog/cim_col_adc.v rtl/sar_adc10_col_bank.sv rtl/cim_sram_array.sv"
 FULL_RTL="$BEHAV rtl/regfile.sv rtl/alu.sv rtl/hazard_unit.sv rtl/cim_risc_core.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv rtl/cim_soc_top.sv"
 NL_FINAL="$CORE_RUN/final/nl/cim_risc_core.nl.v $DMA_RUN/final/nl/tpu_dma_2d.nl.v $SFU_RUN/final/nl/tpu_sfu.nl.v"
@@ -119,6 +119,9 @@ compile_and_sim() { # name pass_regex iverilog_args...
 compile_and_sim rtl_cim "PASS"                 $FULL_RTL tb/tb_cim_soc.sv
 compile_and_sim rtl_tpu "PASS"                 $FULL_RTL tb/tb_tpu_soc.sv
 compile_and_sim rtl_arb "ARB_COLLISION PASSED" $FULL_RTL tb/tb_arb_collision.sv
+python3 tools/asm.py programs/test_result_rules.s -o sim/prog_rules.hex > /dev/null
+compile_and_sim rtl_rules "RESULT_RULES PASSED" $FULL_RTL tb/tb_result_rules.sv
+compile_and_sim rtl_stream "STREAM_BLOCKS PASSED" $PKG rtl/word_fifo.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv tb/tb_stream_blocks.sv
 rm -f sim/nn_rtl_out.json "$TMP/nn_rtl_ref.json"
 compile_and_sim rtl_nn  "NN BENCH DONE"        $FULL_RTL tb/tb_nn_bench.sv
 if [ -f sim/nn_rtl_out.json ]; then
@@ -273,8 +276,8 @@ EOF
     record "eqy_rtl_vs_src:$tag" "UNPROVEN ($np proved; open: ${un:-timeout})"
   fi
 }
-eqy_one tpu_dma_2d tpu_dma_2d "$PROJ/$PKG $PROJ/rtl/tpu_dma_2d.sv" "$PROJ/layout/tpu_dma_2d/src/tpu_dma_2d.v"
-eqy_one tpu_sfu    tpu_sfu    "$PROJ/$PKG $PROJ/rtl/tpu_sfu.sv"    "$PROJ/layout/tpu_sfu/src/tpu_sfu.v"
+eqy_one tpu_dma_2d tpu_dma_2d "$PROJ/$PKG $PROJ/rtl/word_fifo.sv $PROJ/rtl/tpu_dma_2d.sv" "$PROJ/layout/tpu_dma_2d/src/tpu_dma_2d.v"
+eqy_one tpu_sfu    tpu_sfu    "$PROJ/$PKG $PROJ/rtl/word_fifo.sv $PROJ/rtl/tpu_sfu.sv"    "$PROJ/layout/tpu_sfu/src/tpu_sfu.v"
 
 echo "================ 5. ZERO-DELAY GLS (final netlists) ================"
 GLS_F="-DFUNCTIONAL -DUNIT_DELAY=#1"

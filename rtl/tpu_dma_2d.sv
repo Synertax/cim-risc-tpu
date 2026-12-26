@@ -43,12 +43,8 @@ module tpu_dma_2d (
 );
     import cim_isa_pkg::*;
 
-    localparam logic [1:0] ST_IDLE   = 2'd0;
-    localparam logic [1:0] ST_RD_REQ = 2'd1;
-    localparam logic [1:0] ST_RD_CAP = 2'd2;
-    localparam logic [1:0] ST_WR     = 2'd3;
+    localparam int DEPTH = 4;
 
-    logic [1:0]  state;
     logic [31:0] reg_src;
     logic [31:0] reg_dst;
     logic [15:0] reg_rows;
@@ -56,36 +52,54 @@ module tpu_dma_2d (
     logic [31:0] reg_src_stride;
     logic [31:0] reg_dst_stride;
 
-    logic [31:0] src_row_base;
-    logic [31:0] dst_row_base;
-    logic [31:0] src_cur;
-    logic [31:0] dst_cur;
-    logic [15:0] row_idx;
-    logic [15:0] word_idx;
-    logic [31:0] rd_buf;
+    // The read side and the write side run at the same time, one word per cycle each. Every side walks through the
+    // rows with its own address and counters. If a memory is busy, only that side waits.
+    logic        rd_active, wr_active;
+    logic [31:0] src_row_base, dst_row_base;
+    logic [31:0] src_cur,      dst_cur;
+    logic [15:0] rd_row, wr_row;
+    logic [15:0] rd_word, wr_word;
+    logic [2:0]  held;          // Words read and not written yet, with the one that is on its way from the memory
+    logic        rd_fire, rd_fire_d1, wr_fire;
+    logic        rd_row_end, rd_last, wr_row_end, wr_last;
+    logic        buf_valid;
+    logic [31:0] buf_data;
 
-    logic        dst_is_cim;
-    logic        xfer_fire;
+    // 0x3000_0xxx weights, 0x3000_1xxx activations. Writes to the result window above them are dropped.
+    logic        dst_is_cim, dst_in_cim;
 
-    assign dma_busy    = (state != ST_IDLE);
-    assign dst_is_cim  = (dst_cur[31:16] == 16'h3000);
-    assign xfer_fire   = (state == ST_WR) && (dst_is_cim ? (!cim_busy && cim_dma_gnt) : mem_wr_gnt);
+    assign dma_busy    = wr_active;
 
-    assign mem_rd_re   = (state == ST_RD_REQ);
+    assign mem_rd_re   = rd_active && (held != DEPTH[2:0]);
     assign mem_rd_addr = src_cur;
-    assign mem_wr_we   = (state == ST_WR) && !dst_is_cim;
-    assign mem_wr_addr = dst_cur;
-    assign mem_wr_data = rd_buf;
+    assign rd_fire     = mem_rd_re && mem_rd_gnt;
+    assign rd_row_end  = (rd_word + 16'd1 >= reg_row_words);
+    assign rd_last     = rd_row_end && (rd_row + 16'd1 >= reg_rows);
 
-    assign cim_dma_valid = (state == ST_WR) && dst_is_cim && !cim_busy;
+    word_fifo #(.DEPTH(DEPTH)) u_buf (
+        .clk(clk), .rst_n(rst_n),
+        .push(rd_fire_d1), .din(mem_rd_data),
+        .pop(wr_fire), .valid(buf_valid), .dout(buf_data)
+    );
+
+    assign dst_in_cim  = (dst_cur[31:16] == 16'h3000);
+    assign dst_is_cim  = dst_in_cim && (dst_cur[15:13] == 3'd0);
+    assign wr_fire     = buf_valid && (dst_is_cim ? (!cim_busy && cim_dma_gnt) : mem_wr_gnt);
+    assign wr_row_end  = (wr_word + 16'd1 >= reg_row_words);
+    assign wr_last     = wr_row_end && (wr_row + 16'd1 >= reg_rows);
+
+    assign mem_wr_we   = buf_valid && !dst_in_cim;
+    assign mem_wr_addr = dst_cur;
+    assign mem_wr_data = buf_data;
+
+    assign cim_dma_valid = buf_valid && dst_is_cim && !cim_busy;
     assign cim_dma_op    = dst_cur[12] ? CIM_LDA : CIM_LDW;
     assign cim_dma_row   = dst_cur[7:4];
     assign cim_dma_grp   = dst_cur[3:2];
-    assign cim_dma_wdata = rd_buf;
+    assign cim_dma_wdata = buf_data;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state          <= ST_IDLE;
             dma_done       <= 1'b0;
             active_bank    <= 1'b0;
             reg_src        <= 32'd0;
@@ -94,36 +108,44 @@ module tpu_dma_2d (
             reg_row_words  <= 16'd0;
             reg_src_stride <= 32'd0;
             reg_dst_stride <= 32'd0;
+            rd_active      <= 1'b0;
+            wr_active      <= 1'b0;
             src_row_base   <= 32'd0;
             dst_row_base   <= 32'd0;
             src_cur        <= 32'd0;
             dst_cur        <= 32'd0;
-            row_idx        <= 16'd0;
-            word_idx       <= 16'd0;
-            rd_buf         <= 32'd0;
+            rd_row         <= 16'd0;
+            wr_row         <= 16'd0;
+            rd_word        <= 16'd0;
+            wr_word        <= 16'd0;
+            held           <= 3'd0;
+            rd_fire_d1     <= 1'b0;
         end else begin
             // MMIO configuration writes (ignore transfer config writes while DMA is busy)
             if (mmio_we) begin
                 case (mmio_addr)
-                    6'h00: if (state == ST_IDLE) reg_src        <= mmio_wdata;
-                    6'h04: if (state == ST_IDLE) reg_dst        <= mmio_wdata;
-                    6'h08: if (state == ST_IDLE) begin
+                    6'h00: if (!wr_active) reg_src        <= mmio_wdata;
+                    6'h04: if (!wr_active) reg_dst        <= mmio_wdata;
+                    6'h08: if (!wr_active) begin
                         reg_row_words <= mmio_wdata[15:0];
                         reg_rows      <= mmio_wdata[31:16];
                     end
-                    6'h0C: if (state == ST_IDLE) reg_src_stride <= mmio_wdata;
-                    6'h10: if (state == ST_IDLE) reg_dst_stride <= mmio_wdata;
+                    6'h0C: if (!wr_active) reg_src_stride <= mmio_wdata;
+                    6'h10: if (!wr_active) reg_dst_stride <= mmio_wdata;
                     6'h14: begin
-                        if (mmio_wdata[0] && (state == ST_IDLE)) begin
+                        if (mmio_wdata[0] && !wr_active) begin
                             dma_done <= 1'b0;
                             if ((reg_rows != 16'd0) && (reg_row_words != 16'd0)) begin
-                                state        <= ST_RD_REQ;
+                                rd_active    <= 1'b1;
+                                wr_active    <= 1'b1;
                                 src_row_base <= reg_src;
                                 dst_row_base <= reg_dst;
                                 src_cur      <= reg_src;
                                 dst_cur      <= reg_dst;
-                                row_idx      <= 16'd0;
-                                word_idx     <= 16'd0;
+                                rd_row       <= 16'd0;
+                                wr_row       <= 16'd0;
+                                rd_word      <= 16'd0;
+                                wr_word      <= 16'd0;
                             end else begin
                                 dma_done <= 1'b1;
                             end
@@ -138,45 +160,37 @@ module tpu_dma_2d (
                 endcase
             end
 
-            // Autonomous 2D strided synchronous read -> buffer -> write FSM
-            case (state)
-                ST_IDLE: ;
+            rd_fire_d1 <= rd_fire;
+            held       <= held + {2'd0, rd_fire} - {2'd0, wr_fire};
 
-                ST_RD_REQ: begin
-                    if (mem_rd_gnt) begin
-                        state <= ST_RD_CAP;
-                    end
+            if (rd_fire) begin
+                if (!rd_row_end) begin
+                    rd_word <= rd_word + 16'd1;
+                    src_cur <= src_cur + 32'd4;
+                end else begin
+                    rd_word      <= 16'd0;
+                    rd_row       <= rd_row + 16'd1;
+                    src_row_base <= src_row_base + reg_src_stride;
+                    src_cur      <= src_row_base + reg_src_stride;
                 end
+                if (rd_last) rd_active <= 1'b0;
+            end
 
-                ST_RD_CAP: begin
-                    rd_buf <= mem_rd_data;
-                    state  <= ST_WR;
+            if (wr_fire) begin
+                if (!wr_row_end) begin
+                    wr_word <= wr_word + 16'd1;
+                    dst_cur <= dst_cur + 32'd4;
+                end else begin
+                    wr_word      <= 16'd0;
+                    wr_row       <= wr_row + 16'd1;
+                    dst_row_base <= dst_row_base + reg_dst_stride;
+                    dst_cur      <= dst_row_base + reg_dst_stride;
                 end
-
-                ST_WR: begin
-                    if (xfer_fire) begin
-                        if (word_idx + 16'd1 < reg_row_words) begin
-                            word_idx <= word_idx + 16'd1;
-                            src_cur  <= src_cur + 32'd4;
-                            dst_cur  <= dst_cur + 32'd4;
-                            state    <= ST_RD_REQ;
-                        end else if (row_idx + 16'd1 < reg_rows) begin
-                            word_idx     <= 16'd0;
-                            row_idx      <= row_idx + 16'd1;
-                            src_row_base <= src_row_base + reg_src_stride;
-                            dst_row_base <= dst_row_base + reg_dst_stride;
-                            src_cur      <= src_row_base + reg_src_stride;
-                            dst_cur      <= dst_row_base + reg_dst_stride;
-                            state        <= ST_RD_REQ;
-                        end else begin
-                            state    <= ST_IDLE;
-                            dma_done <= 1'b1;
-                        end
-                    end
+                if (wr_last) begin
+                    wr_active <= 1'b0;
+                    dma_done  <= 1'b1;
                 end
-
-                default: state <= ST_IDLE;
-            endcase
+            end
         end
     end
 

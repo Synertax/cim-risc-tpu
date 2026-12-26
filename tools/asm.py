@@ -61,6 +61,9 @@ SHIFT_I_FUNCT = {
     'slli': (0b001, 0x00), 'srli': (0b101, 0x00), 'srai': (0b101, 0x20),
 }
 
+LOAD_FUNCT  = {'lb': 0b000, 'lh': 0b001, 'lw': 0b010, 'lbu': 0b100, 'lhu': 0b101}
+STORE_FUNCT = {'sb': 0b000, 'sh': 0b001, 'sw': 0b010}
+
 B_FUNCT = {
     'beq': 0b000, 'bne': 0b001, 'blt': 0b100,
     'bge': 0b101, 'bltu': 0b110, 'bgeu': 0b111,
@@ -211,12 +214,12 @@ def assemble(src_text: str):
                 w = enc_u(parse_imm(args[1]), parse_reg(args[0]), OP_LUI)
             elif op == 'auipc':
                 w = enc_u(parse_imm(args[1]), parse_reg(args[0]), OP_AUIPC)
-            elif op == 'lw':
+            elif op in LOAD_FUNCT:
                 imm, rs1 = parse_mem(args[1]) if len(args) == 2 else (parse_imm(args[2]), parse_reg(args[1]))
-                w = enc_i(imm, rs1, 0b010, parse_reg(args[0]), OP_LOAD)
-            elif op == 'sw':
+                w = enc_i(imm, rs1, LOAD_FUNCT[op], parse_reg(args[0]), OP_LOAD)
+            elif op in STORE_FUNCT:
                 imm, rs1 = parse_mem(args[1]) if len(args) == 2 else (parse_imm(args[2]), parse_reg(args[1]))
-                w = enc_s(imm, parse_reg(args[0]), rs1, 0b010, OP_STORE)
+                w = enc_s(imm, parse_reg(args[0]), rs1, STORE_FUNCT[op], OP_STORE)
             elif op in B_FUNCT:
                 off = parse_imm(args[2], labels, pc)
                 w = enc_b(off, parse_reg(args[1]), parse_reg(args[0]), B_FUNCT[op], OP_BRANCH)

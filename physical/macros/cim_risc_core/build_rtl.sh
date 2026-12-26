@@ -24,6 +24,7 @@ iverilog -g2012 -Wall -o /tmp/cim_soc_sv2v.vvp \
   rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v \
   rtl/sram_bank_arb_1rw1r.sv \
   rtl/hw_result_path.sv \
+  rtl/word_fifo.sv \
   rtl/cim_icg_cell.sv \
   rtl/cim_col_slice.sv \
   rtl/sar_adc10_col_bank.sv \

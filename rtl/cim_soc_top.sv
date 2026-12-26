@@ -541,10 +541,10 @@ module cim_soc_top #(
         endcase
     end
 
-    assign dma_mmio_we  = cpu_we && (cpu_addr[31:8] == 24'h400000);
-    assign sfu_mmio_we  = cpu_we && (cpu_addr[31:8] == 24'h400001);
-    assign sar_mmio_we  = cpu_we && (cpu_addr[31:8] == 24'h400002) && dig_clk_en;
-    assign phys_mmio_we = cpu_we && (cpu_addr[31:8] == 24'h400003) && dig_clk_en;
+    assign dma_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400000);
+    assign sfu_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400001);
+    assign sar_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400002) && dig_clk_en;
+    assign phys_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400003) && dig_clk_en;
 
     // =========================================================================
     // Submodule Instantiations

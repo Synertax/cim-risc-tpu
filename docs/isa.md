@@ -29,13 +29,13 @@
 | `0x2000_1000` | `SPAD1` (1 KB) | Ping-pong scratchpad bank 1 |
 | `0x3000_0000` | CIM Direct Stream | `0x3000_0brg` = Weight sub-bank `b` (`dst[10:8]`, 0..7), row `r` (`dst[7:4]`), group `g` (`dst[3:2]`) (concurrently accepted for inactive sub-banks `b != active_bank` outside `quiet_eval_en` analog integration windows; active-bank weight writes stall while `cim_busy`); `0x3000_100g` = Activation group `g` (accepted while `!cim_busy`) |
 | `0x2100_0000` | Packed view of the scratchpads (write only, DMA and SFU) | `0x2100_0000 + (shift << 16) + 4*i` = byte `i` of `SPAD0`, `+0x1000` = `SPAD1`. Writing a word stores `clamp(word >>> shift, -128, 127)` in that byte and leaves the others alone |
-| `0x3000_2000` | CIM result window (read only, DMA and SFU port A) | `+4*c` = `acc[c] >>> cim_cfg[4:0]` for column `c`, 32 bits, not saturated. A read waits while a product is running |
+| `0x3000_2000` | CIM result window (read only, DMA and SFU port A) | `+4*c` = `acc[c] >>> shift` for column `c`, 32 bits, not saturated. The shift is `cim_cfg[4:0]` at the start of the product. A read waits while a product is running |
 | `0x4000_0000` | `tpu_dma_2d` | `+0x00` SRC, `+0x04` DST, `+0x08` `{rows, row_words}`, `+0x0C` SRC_STRIDE, `+0x10` DST_STRIDE, `+0x14` CTRL/STAT, `+0x18` BANK_SWAP |
-| `0x4000_0100` | `tpu_sfu` | `+0x00` SRC_A, `+0x04` SRC_B, `+0x08` DST, `+0x0C` LEN, `+0x10` PARAM, `+0x14` CTRL/STAT (`{op[2:0],start}`), `+0x18` STAT0, `+0x1C` STAT1 |
+| `0x4000_0100` | `tpu_sfu` | `+0x00` SRC_A, `+0x04` SRC_B, `+0x08` DST, `+0x0C` LEN, `+0x10` PARAM, `+0x14` CTRL (`{op[2:0],start}`) / STAT (`{refused,done,busy}`), `+0x18` STAT0, `+0x1C` STAT1 |
 | `0x4000_0200` | `sar_adc10_col_bank` / `cim_sar_mmio_ctrl` | `+0x00` CTRL (`[0]` en, `[1]` cal, `[2]` mism, `[3]` bitsliced_1b, `[7:4]` lat, `[11:8]` adc_bits `5/6/8/10`, `[12]` wfs_enable, `[13]` reads 0, `[14]` `quiet_eval_en`), `+0x04` EOC_STAT, `+0x40..7C` `CAL_OFF[c]`, `+0x80..BC` `CAL_GAIN[c]`, `+0xC0..FC` `CODE[c]` |
 | `0x4000_0300` | Physical CIM Status | Read: `[15:0]` `phys_timeout_sticky`, `[16]` `phys_cim_busy`, `[17]` `USE_PHYS_CIM_BANK`, `[18]` `adc_mode_err` (chip top only); Write: W1C clear `phys_timeout_sticky` mask (`wdata[15:0]`) and `adc_mode_err` (`wdata[18]`) |
 
-Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM`. Write the control registers at `0x4000_xxxx` with `sw` only.
+Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM`. The control registers at `0x4000_xxxx` accept `sw` only.
 
 **Moving results without the CPU.** The result window and the packed view let the SFU and the DMA fetch, add, rescale and store the results of a product by themselves. Neither has a register to set: the shift of the window is the one in `cim_cfg`, the shift of the packed view is part of its address. A typical layer:
 
@@ -44,13 +44,15 @@ Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM
 3. The DMA loads the next activations meanwhile. It also waits for the product.
 4. When both are done, `cim.mac` can start the next product, while SFU `GELU` writes to the packed view. Its bytes are ready to be used as activations.
 
-Start the next product, or change the shift with `cim.cfg`, only after the transfer has finished. The window always shows the current results with the current shift. `cim.rd` still works at any time and goes before the window. `programs/nn_infer.s` shows the whole loop.
+Start the next product only after the transfer has finished, or it reads the new results. The window uses the shift that `cim_cfg` had when the product started, so `cim.cfg` can already set the shift of the next product. `cim.rd` still works at any time and goes before the window. `programs/nn_infer.s` shows the whole loop.
 
-Three combinations give wrong results without an error:
+**Speed.** The DMA moves one word per cycle, and `GELU`, `SILU`, `RES_ADD` and `REQUANT_I8` finish one value per cycle, plus a few cycles to start. Both read ahead of what they write, by up to 4 words (DMA) or 6 values (SFU). So a transfer or operation must not read a word that it wrote itself a moment before, for example to repeat a value with a destination one word after the source. Source and destination may be the same address.
 
-- **Softmax into the packed view.** Softmax reads its intermediate values back from the destination, and the packed view cannot be read, so all results are 0. Write to a plain scratchpad address, then pack with `REQUANT_I8` or a DMA transfer.
-- **A DMA transfer with the result window as destination.** The DMA takes it for a weight address and overwrites weights in sub-bank 0.
-- **`sb` or `sh` to a control register.** The byte or halfword is repeated over the whole register.
+**What the hardware refuses.**
+
+- Softmax into the packed view, because it has to read its intermediate values back. Nothing is written, and the SFU sets `STAT[2]` together with `done`. Write to a plain scratchpad address, then pack with `REQUANT_I8` or a DMA transfer. SFU operations 6 and 7 do not exist and are refused in the same way. The next start clears the bit.
+- DMA writes to `0x3000_2000` and above. The transfer ends normally, but nothing is written.
+- `sb` and `sh` to a control register. The register keeps its value.
 
 **ADC modes on the chip.** The chip top (`cim_soc_top_pnr`) has one ADC mode: the analog bank, with `CTRL` bits `[0]`, `[3]` and `[12]` all set, for example `0x1519`. The 6-, 8- and 10-bit modes, the 5-bit mode without weight flipping, and the registers at `+0x40` and above exist only in the simulation model (`sar_adc10_col_bank`, used by `cim_soc_top`). If software selects one of those modes on the chip, `CTRL[0]` stays 0, products run on the exact digital path, and `adc_mode_err` is set until software writes 1 to it.
 

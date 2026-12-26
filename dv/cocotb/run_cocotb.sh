@@ -22,6 +22,7 @@ sources = [
     proj / "rtl" / "sky130_sram_2kbyte_1rw1r_32x512_8.v",
     proj / "rtl" / "sram_bank_arb_1rw1r.sv",
     proj / "rtl" / "hw_result_path.sv",
+    proj / "rtl" / "word_fifo.sv",
     proj / "rtl" / "regfile.sv",
     proj / "rtl" / "alu.sv",
     proj / "rtl" / "hazard_unit.sv",

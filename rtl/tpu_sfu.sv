@@ -4,6 +4,8 @@
 // Description: Synthesizable Vector Special Function Unit (SFU) for non-linear
 //              transformer/CNN post-processing: GELU, SiLU, Residual Add,
 //              3-pass numerically stable Softmax, 3-pass LayerNorm, Requantize.
+//              GELU, SiLU, Residual Add and Requantize are a pipeline: one value
+//              per cycle. Softmax and LayerNorm take their values one by one.
 //              Uses pure combinational exp(-x) ROM, shared Radix-4 sequential
 //              multiplier, and sequential restoring divider / sqrt FSM.
 // =============================================================================
@@ -53,13 +55,13 @@ module tpu_sfu (
     localparam logic [3:0] ST_PREP_MEAN = 4'd9;
     localparam logic [3:0] ST_WR_DRAIN  = 4'd10;
     localparam logic [3:0] ST_DIV_FIN   = 4'd11;
+    localparam logic [3:0] ST_STREAM    = 4'd12;
 
     localparam logic [1:0] DIV_LN_MEAN  = 2'd0;
     localparam logic [1:0] DIV_SM_RECIP = 2'd1;
     localparam logic [1:0] DIV_LN_VAR   = 2'd2;
     localparam logic [1:0] DIV_LN_INV   = 2'd3;
 
-    localparam logic [1:0] MUL_GELU_SILU = 2'd0;
     localparam logic [1:0] MUL_LN_P2     = 2'd1;
     localparam logic [1:0] MUL_SM_P3     = 2'd2;
     localparam logic [1:0] MUL_LN_P3     = 2'd3;
@@ -93,7 +95,7 @@ module tpu_sfu (
     logic [4:0]  sqrt_cnt;
 
     logic [31:0] mul_a, mul_hi, mul_lo;
-    logic        mul_neg, mul_short;
+    logic        mul_neg;
     logic [3:0]  mul_cnt;
     logic [1:0]  mul_mode;
 
@@ -113,6 +115,31 @@ module tpu_sfu (
     logic [31:0] rd_a_addr_r;
     logic [31:0] rd_b_addr_r;
     logic        wr_stall;
+
+    // Pipeline for the operations that turn each value into one result:
+    //   read -> memory data (a_reg, b_reg) -> operands (str_x, str_f) -> str_x * str_f / 256 -> buffer -> write
+    // It never stops halfway. A read starts only if the buffer has room for its result.
+    localparam int STR_DEPTH = 6;
+    logic               op_err;         // The last start was refused, see ST_IDLE
+    logic               str_rd_more;
+    logic [2:0]         str_held;       // Values read and not written yet
+    logic               str_v1, str_v2, str_v3;
+    logic signed [31:0] str_x;
+    logic [8:0]         str_f;          // 0..256
+    logic signed [41:0] str_prod;
+    logic               str_rd_fire, str_wr_fire, str_wr_we;
+    logic [31:0]        str_wr_data;
+    logic [15:0]        str_wr_idx;
+
+    assign str_rd_fire = (state == ST_STREAM) && rd_a_re && rd_gnt;
+    assign str_wr_fire = str_wr_we && wr_gnt;
+    assign str_prod    = str_x * $signed({1'b0, str_f});
+
+    word_fifo #(.DEPTH(STR_DEPTH)) u_str_buf (
+        .clk(clk), .rst_n(rst_n),
+        .push(str_v3), .din(str_prod[39:8]),
+        .pop(str_wr_fire), .valid(str_wr_we), .dout(str_wr_data)
+    );
 
     // Synthesizable combinational Q0.15 exp(-x) ROM: d = max - x in [0..2047] -> d[10:3]
     function automatic logic [15:0] exp_neg_rom(input logic [7:0] addr);
@@ -390,9 +417,9 @@ module tpu_sfu (
     assign sfu_busy  = (state != ST_IDLE);
     assign rd_a_addr = rd_a_addr_r;
     assign rd_b_addr = rd_b_addr_r;
-    assign wr_we     = wr_we_r;
+    assign wr_we     = wr_we_r || str_wr_we;
     assign wr_addr   = wr_addr_r;
-    assign wr_data   = wr_data_r;
+    assign wr_data   = str_wr_we ? str_wr_data : wr_data_r;
     assign wr_stall  = wr_we_r && !wr_gnt;
 
 `ifndef SYNTHESIS
@@ -415,11 +442,13 @@ module tpu_sfu (
 `endif
 
     // Pure flop-driven synchronous read enables (avoids input->output comb paths through wr_gnt)
-    assign rd_a_re  = (rd_phase == RD_REQ) &&
-                      ((state == ST_PASS1) || (state == ST_PASS2) || (state == ST_PASS3));
-    assign rd_b_re  = (rd_phase == RD_REQ) &&
-                      (((state == ST_PASS1) && (active_op == SFU_RES_ADD)) ||
-                       ((state == ST_PASS3) && (active_op == SFU_LAYERNORM)));
+    logic str_rd_re;
+    assign str_rd_re = (state == ST_STREAM) && str_rd_more && (str_held != STR_DEPTH[2:0]);
+    assign rd_a_re  = str_rd_re ||
+                      ((rd_phase == RD_REQ) &&
+                       ((state == ST_PASS1) || (state == ST_PASS2) || (state == ST_PASS3)));
+    assign rd_b_re  = (str_rd_re && (active_op == SFU_RES_ADD)) ||
+                      ((rd_phase == RD_REQ) && (state == ST_PASS3) && (active_op == SFU_LAYERNORM));
 
     // Write-address lookahead (rd_a_addr/rd_b_addr are pure flop outputs rd_a_addr_r/rd_b_addr_r)
     logic [31:0] byte_off;
@@ -437,7 +466,7 @@ module tpu_sfu (
     logic [31:0] rq_clamped;
     logic [7:0]  lut_idx;
     logic [15:0] lut_e;
-    logic [31:0] a_abs, d_ln_abs, inv_abs, sig_v;
+    logic [31:0] d_ln_abs, inv_abs, sig_v;
     logic [33:0] mul_3a, mul_pp, mul_sum;
     logic [63:0] mul_u64;
     logic signed [39:0] mul_s40;
@@ -479,7 +508,6 @@ module tpu_sfu (
         else                          lut_idx = sm_diff[10:3];
         lut_e = exp_neg_rom(sm_lut_idx_r);
 
-        a_abs    = a_s[31] ? $unsigned(-a_s) : $unsigned(a_s);
         d_ln_abs = d_ln[31] ? $unsigned(-d_ln) : $unsigned(d_ln);
         inv_abs  = ln_inv_std_q8[31] ? $unsigned(-ln_inv_std_q8) : $unsigned(ln_inv_std_q8);
         sig_v    = (active_op == SFU_GELU) ? $unsigned(sig_q8(z_gelu)) : $unsigned(sig_q8({{2{a_s[31]}}, a_s}));
@@ -494,7 +522,7 @@ module tpu_sfu (
         endcase
         mul_sum = {2'b00, mul_hi} + mul_pp;
 
-        mul_u64 = mul_short ? {22'd0, mul_hi, mul_lo[31:22]} : {mul_hi, mul_lo};
+        mul_u64 = {mul_hi, mul_lo};
         mul_s40 = mul_neg ? -$signed(mul_u64[39:0]) : $signed(mul_u64[39:0]);
 
         // Registered divider finalization helpers (moved out of always_ff)
@@ -561,7 +589,15 @@ module tpu_sfu (
             mul_hi        <= 32'd0;
             mul_lo        <= 32'd0;
             mul_neg       <= 1'b0;
-            mul_short     <= 1'b0;
+            op_err        <= 1'b0;
+            str_rd_more   <= 1'b0;
+            str_held      <= 3'd0;
+            str_v1        <= 1'b0;
+            str_v2        <= 1'b0;
+            str_v3        <= 1'b0;
+            str_x         <= 32'sd0;
+            str_f         <= 9'd0;
+            str_wr_idx    <= 16'd0;
             mul_cnt       <= 4'd0;
             mul_mode      <= 2'd0;
             a_reg         <= 32'd0;
@@ -595,10 +631,22 @@ module tpu_sfu (
                             sm_exp_sum   <= 32'd0;
                             rd_phase     <= RD_REQ;
                             sm_lut_valid <= 1'b0;
+                            wr_addr_r    <= reg_dst;
+                            str_wr_idx   <= 16'd0;
+                            op_err       <= 1'b0;
                             if (reg_len == 16'd0) begin
                                 sfu_done <= 1'b1;
-                            end else begin
+                            end else if ((mmio_wdata[3:1] > SFU_REQUANT_I8) ||
+                                         ((mmio_wdata[3:1] == SFU_SOFTMAX) && (reg_dst[31:21] == 11'h108))) begin
+                                // No such operation, or Softmax into the packed view of the scratchpads:
+                                // it has to read its intermediate values back, and the view cannot be read
+                                sfu_done <= 1'b1;
+                                op_err   <= 1'b1;
+                            end else if ((mmio_wdata[3:1] == SFU_SOFTMAX) || (mmio_wdata[3:1] == SFU_LAYERNORM)) begin
                                 state <= ST_PASS1;
+                            end else begin
+                                str_rd_more <= 1'b1;
+                                state       <= ST_STREAM;
                             end
                         end
                     end
@@ -606,12 +654,44 @@ module tpu_sfu (
                 endcase
             end
 
+            // The pipeline. It moves on every cycle, so it is outside of the part that waits for the write port
+            str_v1   <= str_rd_fire;    // The memory puts out the data
+            str_v2   <= str_v1;         // a_reg, b_reg
+            str_v3   <= str_v2;         // str_x, str_f
+            str_held <= str_held + {2'd0, str_rd_fire} - {2'd0, str_wr_fire};
+            if (str_v1) begin
+                a_reg <= rd_a_data;
+                b_reg <= $signed(rd_b_data);
+            end
+            if (str_v2) begin
+                str_f <= 9'd256;
+                case (active_op)
+                    SFU_RES_ADD:    str_x <= a_s + b_s;
+                    SFU_REQUANT_I8: str_x <= $signed(rq_clamped);
+                    default: begin  str_x <= a_s; str_f <= sig_v[8:0]; end // GELU, SiLU
+                endcase
+            end
+            if (str_rd_fire) begin
+                idx         <= idx + 16'd1;
+                rd_a_addr_r <= rd_a_addr_r + 32'd4;
+                rd_b_addr_r <= rd_b_addr_r + 32'd4;
+                if (idx + 16'd1 >= reg_len) str_rd_more <= 1'b0;
+            end
+            if (str_wr_fire) begin
+                str_wr_idx <= str_wr_idx + 16'd1;
+                wr_addr_r  <= wr_addr_r + 32'd4;
+                if (str_wr_idx + 16'd1 >= reg_len) begin
+                    sfu_done <= 1'b1;
+                    state    <= ST_IDLE;
+                end
+            end
+
             // Hold pending write and freeze FSM if memory write port loses arbitration
             if (!wr_stall) begin
                 wr_we_r <= 1'b0;
 
                 case (state)
-                    ST_IDLE: ;
+                    ST_IDLE, ST_STREAM: ;
 
                     ST_PASS1: begin
                         if (rd_phase == RD_REQ) begin
@@ -620,26 +700,8 @@ module tpu_sfu (
                             a_reg    <= rd_a_data;
                             b_reg    <= $signed(rd_b_data);
                             rd_phase <= RD_EXEC;
-                        end else if ((active_op == SFU_GELU) || (active_op == SFU_SILU)) begin
-                            mul_a     <= a_abs;
-                            mul_lo    <= sig_v;
-                            mul_hi    <= 32'd0;
-                            mul_neg   <= a_s[31];
-                            mul_short <= 1'b1;
-                            mul_cnt   <= 4'd4;
-                            mul_mode  <= MUL_GELU_SILU;
-                            rd_phase  <= RD_REQ;
-                            state     <= ST_MUL;
                         end else begin
-                            if (active_op == SFU_RES_ADD) begin
-                                wr_we_r   <= 1'b1;
-                                wr_addr_r <= next_wr_addr;
-                                wr_data_r <= $unsigned(a_s + b_s);
-                            end else if (active_op == SFU_REQUANT_I8) begin
-                                wr_we_r   <= 1'b1;
-                                wr_addr_r <= next_wr_addr;
-                                wr_data_r <= rq_clamped;
-                            end else if ((active_op == SFU_SOFTMAX) && (idx == 16'd0 || a_s > sm_max)) begin
+                            if ((active_op == SFU_SOFTMAX) && (idx == 16'd0 || a_s > sm_max)) begin
                                 sm_max <= a_s;
                             end else if (active_op == SFU_LAYERNORM) begin
                                 accum64 <= $signed(acc_add_res);
@@ -659,10 +721,8 @@ module tpu_sfu (
                                     rd_a_addr_r  <= reg_src_a;
                                     rd_b_addr_r  <= reg_src_b;
                                     state        <= ST_PASS2;
-                                end else if (active_op == SFU_LAYERNORM) begin
-                                    state <= ST_PREP_MEAN;
                                 end else begin
-                                    state <= ST_WR_DRAIN;
+                                    state <= ST_PREP_MEAN;
                                 end
                             end
                         end
@@ -710,7 +770,6 @@ module tpu_sfu (
                             mul_lo    <= d_ln_abs;
                             mul_hi    <= 32'd0;
                             mul_neg   <= 1'b0;
-                            mul_short <= 1'b0;
                             mul_cnt   <= 4'd15;
                             mul_mode  <= MUL_LN_P2;
                             rd_phase  <= RD_REQ;
@@ -841,7 +900,6 @@ module tpu_sfu (
                             mul_lo    <= sm_recip_q15;
                             mul_hi    <= 32'd0;
                             mul_neg   <= 1'b0;
-                            mul_short <= 1'b0;
                             mul_cnt   <= 4'd15;
                             mul_mode  <= MUL_SM_P3;
                             rd_phase  <= RD_REQ;
@@ -851,7 +909,6 @@ module tpu_sfu (
                             mul_lo    <= inv_abs;
                             mul_hi    <= 32'd0;
                             mul_neg   <= d_ln[31] ^ ln_inv_std_q8[31];
-                            mul_short <= 1'b0;
                             mul_cnt   <= 4'd15;
                             mul_mode  <= MUL_LN_P3;
                             rd_phase  <= RD_REQ;
@@ -871,21 +928,6 @@ module tpu_sfu (
 
                     ST_MUL_WB: begin
                         case (mul_mode)
-                            MUL_GELU_SILU: begin
-                                wr_we_r   <= 1'b1;
-                                wr_addr_r <= next_wr_addr;
-                                wr_data_r <= $unsigned(mul_s40[39:8]);
-                                if (idx + 16'd1 < reg_len) begin
-                                    idx         <= idx + 16'd1;
-                                    rd_a_addr_r <= rd_a_addr_r + 32'd4;
-                                    rd_b_addr_r <= rd_b_addr_r + 32'd4;
-                                    rd_phase    <= RD_REQ;
-                                    state       <= ST_PASS1;
-                                end else begin
-                                    idx   <= 16'd0;
-                                    state <= ST_WR_DRAIN;
-                                end
-                            end
                             MUL_LN_P2: begin
                                 accum64 <= $signed(acc_add_res);
                                 if (idx + 16'd1 < reg_len) begin
@@ -950,7 +992,7 @@ module tpu_sfu (
             6'h08: mmio_rdata = reg_dst;
             6'h0C: mmio_rdata = {16'd0, reg_len};
             6'h10: mmio_rdata = reg_param;
-            6'h14: mmio_rdata = {30'd0, sfu_done, sfu_busy};
+            6'h14: mmio_rdata = {29'd0, op_err, sfu_done, sfu_busy};
             6'h18: mmio_rdata = $unsigned(reg_stat0);
             6'h1C: mmio_rdata = $unsigned(reg_stat1);
             default: mmio_rdata = 32'd0;

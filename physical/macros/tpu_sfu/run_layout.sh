@@ -12,7 +12,7 @@ LAYOUT_DIR="$PROJ_DIR/layout/tpu_sfu"
 cd "$PROJ_DIR"
 mkdir -p "$LAYOUT_DIR/src"
 
-sv2v -DSYNTHESIS rtl/cim_isa_pkg.sv rtl/tpu_sfu.sv > "$LAYOUT_DIR/src/tpu_sfu.v"
+sv2v -DSYNTHESIS rtl/cim_isa_pkg.sv rtl/word_fifo.sv rtl/tpu_sfu.sv > "$LAYOUT_DIR/src/tpu_sfu.v"
 
 iverilog -g2012 -Wall -o /tmp/tpu_sfu_sv2v.vvp \
   rtl/cim_isa_pkg.sv \
@@ -20,6 +20,7 @@ iverilog -g2012 -Wall -o /tmp/tpu_sfu_sv2v.vvp \
   rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v \
   rtl/sram_bank_arb_1rw1r.sv \
   rtl/hw_result_path.sv \
+  rtl/word_fifo.sv \
   rtl/cim_icg_cell.sv \
   rtl/cim_col_slice.sv \
   rtl/cim_analog_16x16_wrap.sv \
