@@ -108,8 +108,14 @@ void cim_load_weights(unsigned bank, const int8_t w[16][16]);
 // packed view for int8 results. Returns when the results are written.
 void cim_matvec(void *out, const int8_t *x, unsigned inputs, unsigned first_bank, const int32_t *bias, unsigned shift);
 
+// The same with weights that stay in memory: w[input][output], word aligned, any multiple of 4 inputs. It loads bank 0 again for every 16 inputs,
+// so it is slow, but it needs no preparation. For a layer that the in-memory block could not compute.
+void cim_matvec_from(void *out, const int8_t *x, const int8_t (*w)[16], unsigned inputs, const int32_t *bias, unsigned shift);
+
 // ---------------------------------------------------------------- in-memory block: 16 results = up to 124 activations x 124x16 weights, int8
 // The weights stay in the array that computes with them. It works with charge, so single counts can be off by one; the array above stays exact.
+// All three functions tell if something went wrong. The exact array can take over then:
+//     if (bad || imc_matvec(out, x, 0, inputs, bias, shift)) cim_matvec_from(out, x, w, inputs, bias, shift);
 typedef volatile struct { uint32_t ctrl, clear, unused[2], flip[4], trim[2][4], offset[16]; int32_t result[16]; } imc_regs;
 #define IMC                 ((imc_regs *)0x40000500)
 #define IMC_WEIGHTS(input)  ((void *)(0x31000000 + 16 * (input)))   // the DMA writes here, whole rows of 16 weights
@@ -118,26 +124,32 @@ typedef volatile struct { uint32_t ctrl, clear, unused[2], flip[4], trim[2][4], 
 #define IMC_INPUTS  124
 #define IMC_BUSY    1u              // IMC->ctrl: something runs or waits, weights are being stored
 #define IMC_WAITS   2u              // a start waits for the product before it. No second one can
-#define IMC_LOST    8u              // a result was overwritten before it was read, or a start came too early
+#define IMC_LOST    8u              // a result was overwritten before it was read, a start came while another one waited or in the middle of a row
+                                    // of weights, or flip, trim or offset were written while the block was busy
 #define IMC_LATE    16u             // an ADC did not finish in time
 #define IMC_ADD     2u              // flags of a start: add to the last result
 #define IMC_MORE    4u              // more products are added to this one: no result and no interrupt yet
 #define IMC_CAL(b)  (8u | (b) << 4) // sum of the plain codes of weight bit b instead of a product
 
-// Starts a product with the activations written since the last start; those not written are 0. The next ones can be written at once,
-// and the next product started, even while this one runs. Results come in the order of the starts.
+// Starts a product with the activations written since the last start; those not written are 0. The start may follow dma_start() at once: it waits for
+// a transfer into the block that is running. The next activations can be written while this product runs, and the next product started. Results come in
+// the order of the starts. IMC->clear = 0 takes back the flags, activations that no product has used, and half a row of weights.
 static inline void imc_start(unsigned shift, unsigned flags) { __asm__ volatile("" ::: "memory"); IMC->ctrl = 1 | flags | shift << 8; }
 static inline void imc_wait(void)       { while (IMC->ctrl & IMC_BUSY); }
 static inline void imc_wait_slot(void)  { while (IMC->ctrl & IMC_WAITS); }
+static inline unsigned imc_errors(void) { return IMC->ctrl & (IMC_LOST | IMC_LATE); }   // since the last IMC->clear = 0
 
 // Measures the offsets of the 128 comparators and sets the trims. Once after power-up, before the weights are loaded: it overwrites them.
-void imc_calibrate(void);
+// Returns one bit for every output c that must not be used: the offset of one of its columns is too large, or a column does not count. 0: all are good.
+uint32_t imc_calibrate(void);
 
 // w[input][output], word aligned, for inputs 0 .. inputs-1, at most 124. All weights at once: the array holds no others afterwards.
-void imc_load_weights(const int8_t (*w)[16], unsigned inputs);
+// Returns 0, or IMC_LOST.
+unsigned imc_load_weights(const int8_t (*w)[16], unsigned inputs);
 
 // out[c] = (sum over i of x[i] * w[first+i][c]) >> shift, plus bias[c] if bias is not 0. first and inputs are multiples of 4, x is word aligned.
 // The other inputs count as 0, so several layers can share the array.
-void imc_matvec(void *out, const int8_t *x, unsigned first, unsigned inputs, const int32_t *bias, unsigned shift);
+// Returns 0, or IMC_LOST and IMC_LATE: then the results are wrong.
+unsigned imc_matvec(void *out, const int8_t *x, unsigned first, unsigned inputs, const int32_t *bias, unsigned shift);
 
 #endif
