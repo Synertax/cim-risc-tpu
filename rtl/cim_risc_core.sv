@@ -12,7 +12,7 @@ module cim_risc_core (
     input  logic        clk,
     input  logic        rst_n,
 
-    // Instruction memory interface
+    // Instruction memory interface (the word two cycles after its address)
     output logic [31:0] imem_addr,
     input  logic [31:0] imem_rdata,
 
@@ -72,54 +72,75 @@ module cim_risc_core (
     assign cim_cfg_out = csr_cim_cfg;
 
     // =========================================================================
-    // IF Stage (Synchronous 1-cycle OpenRAM IMEM with 1-entry skid buffer)
+    // IF Stage. A word arrives two cycles after its address: the SRAM reads in the
+    // next cycle, then its output register holds the word. So two fetches are under
+    // way, and the two-word buffer takes them in when ID stalls. Straight code runs
+    // at one instruction per cycle.
     // =========================================================================
-    logic [31:0] pc;
+    logic [31:0] pc;                    // of the next word for ID
     logic [31:0] ex_redirect_pc;
     logic        ex_redirect;
+    logic        if_redirect;
+    logic [31:0] if_req_pc;             // address the SRAM reads in this cycle
+    logic        if_req_valid;          // ... and the word is wanted
+    logic        if_out_valid;          // the output register holds a wanted word
+    logic [1:0]  if_buf_valid;          // [0] is the older word
+    logic [31:0] if_buf0, if_buf1;
+    logic        if_full;
     logic        if_fetch_valid;
-    logic        if_skid_valid;
-    logic [31:0] if_skid_instr;
     logic [31:0] if_fetch_instr;
 
-    assign if_fetch_instr = if_skid_valid ? if_skid_instr : imem_rdata;
+    assign if_redirect    = ex_redirect && !stall_ex && !kill_ex_stage;
+    assign if_fetch_valid = if_buf_valid[0] || if_out_valid;
+    assign if_fetch_instr = if_buf_valid[0] ? if_buf0 : imem_rdata;
+    // Two words are under way or waiting: no room for a third unless ID takes one
+    assign if_full        = if_buf_valid[1] || (if_buf_valid[0] && (if_out_valid || if_req_valid)) ||
+                            (if_out_valid && if_req_valid);
 
+    // The SRAM reads in every cycle. When the word is not wanted, the same address comes again
     always @* begin
-        if (!rst_n) begin
-            imem_addr = 32'd0;
-        end else if (ex_redirect && !stall_ex && !kill_ex_stage) begin
-            imem_addr = ex_redirect_pc;
-        end else if (!if_fetch_valid) begin
-            imem_addr = pc;
-        end else begin
-            imem_addr = pc + 32'd4;
-        end
+        if (!rst_n)            imem_addr = 32'd0;
+        else if (if_redirect)  imem_addr = ex_redirect_pc;
+        else if (if_req_valid) imem_addr = if_req_pc + 32'd4;
+        else                   imem_addr = if_req_pc;
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            pc             <= 32'd0;
-            if_fetch_valid <= 1'b0;
-            if_skid_valid  <= 1'b0;
-            if_skid_instr  <= 32'h00000013;
-        end else if (ex_redirect && !stall_ex && !kill_ex_stage) begin
-            pc             <= ex_redirect_pc;
-            if_fetch_valid <= 1'b1;
-            if_skid_valid  <= 1'b0;
-        end else if (!stall_if) begin
-            if (!if_fetch_valid) begin
-                if_fetch_valid <= 1'b1;
-                if_skid_valid  <= 1'b0;
+            pc           <= 32'd0;
+            if_req_pc    <= 32'd0;
+            if_req_valid <= 1'b0;
+            if_out_valid <= 1'b0;
+            if_buf_valid <= 2'b00;
+            if_buf0      <= 32'h00000013;
+            if_buf1      <= 32'h00000013;
+        end else begin
+            if_req_pc <= imem_addr;
+            if (if_redirect) begin
+                pc           <= ex_redirect_pc;
+                if_req_valid <= 1'b1;
+                if_out_valid <= 1'b0;
+                if_buf_valid <= 2'b00;
             end else begin
-                pc            <= pc + 32'd4;
-                if_skid_valid <= 1'b0;
+                if_req_valid <= !stall_if || !if_full;
+                if_out_valid <= if_req_valid;
+                if (!stall_if) begin
+                    if (if_fetch_valid) pc <= pc + 32'd4;
+                    // ID takes the oldest word, the next one moves up
+                    if (if_buf_valid[0]) begin
+                        if_buf0      <= if_buf_valid[1] ? if_buf1 : imem_rdata;
+                        if_buf_valid <= {1'b0, if_buf_valid[1] || if_out_valid};
+                    end
+                end else if (if_out_valid) begin
+                    if (!if_buf_valid[0]) begin
+                        if_buf0         <= imem_rdata;
+                        if_buf_valid[0] <= 1'b1;
+                    end else begin
+                        if_buf1         <= imem_rdata;
+                        if_buf_valid[1] <= 1'b1;
+                    end
+                end
             end
-        end else if (flush_id) begin
-            if_skid_valid <= 1'b0;
-        end else if (if_fetch_valid && !if_skid_valid) begin
-            // Preserve the synchronous IMEM word arriving on the first stall cycle
-            if_skid_valid <= 1'b1;
-            if_skid_instr <= imem_rdata;
         end
     end
 

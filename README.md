@@ -119,7 +119,7 @@ Large generated data (OpenROAD databases, SPEF/SDF, full GDS ≈ 270 MB) is not 
 # 1. RTL simulation of the SoC running CIM instructions
 python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex
 iverilog -g2012 -o sim/cim_soc.vvp -f rtl_files.f tb/tb_cim_soc.sv
-vvp sim/cim_soc.vvp            # expect: ALL TESTS PASSED! Cycles=2256
+vvp sim/cim_soc.vvp            # expect: ALL TESTS PASSED! Cycles=2350
 
 # 2. Regenerate the expected-vs-actual charts from the committed SPICE logs
 python3 tools/extract_analog_results.py analog results/analog

@@ -1,7 +1,7 @@
 # The CIM-RISC Chip: a RISC-V CPU with a Compute-in-Memory Accelerator
 
 ## 1. Architecture Overview
-- **Core (`cim_risc_core.sv`):** 5-stage in-order pipelined 32-bit RISC (`IF -> ID -> EX -> MEM -> WB`) with `EX/MEM` & `MEM/WB` forwarding, 1-cycle load-use interlock (`LW` / `CIM.RD`), branch flush in `EX`, and decoupled non-blocking `CIM.MAC` execution. A load stays in `MEM` for three cycles: request, the SRAM reads, its output register holds the word.
+- **Core (`cim_risc_core.sv`):** 5-stage in-order pipelined 32-bit RISC (`IF -> ID -> EX -> MEM -> WB`) with `EX/MEM` & `MEM/WB` forwarding, 1-cycle load-use interlock (`LW` / `CIM.RD`), branch flush in `EX`, and decoupled non-blocking `CIM.MAC` execution. A load stays in `MEM` for three cycles: request, the SRAM reads, its output register holds the word. The program memory has an output register too, so two fetches are always under way: straight code runs at one instruction per cycle, a taken branch or jump costs three more.
 - **Data memories (`sram_bank_arb_1rw1r.sv`):** Read data comes two cycles after the request, through an output register behind each SRAM. A read needs up to 11 ns after the falling clock edge (`analog/macro/openram_repaired`). DMA and SFU still move one word per cycle.
 - **CIM Array (`cim_sram_array.sv`):** `16 × 16` INT8 multiply-add array next to 8 banks of weights (`1,024` clock gates, one per word), always exact. A product keeps `cim_busy` high for 10 cycles with `INT8` activations and 6 with `INT4`. Zero-skip leaves out empty bit-planes.
 - **In-Memory Block (`cim_bit_ctrl.sv`, `analog/macro/cim_bit_macro`):** `128 × 128` cells that store the weights and add up on the column wires, 124 × 16 INT8 weights per product. See section 4.
@@ -70,11 +70,11 @@ A second array of 128 × 128 cells keeps the weights in the same cells that comp
 | Cycles, one product | 46 | 10 |
 | Cycles, back to back | 32 | 10 |
 | Peak at 35.7 MHz | 4.4 GOPS | 1.8 GOPS |
-| Cycles, 124 × 16 in C, one call | 236 (`imc_matvec`) | 617 with the weights in all 8 banks (`cim_matvec`), 1,389 with weights from memory (`cim_matvec_from`) |
-| Cycles, 124 × 16 in C, one product after the other | 93 | |
+| Cycles, 124 × 16 in C, one call | 248 (`imc_matvec`) | 691 with the weights in all 8 banks (`cim_matvec`), 1,476 with weights from memory (`cim_matvec_from`) |
+| Cycles, 124 × 16 in C, one product after the other | 103 | |
 | Result | exact as long as no ADC is off by one | always exact |
 
-It pays off for wide layers. The demo network has 16 inputs per layer and stays faster on the 16 × 16 array: 170 cycles per sample against 456 in C.
+It pays off for wide layers. The demo network has 16 inputs per layer and stays faster on the 16 × 16 array: 176 cycles per sample against 480 in C.
 
 **State: RTL and a behavioural model.** The layout of the block and its files for the chip flow exist (`analog/macro/cim_bit_macro`), but the chip layout does not contain it yet.
 
@@ -142,7 +142,7 @@ if (bad || imc_matvec(out, x2, 0, 124, bias, 5))
 
 - `main()` returns its result to address 0 of DMEM; the testbench expects 0.
 - 64-bit division pulls in library routines of 1.4 KB each and takes about 650 cycles. Avoid it where you can.
-- The demo network in C needs 170 cycles per sample, against 136 in assembly (`programs/nn_infer.s`).
+- The demo network in C needs 176 cycles per sample, against 139 in assembly (`programs/nn_infer.s`).
 
 ## 7. Build & Simulate the Testbenches (`iverilog -g2012`)
 ```bash

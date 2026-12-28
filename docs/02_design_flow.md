@@ -94,7 +94,7 @@ python3 bank/gen_bank_macro.py && python3 bank/sim_bank.py   # 48 conversions, 3
 python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex
 # simulate the SoC (other testbenches: tb_tpu_soc.sv, tb_nn_bench.sv, tb_arb_collision.sv)
 iverilog -g2012 -o sim/cim_soc.vvp -f rtl_files.f tb/tb_cim_soc.sv
-vvp sim/cim_soc.vvp            # expect: ALL TESTS PASSED! Cycles=2256
+vvp sim/cim_soc.vvp            # expect: ALL TESTS PASSED! Cycles=2350
 # rtl_files.f lists the RTL, the OpenRAM models and the analog macros' behavioural models in compile order
 ```
 

@@ -123,7 +123,8 @@ module cim_soc_top_pnr (
         else             imem_bank_d1 <= imem_addr[11];
     end
 
-    assign imem_rdata = imem_bank_d1 ? imem_b1_dout1 : imem_b0_dout1;
+    // Output register, like the data memories have: the SRAM only reads after the falling clock edge
+    always_ff @(posedge clk) imem_rdata <= imem_bank_d1 ? imem_b1_dout1 : imem_b0_dout1;
 
     // =========================================================================
     // Per-Bank Decode (DMEM_B0, DMEM_B1, EXT_MEM, SPAD0, SPAD1)

@@ -206,8 +206,37 @@ module hazard_unit_formal (
     logic [31:0] prev_instret;
     logic [31:0] prev_pc;
     logic        prev_trap;
+    logic        prev_redirect;
     logic [31:0] prev_id_ex_pc;
     logic [31:2] prev_mtvec;
+
+    // Program memory: the word at any one address f_addr is f_word. It arrives two cycles after
+    // the address, as from the SRAM with its output register. All other words are free.
+    // (Registers without a start value that keep it: the slang frontend ignores anyconst.)
+    logic [31:0] f_addr, f_word;
+    always @(posedge clk) begin
+        f_addr <= f_addr;
+        f_word <= f_word;
+    end
+    logic [31:0] f_imem_a1, f_imem_a2;
+    logic [1:0]  f_past2_valid;
+    initial f_past2_valid = 2'b00;
+    always @(posedge clk) begin
+        f_past2_valid <= {f_past2_valid[0], 1'b1};
+        f_imem_a1     <= imem_addr;
+        f_imem_a2     <= f_imem_a1;
+        if (f_past2_valid[1] && (f_imem_a2 == f_addr)) assume(imem_rdata == f_word);
+    end
+
+    logic [1:0] f_since_jump;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)                    f_since_jump <= 2'd0;
+        else if (u_core.if_redirect)   f_since_jump <= 2'd1;
+        else if (f_since_jump != 2'd2) f_since_jump <= f_since_jump + 2'd1;
+    end
+    logic [2:0] f_buffered, f_words;
+    assign f_buffered = 3'(u_core.if_buf_valid[0]) + 3'(u_core.if_buf_valid[1]);
+    assign f_words    = f_buffered + 3'(u_core.if_out_valid) + 3'(u_core.if_req_valid);
 
     initial f_past_valid = 1'b0;
 
@@ -236,6 +265,7 @@ module hazard_unit_formal (
         prev_instret        <= u_core.csr_instret;
         prev_pc             <= u_core.pc;
         prev_trap           <= u_core.ex_commit && u_core.ex_trap;
+        prev_redirect       <= u_core.ex_redirect && !u_core.stall_ex && !u_core.kill_ex_stage;
         prev_id_ex_pc       <= u_core.id_ex_pc;
         prev_mtvec          <= u_core.csr_mtvec;
 
@@ -269,6 +299,28 @@ module hazard_unit_formal (
                 assert(core_halted);
                 assert(u_core.csr_instret == prev_instret);
                 assert(u_core.pc == prev_pc);
+            end
+            // Fetch, inductive invariants: never more than two words under way or waiting, in order and
+            // without gaps from pc on, and the buffer holds what the memory gave
+            assert(f_words <= 3'd2);
+            assert(!(u_core.if_buf_valid[1] && !u_core.if_buf_valid[0]));
+            assert(u_core.if_req_pc == f_imem_a1);
+            assert(u_core.if_req_pc == u_core.pc + 32'(4 * (f_words - 3'(u_core.if_req_valid))));
+            if (u_core.if_out_valid) assert(f_imem_a2 == u_core.pc + 32'(4 * f_buffered));
+            if (u_core.if_buf_valid[0] && (u_core.pc == f_addr))         assert(u_core.if_buf0 == f_word);
+            if (u_core.if_buf_valid[1] && (u_core.pc + 32'd4 == f_addr)) assert(u_core.if_buf1 == f_word);
+            // No gaps: from two cycles after a jump on, two words are under way and ID always finds one
+            if (f_since_jump == 2'd2) assert((f_words == 3'd2) && u_core.if_fetch_valid);
+            // What runs is the word stored at its PC, and no word is lost or comes twice
+            if (u_core.if_id_valid && (u_core.if_id_pc == f_addr)) begin
+                assert(u_core.if_id_instr == f_word);
+            end
+            if (u_core.if_id_valid && !prev_stall_id) begin
+                assert(u_core.if_id_pc == prev_pc);
+                assert(u_core.pc == prev_pc + 32'd4);
+            end
+            if (!prev_redirect && (u_core.pc != prev_pc)) begin
+                assert(u_core.if_id_valid && (u_core.if_id_pc == prev_pc));
             end
             // A stall without flush holds IF/ID unchanged
             if (prev_stall_id && !prev_flush_id) begin

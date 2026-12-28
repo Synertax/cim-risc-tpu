@@ -9,7 +9,7 @@
 // =============================================================================
 module tb_sw;
     parameter IMEM = "sim/sw/test_arith_imem.hex", EXT = "sim/sw/test_arith_ext.hex";
-    parameter int LIMIT = 200000;
+    parameter int LIMIT = 250000;
     string imem_file = IMEM, ext_file = EXT, fault = "", reported = "";
     logic clk = 0, rst_n = 0, halted;
     always #14 clk = ~clk;

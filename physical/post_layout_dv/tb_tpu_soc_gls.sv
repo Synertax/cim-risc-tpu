@@ -144,8 +144,8 @@ module tb_tpu_soc_gls;
             $display("FAIL: TPU SoC did not halt within 16000 cycles (halted=%b, cycles=%0d)", halted, total_cycles);
             $fatal(1);
         end
-        if (total_cycles !== 2252) begin // as in the RTL test
-            $display("FAIL: Expected exact cycle count 2252, got %0d", total_cycles);
+        if (total_cycles !== 2285) begin // as in the RTL test
+            $display("FAIL: Expected exact cycle count 2285, got %0d", total_cycles);
             err_cnt = err_cnt + 1;
         end
 
