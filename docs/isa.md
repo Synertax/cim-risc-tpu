@@ -30,10 +30,15 @@
 | `0x3000_0000` | CIM Direct Stream | `0x3000_0brg` = Weight sub-bank `b` (`dst[10:8]`, 0..7), row `r` (`dst[7:4]`), group `g` (`dst[3:2]`) (concurrently accepted for inactive sub-banks `b != active_bank` outside `quiet_eval_en` analog integration windows; active-bank weight writes stall while `cim_busy`); `0x3000_100g` = Activation group `g` (accepted while `!cim_busy`) |
 | `0x2100_0000` | Packed view of the scratchpads (write only, DMA and SFU) | `0x2100_0000 + (shift << 16) + 4*i` = byte `i` of `SPAD0`, `+0x1000` = `SPAD1`. Writing a word stores `clamp(word >>> shift, -128, 127)` in that byte and leaves the others alone |
 | `0x3000_2000` | CIM result window (read only, DMA and SFU port A) | `+4*c` = `acc[c] >>> shift` for column `c`, 32 bits, not saturated. The shift is `cim_cfg[4:0]` at the start of the product. A read waits while a product is running |
+| `0x3100_0000` | In-memory block, weights (write only, DMA) | `+16*i + o` = weight of input `i` (0..123) and output `o` (0..15), whole rows of four words in order. See section 4 |
+| `0x3100_1000` | In-memory block, activations (write only, DMA) | `+i` = activation of input `i`, whole words |
+| `0x3100_2000` | In-memory block, results (read only, DMA and SFU port A) | `+4*o` = `result[o] >>> shift`, 32 bits. A read waits for a product that is running |
 | `0x4000_0000` | `tpu_dma_2d` | `+0x00` SRC, `+0x04` DST, `+0x08` `{rows, row_words}`, `+0x0C` SRC_STRIDE, `+0x10` DST_STRIDE, `+0x14` CTRL/STAT, `+0x18` BANK_SWAP |
 | `0x4000_0100` | `tpu_sfu` | `+0x00` SRC_A, `+0x04` SRC_B, `+0x08` DST, `+0x0C` LEN, `+0x10` PARAM, `+0x14` CTRL (`{op[2:0],start}`) / STAT (`{refused,done,busy}`), `+0x18` STAT0, `+0x1C` STAT1 |
 | `0x4000_0200` | `sar_adc10_col_bank` / `cim_sar_mmio_ctrl` | `+0x00` CTRL (`[0]` en, `[1]` cal, `[2]` mism, `[3]` bitsliced_1b, `[7:4]` lat, `[11:8]` adc_bits `5/6/8/10`, `[12]` wfs_enable, `[13]` reads 0, `[14]` `quiet_eval_en`), `+0x04` EOC_STAT, `+0x40..7C` `CAL_OFF[c]`, `+0x80..BC` `CAL_GAIN[c]`, `+0xC0..FC` `CODE[c]` |
 | `0x4000_0300` | Physical CIM Status | Read: `[15:0]` `phys_timeout_sticky`, `[16]` `phys_cim_busy`, `[17]` `USE_PHYS_CIM_BANK`, `[18]` `adc_mode_err` (chip top only); Write: W1C clear `phys_timeout_sticky` mask (`wdata[15:0]`) and `adc_mode_err` (`wdata[18]`) |
+| `0x4000_0400` | `cpu_timer` | See section 5 |
+| `0x4000_0500` | `cim_bit_ctrl`, in-memory block | See section 4 |
 
 Byte and halfword loads and stores work on `DMEM`, `SPAD0`, `SPAD1` and `EXT_MEM`. The control registers at `0x4000_xxxx` accept `sw` only.
 
@@ -58,7 +63,46 @@ Start the next product only after the transfer has finished, or it reads the new
 
 **Quiet mode.** With `CTRL[14]` set, the CPU, DMA, SFU and SRAM clocks stop for two of the three cycles of every analog bit-plane, so only one digital clock edge in three reaches them while an analog product runs.
 
-## 4. The CPU: RV32IM with Interrupts
+## 4. The In-Memory Block
+
+A second array of 128 × 128 cells keeps the weights in the same cells that compute with them, and adds up the charge of 128 rows at once. One product is `result[o] = sum of x[i] * w[i][o]` over 124 inputs and 16 outputs, all INT8, so 1,984 multiply-adds.
+
+| | In-memory block | 16 × 16 array, exact digital path |
+|---|---|---|
+| Size of a product | 124 × 16 | 16 × 16 |
+| Cycles, one product | 46 | 10 |
+| Cycles, back to back | 32 | 10 |
+| Peak at 35.7 MHz | 4.4 GOPS | 1.8 GOPS |
+| Result | exact as long as no ADC is off by one | always exact |
+
+It pays off for wide layers. The demo network has 16 inputs per layer and stays faster on the 16 × 16 array: 160 cycles per sample against 441 in C.
+
+**State: RTL and a behavioural model.** The layout of the block exists (`cim_bit_macro`), but the chip layout does not contain it yet.
+
+**Registers at `0x4000_0500`.** Writes other than a start are ignored while the block is busy.
+
+| Offset | Name | Meaning |
+|---|---|---|
+| `+0x00` write | start | `[0]` start, `[1]` add to the last result, `[2]` more products follow (no result and no interrupt yet), `[3]` CAL, `[6:4]` weight bit for CAL, `[12:8]` shift of the results |
+| `+0x00` read | status | `[0]` busy, `[1]` a start waits for the product before it, `[2]` result not read yet, `[3]` a result or a start was lost, `[4]` an ADC did not finish in time |
+| `+0x04` write | clear | Clears status bits 2 to 4 |
+| `+0x10`–`+0x1C` | FLIP | One bit per column (8 × output + weight bit): the column is stored inverted |
+| `+0x20`–`+0x3C` | TRIM | Two trim bits per column, `+0x20` ¼ count, `+0x30` ½ count. Write only |
+| `+0x40`–`+0x7C` | OFFSET | One word per output, 4 bits per weight bit, −8 to 7 counts |
+| `+0x80`–`+0xBC` | RESULT | Results, not shifted. Read only, valid while the block is idle |
+
+**Rules for software.** `sw/lib/imc.c` follows all of them.
+
+1. *Calibrate once after power-up.* Every column has its own ADC with its own offset. `imc_calibrate()` stores known weights, applies known activations and sets TRIM and OFFSET.
+2. *Set FLIP before loading the weights.* The ADC reads counts up to 69, so a column with more than 62 ones has to be stored inverted. The block inverts the data itself and corrects the results.
+3. *Load whole rows, all of them at once.* A row takes 5 cycles, the array 640. While weights are loaded no product starts, and the other way round.
+4. *Rows 124 to 127 store ones whatever is written*, but they have to be written once.
+5. *Activations not written since the last start count as 0.* So a small layer only writes its own inputs, and several layers can share the array.
+6. *Write the next activations while a product runs.* There are two buffers, which change places at a start. One more start can wait. A third one is lost and sets status bit 3.
+
+The block also sets the CIM interrupt (`mip[16]`) when a result is ready.
+
+## 5. The CPU: RV32IM with Interrupts
 
 The CPU runs RV32I plus multiply and divide (`M`) and the control register instructions (`Zicsr`). `mul`, `mulh`, `mulhu` and `mulhsu` take 4 cycles in EX, `div`, `divu`, `rem` and `remu` 35. `fence` does nothing, because memory accesses are never reordered.
 
@@ -75,14 +119,18 @@ The CPU runs RV32I plus multiply and divide (`M`) and the control register instr
 - Timer at `0x4000_0400`: `+0x00` time and `+0x04` its upper half, counting clock cycles; `+0x08` and `+0x0C` the 64-bit compare value, all ones after reset.
 - Not built: traps for unaligned accesses, `mtval`, vectored interrupts, an interrupt pin. Unknown control registers read 0.
 
-## 5. Programs in C
+## 6. Programs in C
 
-`sw/build.sh <name> <files>` compiles for the chip with the RISC-V compiler of the `iic-osic-tools` container. `sw/lib` holds the start-up code, the linker script and `cim.h`, the library for the CIM array, the DMA, the SFU, the timer and the interrupts. `sw/run_tests.sh` builds three programs and runs them on the SoC model and on the chip top, which copies them from the external memory first.
+`sw/build.sh <name> <files>` compiles for the chip with the RISC-V compiler of the `iic-osic-tools` container. `sw/lib` holds the start-up code, the linker script and `cim.h`, the library for the CIM array, the in-memory block, the DMA, the SFU, the timer and the interrupts. `sw/run_tests.sh` builds five programs and runs them on the SoC model and on the chip top, which copies them from the external memory first.
 
 ```c
 #include "cim.h"
 cim_load_weights(0, w);                     // int8_t w[16][16], [input][output]
 cim_matvec(out, x, 16, 0, bias, 5);         // out[c] = (sum of x[i] * w[i][c] >> 5) + bias[c]
+
+imc_calibrate();                            // in-memory block, once after power-up
+imc_load_weights(w2, 124);                  // int8_t w2[124][16]
+imc_matvec(out, x2, 0, 124, bias, 5);
 ```
 
 | What | Where | Room |
@@ -95,7 +143,7 @@ cim_matvec(out, x, 16, 0, bias, 5);         // out[c] = (sum of x[i] * w[i][c] >
 - 64-bit division pulls in library routines of 1.4 KB each and takes about 650 cycles. Avoid it where you can.
 - The demo network in C needs 160 cycles per sample, against 122 in assembly (`programs/nn_infer.s`).
 
-## 6. Build & Simulate the Testbenches (`iverilog -g2012`)
+## 7. Build & Simulate the Testbenches (`iverilog -g2012`)
 ```bash
 python3 tools/asm.py programs/test_pipeline_and_cim.s -o sim/prog.hex
 python3 tools/asm.py programs/test_tpu_full.s -o sim/prog_tpu.hex
@@ -105,5 +153,8 @@ iverilog -g2012 -o sim/tpu_soc.vvp -f rtl_files.f tb/tb_tpu_soc.sv && vvp sim/tp
 
 # The chip top, booted and checked through its pins
 iverilog -g2012 -o sim/chip_top.vvp -f rtl_files.f physical/full_chip/pnr/cim_sar_mmio_ctrl.sv   physical/full_chip/pnr/cim_soc_top_pnr.sv tb/tb_cim_soc_top_pnr.sv && vvp sim/chip_top.vvp
+
+# The in-memory block and its controller
+iverilog -g2012 -o sim/bit_ctrl.vvp rtl/cim_bit_ctrl.sv analog/macro/cim_bit_macro/verilog/cim_bit_macro.v tb/tb_cim_bit_ctrl.sv && vvp sim/bit_ctrl.vvp
 ```
 `rtl_files.f` (repo root) lists the RTL, OpenRAM models and analog macro behavioural models in compile order.

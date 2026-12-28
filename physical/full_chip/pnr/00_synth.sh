@@ -36,6 +36,7 @@ out = re.sub(r'cell\s*\(\s*"?([^"\s\)]+)"?\s*\)\s*\{', mark_dont_use, txt)
 open(sys.argv[2], "w").write(out)
 PY
 
+# The next chip layout also needs the Liberty and LEF files of cim_bit_macro here and in the floor plan. They do not exist yet
 sv2v -DSYNTHESIS \
   "$PROJ/rtl/cim_isa_pkg.sv" \
   "$PROJ/rtl/sram_bank_arb_1rw1r.sv" \
@@ -45,6 +46,7 @@ sv2v -DSYNTHESIS \
   "$PROJ/rtl/cim_col_slice.sv" \
   "$PROJ/rtl/cim_analog_16x16_wrap.sv" \
   "$PROJ/rtl/cim_sram_array.sv" \
+  "$PROJ/rtl/cim_bit_ctrl.sv" \
   "$PNR_DIR/cim_sar_mmio_ctrl.sv" \
   "$PNR_DIR/cim_soc_top_pnr.sv" > /tmp/cim_soc_top_pnr_v2_sv2v.v
 

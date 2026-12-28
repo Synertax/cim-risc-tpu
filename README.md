@@ -34,6 +34,7 @@ A small AI accelerator designed from **transistors and RTL all the way to signed
 | **Clock** | 35.7 MHz signed off (28 ns) · 37.4 MHz max at the slow corner |
 | **Speed** | dense INT8 16 × 16 product: 194 cycles analog, 10 cycles exact digital · 66.9 k / 116.8 k inferences/s on the demo network |
 | **CPU** | RV32I, 5-stage pipeline, + 7 custom CIM instructions (next version, RTL only so far: RV32IM, interrupts, timer, C programs, see [isa.md](docs/isa.md)) |
+| **In-memory block** | next version, not in the chip layout yet: 128 × 128 cells that store the weights and compute with them, 124 × 16 INT8 product every 32 cycles, 4.4 GOPS peak ([isa.md](docs/isa.md#4-the-in-memory-block)) |
 | **AI engine** | 16 × 16 charge-domain analog CIM, 4 custom analog macros, 4-bit SAR ADC per column |
 | **Precision** | INT8 × INT8 (also INT4 mixes), **bit-exact** vs. digital |
 | **Analog efficiency** | **4.38 TOPS/W** (1-bit ops, slow corner, post-layout SPICE) |
@@ -98,7 +99,7 @@ analog/
   netlist/            Simulation, LVS and testbench netlists
   sim/                ngspice decks + logs: corners, post-layout PEX, Monte Carlo, bank
   bank/               4-column bank generator and simulation
-  macro/              cim_col_adc and cim_bank_16x4: GDS, LEF, 3-corner .lib, Verilog models
+  macro/              cim_col_adc and cim_bank_16x4: GDS, LEF, 3-corner .lib, Verilog models; cim_bit_macro: Verilog model
   run_*.py            One-command analog simulation / PEX / Monte-Carlo runners
 physical/
   macros/             LibreLane configs for CPU, DMA, SFU + final LEFs and metrics

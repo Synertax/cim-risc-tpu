@@ -8,6 +8,7 @@
 //
 // Two address ranges, no registers:
 //   0x3000_2000 + 4*c                            result window, read only
+//   0x3100_2000 + 4*c                            the same for the in-memory block (cim_bit_ctrl)
 //   0x2100_0000 + (shift << 16) + b*0x1000 + 4*i packed view of scratchpad b, write only
 // =============================================================================
 
@@ -17,7 +18,8 @@
 //              small memory: acc[c] >>> shift, 32 bits, not saturated. The
 //              shift is cim_cfg[4:0] at the start of the product.
 //              A read waits while a product is running, and for CIM.RD.
-//              The SFU goes before the DMA.
+//              The SFU goes before the DMA. res_imc tells which of the two
+//              arrays is read; the parent sends the request there.
 // =============================================================================
 module cim_result_window (
     input  logic        clk,
@@ -34,16 +36,18 @@ module cim_result_window (
 
     // cim_sram_array
     output logic        res_req,
+    output logic        res_imc,
     output logic [3:0]  res_col,
     input  logic        res_gnt,
     input  logic [31:0] res_data,
 
     output logic [31:0] rd_data     // Valid in the cycle after the grant, like the data of an SRAM
 );
-    assign sfu_hit = sfu_re && (sfu_addr[31:6] == 26'h0C0_0080);
-    assign dma_hit = dma_re && (dma_addr[31:6] == 26'h0C0_0080);
+    assign sfu_hit = sfu_re && ((sfu_addr[31:6] == 26'h0C0_0080) || (sfu_addr[31:6] == 26'h0C4_0080));
+    assign dma_hit = dma_re && ((dma_addr[31:6] == 26'h0C0_0080) || (dma_addr[31:6] == 26'h0C4_0080));
 
     assign res_req = sfu_hit || dma_hit;
+    assign res_imc = sfu_hit ? sfu_addr[24] : dma_addr[24];
     assign res_col = sfu_hit ? sfu_addr[5:2] : dma_addr[5:2];
 
     assign sfu_gnt = !sfu_hit || res_gnt;

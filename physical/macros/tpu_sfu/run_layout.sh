@@ -28,6 +28,8 @@ iverilog -g2012 -Wall -o /tmp/tpu_sfu_sv2v.vvp \
   ../../Analog/cim_array/macro/verilog/cim_col_adc.v \
   rtl/sar_adc10_col_bank.sv \
   rtl/cim_sram_array.sv \
+  ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v \
+  rtl/cim_bit_ctrl.sv \
   rtl/regfile.sv \
   rtl/alu.sv \
   rtl/hazard_unit.sv \

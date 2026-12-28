@@ -210,11 +210,15 @@ module cim_soc_top #(
     logic        cim_res_req, cim_res_gnt;
     logic [3:0]  cim_res_col;
     logic [31:0] cim_res_data, cim_win_data;
+    logic        win_req, win_imc, imc_res_req, imc_res_gnt;
+    logic [31:0] imc_res_data;
+    assign cim_res_req = win_req && !win_imc;
+    assign imc_res_req = win_req &&  win_imc;
     cim_result_window u_cim_window (
         .clk(dig_clk), .rst_n(rst_sync_n),
         .sfu_re(sfu_rd_a_re), .sfu_addr(sfu_rd_a_addr), .sfu_hit(sfua_rd_cim), .sfu_gnt(cim_sfu_rg),
         .dma_re(dma_rd_re), .dma_addr(dma_rd_addr), .dma_hit(dma_rd_cim), .dma_gnt(cim_dma_rg),
-        .res_req(cim_res_req), .res_col(cim_res_col), .res_gnt(cim_res_gnt), .res_data(cim_res_data),
+        .res_req(win_req), .res_imc(win_imc), .res_col(cim_res_col), .res_gnt(win_imc ? imc_res_gnt : cim_res_gnt), .res_data(win_imc ? imc_res_data : cim_res_data),
         .rd_data(cim_win_data)
     );
 
@@ -411,7 +415,12 @@ module cim_soc_top #(
     // =========================================================================
     // Combined Per-Master Arbitration Grants & Synchronous Read-Return Muxes
     // =========================================================================
-    assign dma_wr_gnt = d0_dma_wg && d1_dma_wg && ext_dma_wg && sp0_dma_wg && sp1_dma_wg;
+    // In-memory block (cim_bit_ctrl): the DMA writes its weights and activations at 0x3100_0000
+    logic        dma_wr_imc, imc_wr_gnt, imc_mmio_we, imc_done;
+    logic [31:0] imc_mmio_rdata;
+    assign dma_wr_imc = dma_wr_we && (dma_wr_addr[31:13] == 19'h18800);
+
+    assign dma_wr_gnt = d0_dma_wg && d1_dma_wg && ext_dma_wg && sp0_dma_wg && sp1_dma_wg && (!dma_wr_imc || imc_wr_gnt);
     assign sfu_wr_gnt = d0_sfu_wg && d1_sfu_wg && ext_sfu_wg && sp0_sfu_wg && sp1_sfu_wg;
     assign dma_rd_gnt = d0_dma_rg && d1_dma_rg && ext_dma_rg && sp0_dma_rg && sp1_dma_rg && cim_dma_rg;
     assign sfu_rd_gnt = (d0_sfua_rg && d1_sfua_rg && ext_sfua_rg && sp0_sfua_rg && sp1_sfua_rg && cim_sfu_rg) &&
@@ -431,6 +440,7 @@ module cim_soc_top #(
         else if (cpu_addr[11:8] == 4'h2) cpu_mmio_rdata_comb = sar_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h3) cpu_mmio_rdata_comb = {14'd0, USE_PHYS_CIM_BANK, phys_cim_busy, phys_timeout_sticky};
         else if (cpu_addr[11:8] == 4'h4) cpu_mmio_rdata_comb = tim_mmio_rdata;
+        else if (cpu_addr[11:8] == 4'h5) cpu_mmio_rdata_comb = imc_mmio_rdata;
         else                             cpu_mmio_rdata_comb = 32'd0;
     end
 
@@ -549,6 +559,7 @@ module cim_soc_top #(
     assign sar_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400002) && dig_clk_en;
     assign phys_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400003) && dig_clk_en;
     assign tim_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400004);
+    assign imc_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400005);
 
     cpu_timer u_timer (
         .clk(dig_clk), .rst_n(rst_sync_n),
@@ -581,7 +592,7 @@ module cim_soc_top #(
         .cim_cmd_wdata    (cim_cmd_wdata),
         .cim_cfg_out      (cim_cfg_out),
         .cim_busy         (cim_busy),
-        .cim_done         (cim_done),
+        .cim_done         (cim_done || imc_done),
         .cim_rd_data      (cim_rd_data),
         .timer_irq        (timer_irq),
         .dma_busy         (dma_busy),
@@ -630,6 +641,39 @@ module cim_soc_top #(
         .res_col          (cim_res_col),
         .res_gnt          (cim_res_gnt),
         .res_data         (cim_res_data)
+    );
+
+    // In-memory block: 128 x 128 cells with their own ADCs, and its controller
+    logic         imc_pre, imc_ph, imc_upd, imc_wle, imc_we, imc_wst;
+    logic [15:0]  imc_tg0, imc_tg1;
+    logic [127:0] imc_td, imc_eoc;
+    logic [1023:0] imc_q;
+    logic [31:0]  imc_din;
+    logic [3:0]   imc_le;
+    logic [6:0]   imc_wa;
+    logic [1:0]   imc_wsel;
+    cim_bit_ctrl u_imc_ctrl (
+        .clk        (dig_clk),
+        .rst_n      (rst_sync_n),
+        .mmio_we    (imc_mmio_we),
+        .mmio_addr  (cpu_addr[7:0]),
+        .mmio_wdata (cpu_wdata),
+        .mmio_rdata (imc_mmio_rdata),
+        .done       (imc_done),
+        .wr_req     (dma_wr_imc),
+        .wr_addr    (dma_wr_addr[12:0]),
+        .wr_data    (dma_wr_data),
+        .wr_gnt     (imc_wr_gnt),
+        .res_req    (imc_res_req),
+        .res_col    (cim_res_col),
+        .res_gnt    (imc_res_gnt),
+        .res_data   (imc_res_data),
+        .m_pre(imc_pre), .m_ph(imc_ph), .m_tg0(imc_tg0), .m_tg1(imc_tg1), .m_td(imc_td), .m_q(imc_q), .m_eoc(imc_eoc),
+        .m_din(imc_din), .m_le(imc_le), .m_upd(imc_upd), .m_wa(imc_wa), .m_wle(imc_wle), .m_we(imc_we), .m_wst(imc_wst), .m_wsel(imc_wsel)
+    );
+    cim_bit_macro u_imc (
+        .PRE({16{imc_pre}}), .PH({16{imc_ph}}), .TG0(imc_tg0), .TG1(imc_tg1), .TD(imc_td), .Q(imc_q), .EOC(imc_eoc),
+        .DIN(imc_din), .LE(imc_le), .UPD(imc_upd), .WA(imc_wa), .WLE(imc_wle), .WE(imc_we), .WST(imc_wst), .WSEL(imc_wsel)
     );
 
     tpu_dma_2d u_dma (

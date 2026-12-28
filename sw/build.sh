@@ -11,7 +11,7 @@ X=riscv64-unknown-elf-
 OUT=sim/sw/$1; shift; mkdir -p sim/sw
 ${X}gcc -march=rv32im_zicsr -mabi=ilp32 -mstrict-align -O2 -Wall -Wextra -ffreestanding -ffunction-sections -fdata-sections \
     -fno-tree-loop-distribute-patterns -nostdlib -nostartfiles -Isw/lib -Isim/sw -T sw/lib/link.ld \
-    -Wl,--gc-sections -Wl,--no-check-sections -Wl,--no-warn-rwx-segments -o "$OUT.elf" sw/lib/crt0.S sw/lib/cim.c "$@" -lgcc
+    -Wl,--gc-sections -Wl,--no-check-sections -Wl,--no-warn-rwx-segments -o "$OUT.elf" sw/lib/crt0.S sw/lib/cim.c sw/lib/imc.c "$@" -lgcc
 ${X}objdump -d "$OUT.elf" > "$OUT.lst"
 ${X}objcopy -O binary "$OUT.elf" "$OUT.bin"             # by load address: everything lies in EXT_MEM
 python3 - "$OUT" <<'PY'

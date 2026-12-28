@@ -34,6 +34,8 @@ sources = [
     proj / "rtl" / "cim_icg_cell.sv",
     proj / "rtl" / "cim_col_slice.sv",
     proj / "rtl" / "cim_sram_array.sv",
+    proj.parents[1] / "Analog" / "cim_bit_macro" / "verilog" / "cim_bit_macro.v",
+    proj / "rtl" / "cim_bit_ctrl.sv",
     proj / "rtl" / "cim_risc_core.sv",
     proj / "rtl" / "cim_soc_top.sv",
 ]

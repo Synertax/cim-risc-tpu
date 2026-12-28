@@ -30,6 +30,8 @@ iverilog -g2012 -Wall -o /tmp/cim_soc_sv2v.vvp \
   rtl/cim_col_slice.sv \
   rtl/sar_adc10_col_bank.sv \
   rtl/cim_sram_array.sv \
+  ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v \
+  rtl/cim_bit_ctrl.sv \
   rtl/tpu_dma_2d.sv \
   rtl/tpu_sfu.sv \
   "$LAYOUT_DIR/src/cim_risc_core.v" \

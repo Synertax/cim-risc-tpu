@@ -6,7 +6,7 @@
 // =============================================================================
 module tb_sw;
     parameter IMEM = "sim/sw/test_arith_imem.hex", EXT = "sim/sw/test_arith_ext.hex";
-    parameter int LIMIT = 100000;
+    parameter int LIMIT = 200000;
     logic clk = 0, rst_n = 0, halted;
     always #14 clk = ~clk;
 `ifdef CHIP_TOP
@@ -37,12 +37,15 @@ module tb_sw;
         for (b = 0; b < 512; b = b + 1) begin u_dut.u_imem_b0.mem[b] = imem[b]; u_dut.u_imem_b1.mem[b] = imem[512 + b]; end
     end
 `endif
+    // The comparators of the in-memory block have random offsets and a little noise: programs have to calibrate it
+    defparam u_dut.u_imc.OFF_SIG = 0.86, u_dut.u_imc.NOISE = 0.05;
     integer n = 0;
     initial begin
         repeat (4) @(negedge clk); rst_n = 1;
         while (halted !== 1'b1 && n < LIMIT) begin @(negedge clk); n = n + 1; end
         repeat (5) @(negedge clk);
-        if (halted !== 1'b1) $display("TB_SW FAILED %s: still running after %0d cycles, pc 0x%08x", EXT, n, u_dut.u_core.id_ex_pc);
+        if (u_dut.u_imc.errors != 0) $display("TB_SW FAILED %s: %0d wrong pulses at the in-memory block", EXT, u_dut.u_imc.errors);
+        else if (halted !== 1'b1) $display("TB_SW FAILED %s: still running after %0d cycles, pc 0x%08x", EXT, n, u_dut.u_core.id_ex_pc);
         else if (u_dut.u_dmem_b0.mem[1] !== 32'h600D0001) $display("TB_SW FAILED %s: halted by a trap at 0x%08x", EXT, u_dut.u_core.id_ex_pc);
         else if (u_dut.u_dmem_b0.mem[0] !== 32'd0) $display("TB_SW FAILED %s: main returned %0d", EXT, u_dut.u_dmem_b0.mem[0]);
         else if ((^u_dut.u_dmem_b0.mem[2]) === 1'bx || u_dut.u_dmem_b0.mem[2] == 0) $display("TB_SW PASSED %s: %0d cycles", EXT, n);
