@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify that layout/post_layout_dv/cim_soc_top_gls.sv stays strictly in sync
-with rtl/cim_soc_top.sv (differing only in the SDF_TIMING #2.5 delay wrappers)."""
+with rtl/cim_soc_top.sv (differing only in the SDF_TIMING #3.2 delay wrappers)."""
 import difflib
 import re
 import sys

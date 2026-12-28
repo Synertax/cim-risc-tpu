@@ -2,9 +2,11 @@
 // =============================================================================
 // Module: cim_soc_top (Post-Layout GLS / SDF Timing Wrapper)
 // Description: Mirrors rtl/cim_soc_top.sv (with real sky130A OpenRAM 1RW1R
-//              macros) while adding an optional `ifdef SDF_TIMING 2.5 ns delay
+//              macros) while adding an optional `ifdef SDF_TIMING 3.2 ns delay
 //              on behavioral/top-glue inputs feeding the hardened macros so 0-ns
-//              behavioral updates do not race CTS-delayed clocks.
+//              behavioral updates do not race CTS-delayed clocks. The longest
+//              input hold time of the CPU is 3.04 ns (ss -40 C). Icarus takes negative hold
+//              times of the flip-flops as zero, which adds up to 0.1 ns.
 // =============================================================================
 module cim_soc_top #(
     parameter string INIT_HEX = "",
@@ -554,19 +556,19 @@ module cim_soc_top #(
     end
 
 `ifdef SDF_TIMING
-    assign #2.5 rst_sync_n    = rst_sync_n_raw;
-    assign #2.5 imem_rdata    = imem_rdata_raw;
-    assign #2.5 cpu_rdata     = cpu_rdata_raw;
-    assign #2.5 dma_rd_data   = dma_rd_data_raw;
-    assign #2.5 sfu_rd_a_data = sfu_rd_a_data_raw;
-    assign #2.5 sfu_rd_b_data = sfu_rd_b_data_raw;
-    assign #2.5 cim_busy      = cim_busy_raw;
-    assign #2.5 cim_done      = cim_done_raw;
-    assign #2.5 cim_rd_data   = cim_rd_data_raw;
-    assign #2.5 cim_dma_gnt   = cim_dma_gnt_raw;
-    assign #2.5 timer_irq     = timer_irq_raw;
-    assign #2.5 dma_busy      = dma_busy_raw;
-    assign #2.5 sfu_busy      = sfu_busy_raw;
+    assign #3.2 rst_sync_n    = rst_sync_n_raw;
+    assign #3.2 imem_rdata    = imem_rdata_raw;
+    assign #3.2 cpu_rdata     = cpu_rdata_raw;
+    assign #3.2 dma_rd_data   = dma_rd_data_raw;
+    assign #3.2 sfu_rd_a_data = sfu_rd_a_data_raw;
+    assign #3.2 sfu_rd_b_data = sfu_rd_b_data_raw;
+    assign #3.2 cim_busy      = cim_busy_raw;
+    assign #3.2 cim_done      = cim_done_raw;
+    assign #3.2 cim_rd_data   = cim_rd_data_raw;
+    assign #3.2 cim_dma_gnt   = cim_dma_gnt_raw;
+    assign #3.2 timer_irq     = timer_irq_raw;
+    assign #3.2 dma_busy      = dma_busy_raw;
+    assign #3.2 sfu_busy      = sfu_busy_raw;
 `else
     assign rst_sync_n    = rst_sync_n_raw;
     assign imem_rdata    = imem_rdata_raw;
