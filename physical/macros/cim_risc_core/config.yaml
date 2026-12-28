@@ -5,27 +5,78 @@ CLOCK_PERIOD: 28.0
 # Generic constraints plus the real arrival time of memory data
 PNR_SDC_FILE: dir::cim_risc_core.sdc
 SIGNOFF_SDC_FILE: dir::cim_risc_core.sdc
+# Low supply at -40 C is slower than at 100 C, but the flow only knows the latter
+CELL_LIBS:
+  "*_tt_025C_1v80": ["pdk_dir::libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz"]
+  "*_ff_n40C_1v95": ["pdk_dir::libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib.gz"]
+  "*_ss_100C_1v60": ["pdk_dir::libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib.gz"]
+  "*_ss_n40C_1v60": ["pdk_dir::libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_n40C_1v60.lib.gz"]
+PAD_LIBS: {}                          # no pads in this block, and none for the added corner
+STA_CORNERS: [nom_tt_025C_1v80, nom_ss_100C_1v60, nom_ss_n40C_1v60, nom_ff_n40C_1v95, min_tt_025C_1v80, min_ss_100C_1v60, min_ss_n40C_1v60, min_ff_n40C_1v95, max_tt_025C_1v80, max_ss_100C_1v60, max_ss_n40C_1v60, max_ff_n40C_1v95]
+RSZ_CORNERS: [nom_tt_025C_1v80, max_ss_100C_1v60, max_ss_n40C_1v60, min_ff_n40C_1v95]
+# Wire values per um (kOhm, pF), fitted to the extracted wiring of a finished layout of this block. The defaults leave
+# out the coupling to neighbouring wires: half of the capacitance, so the timing repair stopped 5 ns too early
+LAYERS_RC:
+  "min_*":
+    met1: {res: 7.550e-04, cap: 1.583e-04}
+    met2: {res: 7.530e-04, cap: 1.354e-04}
+    met3: {res: 1.260e-04, cap: 1.847e-04}
+    met4: {res: 1.260e-04, cap: 1.587e-04}
+    met5: {res: 1.200e-05, cap: 2.526e-04}
+  "nom_*":
+    met1: {res: 8.990e-04, cap: 1.792e-04}
+    met2: {res: 8.960e-04, cap: 1.498e-04}
+    met3: {res: 1.560e-04, cap: 2.097e-04}
+    met4: {res: 1.560e-04, cap: 1.696e-04}
+    met5: {res: 1.600e-05, cap: 2.696e-04}
+  "max_*":
+    met1: {res: 1.043e-03, cap: 1.920e-04}
+    met2: {res: 1.039e-03, cap: 1.725e-04}
+    met3: {res: 1.860e-04, cap: 2.229e-04}
+    met4: {res: 1.860e-04, cap: 1.786e-04}
+    met5: {res: 2.100e-05, cap: 2.992e-04}
+VIAS_R:
+  "min_*":
+    mcon: {res: 1.700e-03}
+    via: {res: 2.100e-03}
+    via2: {res: 6.000e-04}
+    via3: {res: 5.000e-04}
+    via4: {res: 6.000e-05}
+  "nom_*":
+    mcon: {res: 9.400e-03}
+    via: {res: 4.600e-03}
+    via2: {res: 3.500e-03}
+    via3: {res: 3.400e-03}
+    via4: {res: 4.400e-04}
+  "max_*":
+    mcon: {res: 2.310e-02}
+    via: {res: 1.510e-02}
+    via2: {res: 8.100e-03}
+    via3: {res: 8.000e-03}
+    via4: {res: 9.600e-04}
+SIGNAL_WIRE_RC_LAYERS: [met1, met2]
+CLOCK_WIRE_RC_LAYERS: [met1, met2]
 SYNTH_STRATEGY: "DELAY 1"
 SYNTH_SIZING: true
 SYNTH_ABC_BUFFERING: true
 MAX_FANOUT_CONSTRAINT: 10
 CTS_SINK_CLUSTERING_SIZE: 10
 CTS_SINK_CLUSTERING_MAX_DIAMETER: 50
-CTS_MAX_CAP: 0.10
-CTS_MAX_SLEW: 0.45
+CTS_MAX_CAP: 0.20
+CTS_MAX_SLEW: 0.75
 CTS_CLK_BUFFERS:
   - "sky130_fd_sc_hd__clkbuf_16"
   - "sky130_fd_sc_hd__clkbuf_8"
-  - "sky130_fd_sc_hd__clkbuf_4"
-DESIGN_REPAIR_MAX_WIRE_LENGTH: 160
-GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH: 160
-DESIGN_REPAIR_MAX_SLEW_PCT: 26
-DESIGN_REPAIR_MAX_CAP_PCT: 50
-GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 26
-GRT_DESIGN_REPAIR_MAX_CAP_PCT: 50
-PL_RESIZER_SETUP_SLACK_MARGIN: 6.0
-GRT_RESIZER_SETUP_SLACK_MARGIN: 6.0
+DESIGN_REPAIR_MAX_WIRE_LENGTH: 350
+GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH: 350
+DESIGN_REPAIR_MAX_SLEW_PCT: 10
+DESIGN_REPAIR_MAX_CAP_PCT: 10
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 10
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 10
+PL_RESIZER_SETUP_SLACK_MARGIN: 1.5
+GRT_RESIZER_SETUP_SLACK_MARGIN: 1.5
 EXTRA_EXCLUDED_CELLS:
+  - "sky130_fd_sc_hd__or4*"           # 1.2 to 1.6 ns each at 1.6 V
   - "sky130_fd_sc_hd__clkdlybuf*"
   - "sky130_fd_sc_hd__dlygate*"
   - "sky130_fd_sc_hd__dlymetal*"
@@ -68,13 +119,17 @@ EXTRA_EXCLUDED_CELLS:
   - "sky130_fd_sc_hd__o311ai_1"
   - "sky130_fd_sc_hd__a211oi_1"
 IO_PIN_ORDER_CFG: dir::pin_order.cfg
-# Keep the outline of v8, so the macro still fits its place in the chip floorplan
+# Multiply/divide and interrupts add 54 % cell area. At 760 x 770 um (density of v9) the wiring stopped at 186 violations,
+# here no area is overcrowded with the track reserves below
 FP_SIZING: absolute
-DIE_AREA: [0, 0, 613.065, 623.785]
+DIE_AREA: [0, 0, 880, 890]
+PL_TIMING_DRIVEN: true
 PL_TARGET_DENSITY_PCT: 36
 GPL_CELL_PADDING: 3
 DPL_CELL_PADDING: 3
 GRT_ADJUSTMENT: 0.2
+# Share of the tracks kept free on li1, met1-met5. The default (0 above li1) replaces GRT_ADJUSTMENT and hides crowding
+GRT_LAYER_ADJUSTMENTS: [0.99, 0.45, 0.45, 0.3, 0.3, 0.3]
 RT_MAX_LAYER: met5
 RUN_POST_GRT_DESIGN_REPAIR: true
 RUN_POST_GRT_RESIZER_TIMING: true
@@ -84,7 +139,7 @@ GRT_ANTENNA_REPAIR_ITERS: 8
 GRT_ANTENNA_REPAIR_MARGIN: 25
 DRT_ANTENNA_REPAIR_ITERS: 10
 DRT_ANTENNA_REPAIR_MARGIN: 25
-OPENROAD_THREADS: 12
-STA_THREADS: 12
-KLAYOUT_DRC_THREADS: 12
-KLAYOUT_XOR_THREADS: 12
+OPENROAD_THREADS: 6
+STA_THREADS: 6
+KLAYOUT_DRC_THREADS: 6
+KLAYOUT_XOR_THREADS: 6

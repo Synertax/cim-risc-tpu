@@ -43,7 +43,8 @@ PY
   rm -f "$nophys_nl"
   echo "kepler-formal exit=$rc"
   tail -n 12 "$log_f"
-  if [ "$rc" -ne 0 ]; then
+  # The tool also exits with 0 when it finds a difference, so its verdict has to be read from the log
+  if [ "$rc" -ne 0 ] || ! grep -q "No difference was found" "$log_f"; then
     echo "ERROR: Formal LEC failed for $macro"
     return 1
   fi
@@ -51,6 +52,6 @@ PY
 
 run_lec "tpu_dma_2d"    "sky130_dma_v4_openram"  "sky130_dma_v4_openram"
 run_lec "tpu_sfu"       "sky130_sfu_v10_openram" "sky130_sfu_v10_openram"
-run_lec "cim_risc_core" "sky130_core_v9_byte_enable" "sky130_core_v9_byte_enable"
+run_lec "cim_risc_core" "sky130_core_v10_muldiv_irq" "sky130_core_v10_muldiv_irq"
 
 echo "ALL 3 KEPLER-FORMAL LEC CHECKS PASSED!"

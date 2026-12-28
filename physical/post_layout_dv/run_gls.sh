@@ -12,7 +12,7 @@ mkdir -p "$LOG_DIR"
 SKY_PRIM="/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/primitives.v"
 SKY_CELLS="/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v"
 
-CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v9_byte_enable}"
+CORE_RUN="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v10_muldiv_irq}"
 DMA_RUN="${DMA_RUN:-layout/tpu_dma_2d/runs/sky130_dma_v4_openram}"
 SFU_RUN="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}"
 

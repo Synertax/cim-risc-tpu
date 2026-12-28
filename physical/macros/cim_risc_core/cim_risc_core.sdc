@@ -9,3 +9,8 @@
 source $::env(SCRIPTS_DIR)/base.sdc
 set_input_delay -max 23.4 -clock [get_clocks clk] [get_ports dmem_rdata*]
 set_input_delay -max 17.6 -clock [get_clocks clk] [get_ports imem_rdata*]
+# The chip connects imem_addr[11:2] only (4 KB program memory, words). The other bits end at the edge of the macro:
+# timing them let the repair work on wires without a receiver. Remove this if the program memory grows beyond 4 KB
+# (one more address bit per doubling). The program counter inside keeps its timing.
+set_false_path -to [get_ports {imem_addr[0] imem_addr[1]}]
+for {set i 12} {$i < 32} {incr i} { set_false_path -to [get_ports "imem_addr\[$i\]"] }

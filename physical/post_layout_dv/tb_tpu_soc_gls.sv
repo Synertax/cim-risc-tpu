@@ -145,8 +145,8 @@ module tb_tpu_soc_gls;
             $display("FAIL: TPU SoC did not halt within 16000 cycles (halted=%b, cycles=%0d)", halted, total_cycles);
             $fatal(1);
         end
-        if (total_cycles !== 4934) begin // 4932 core cycles + 2-FF reset synchronizer
-            $display("FAIL: Expected exact cycle count 4934, got %0d", total_cycles);
+        if (total_cycles !== 4213) begin // 4211 core cycles + 2-FF reset synchronizer
+            $display("FAIL: Expected exact cycle count 4213, got %0d", total_cycles);
             err_cnt = err_cnt + 1;
         end
 

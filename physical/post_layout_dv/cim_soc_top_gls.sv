@@ -50,6 +50,7 @@ module cim_soc_top #(
     logic [31:0] cim_cmd_wdata;
     logic [31:0] cim_cfg_out;
     logic        cim_busy_raw, cim_done_raw;
+    logic        timer_irq_raw, dma_busy_raw, sfu_busy_raw;
     logic [31:0] cim_rd_data, cim_rd_data_raw;
 
     // DMA signals
@@ -563,6 +564,9 @@ module cim_soc_top #(
     assign #2.5 cim_done      = cim_done_raw;
     assign #2.5 cim_rd_data   = cim_rd_data_raw;
     assign #2.5 cim_dma_gnt   = cim_dma_gnt_raw;
+    assign #2.5 timer_irq     = timer_irq_raw;
+    assign #2.5 dma_busy      = dma_busy_raw;
+    assign #2.5 sfu_busy      = sfu_busy_raw;
 `else
     assign rst_sync_n    = rst_sync_n_raw;
     assign imem_rdata    = imem_rdata_raw;
@@ -574,6 +578,9 @@ module cim_soc_top #(
     assign cim_done      = cim_done_raw;
     assign cim_rd_data   = cim_rd_data_raw;
     assign cim_dma_gnt   = cim_dma_gnt_raw;
+    assign timer_irq     = timer_irq_raw;
+    assign dma_busy      = dma_busy_raw;
+    assign sfu_busy      = sfu_busy_raw;
 `endif
 
     assign dma_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400000);
@@ -586,7 +593,7 @@ module cim_soc_top #(
     cpu_timer u_timer (
         .clk(dig_clk), .rst_n(rst_sync_n),
         .mmio_we(tim_mmio_we), .mmio_addr(cpu_addr[3:0]), .mmio_wdata(cpu_wdata), .mmio_rdata(tim_mmio_rdata),
-        .irq(timer_irq)
+        .irq(timer_irq_raw)
     );
 
     // =========================================================================
@@ -705,7 +712,7 @@ module cim_soc_top #(
         .mmio_addr        (cpu_addr[5:0]),
         .mmio_wdata       (cpu_wdata),
         .mmio_rdata       (dma_mmio_rdata),
-        .dma_busy         (dma_busy),
+        .dma_busy         (dma_busy_raw),
         .dma_done         (dma_done),
         .active_bank      (active_bank),
         .mem_rd_re        (dma_rd_re),
@@ -732,7 +739,7 @@ module cim_soc_top #(
         .mmio_addr        (cpu_addr[5:0]),
         .mmio_wdata       (cpu_wdata),
         .mmio_rdata       (sfu_mmio_rdata),
-        .sfu_busy         (sfu_busy),
+        .sfu_busy         (sfu_busy_raw),
         .sfu_done         (sfu_done),
         .rd_a_re          (sfu_rd_a_re),
         .rd_a_addr        (sfu_rd_a_addr),

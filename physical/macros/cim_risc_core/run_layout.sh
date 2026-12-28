@@ -11,7 +11,7 @@ cd "$LAYOUT_DIR"
 
 bash ./build_rtl.sh
 
-RUN_TAG="${RUN_TAG:-sky130_core_v9_byte_enable}"
+RUN_TAG="${RUN_TAG:-sky130_core_v10_muldiv_irq}"
 librelane \
   --manual-pdk \
   --pdk-root /foss/pdks \
@@ -21,4 +21,4 @@ librelane \
   --overwrite \
   --condensed \
   --hide-progress-bar \
-  config.yaml
+  "$@" config.yaml

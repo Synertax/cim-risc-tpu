@@ -22,7 +22,7 @@ pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
 STA_BIN="$(command -v sta || command -v openroad)"
 [ -z "$STA_BIN" ] && { echo "OpenSTA (sta) / openroad not found"; exit 1; }
 
-declare -A RUN=( [cim_risc_core]="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v9_byte_enable}"
+declare -A RUN=( [cim_risc_core]="${CORE_RUN:-layout/cim_risc_core/runs/sky130_core_v10_muldiv_irq}"
                  [tpu_dma_2d]="${DMA_RUN:-layout/tpu_dma_2d/runs/sky130_dma_v4_openram}"
                  [tpu_sfu]="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}" )
 CORNERS="nom_tt_025C_1v80 nom_ss_100C_1v60 nom_ff_n40C_1v95 min_tt_025C_1v80 min_ss_100C_1v60 min_ff_n40C_1v95 max_tt_025C_1v80 max_ss_100C_1v60 max_ff_n40C_1v95"
