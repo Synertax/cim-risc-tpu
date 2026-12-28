@@ -36,7 +36,7 @@ out = re.sub(r'cell\s*\(\s*"?([^"\s\)]+)"?\s*\)\s*\{', mark_dont_use, txt)
 open(sys.argv[2], "w").write(out)
 PY
 
-# The next chip layout also needs the Liberty and LEF files of cim_bit_macro here and in the floor plan. They do not exist yet
+# The next chip layout also needs the Liberty and LEF files of cim_bit_macro here and in the floor plan: analog/macro/cim_bit_macro, rules in its README
 sv2v -DSYNTHESIS \
   "$PROJ/rtl/cim_isa_pkg.sv" \
   "$PROJ/rtl/sram_bank_arb_1rw1r.sv" \

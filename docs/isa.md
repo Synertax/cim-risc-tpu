@@ -77,7 +77,7 @@ A second array of 128 × 128 cells keeps the weights in the same cells that comp
 
 It pays off for wide layers. The demo network has 16 inputs per layer and stays faster on the 16 × 16 array: 160 cycles per sample against 441 in C.
 
-**State: RTL and a behavioural model.** The layout of the block exists (`cim_bit_macro`), but the chip layout does not contain it yet.
+**State: RTL and a behavioural model.** The layout of the block and its files for the chip flow exist (`analog/macro/cim_bit_macro`), but the chip layout does not contain it yet.
 
 **Registers at `0x4000_0500`.** Writes other than a start are ignored while the block is busy.
 

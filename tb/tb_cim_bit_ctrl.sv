@@ -6,12 +6,17 @@
 // calibration with random comparator offsets.
 //   -Ptb_cim_bit_ctrl.OFF=0.86   random offsets (counts), found by the calibration
 //   -Ptb_cim_bit_ctrl.PERIOD=23  shortest clock period
+//   -Ptb_cim_bit_ctrl.STOP=50    percent of the cycles in which the clock stands still (low), as in the quiet mode of the chip
 // =============================================================================
 module tb_cim_bit_ctrl;
     parameter real PERIOD = 28.0, OFF = 0.0, NOISE = 0.0, T_CONV = 53.0;
-    parameter integer SEED = 1, PRODUCTS = 60;
+    parameter integer SEED = 1, PRODUCTS = 60, STOP = 0;
     logic clk = 0, rst_n = 0;
-    always #(PERIOD / 2) clk = ~clk;
+    logic free = 0, run = 1;                    // Free running clock; run changes while it is low, as in a clock gate
+    integer stop_seed = 5;
+    always #(PERIOD / 2) free = ~free;
+    always @(negedge free) run <= #1 ($unsigned($random(stop_seed)) % 100) >= STOP;
+    always @(free) clk = free & run;
 
     logic         mmio_we = 0, wr_req = 0, res_req = 0, done, wr_gnt, res_gnt;
     logic [7:0]   mmio_addr = 0;
@@ -209,5 +214,5 @@ module tb_cim_bit_ctrl;
             sync; res_req = 0;
         end
     endtask
-    initial begin #(PERIOD * 40000); $display("TB_BIT_CTRL FAILED: timeout"); $finish; end
+    initial begin #(PERIOD * 40000 * 100 / (100 - STOP)); $display("TB_BIT_CTRL FAILED: timeout"); $finish; end
 endmodule

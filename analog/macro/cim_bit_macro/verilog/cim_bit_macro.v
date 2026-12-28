@@ -14,6 +14,7 @@
 // =============================================================================
 module cim_bit_macro #(
     parameter real T_CONV   = 53.0,     // End of sampling to EOC, slow corner, -40 C, 1.60 V
+    parameter real T_LAST   = 25.0,     // The same from PH on: the last decisions wait for it
     parameter real OFF_SIG  = 0.0,      // Offset of the comparators, one sigma, in counts (5.5 mV = 0.86)
     parameter real NOISE    = 0.0,      // Noise of one conversion, one sigma, in counts (0.62 mV = 0.10)
     parameter integer SEED  = 1
@@ -139,13 +140,13 @@ module cim_bit_macro #(
         #1.9 if ($realtime - t_td < 1.95) fail("TD changes less than 2 ns after the end of TG");
     end
 
-    realtime t_pre, t_smp;
+    realtime t_pre, t_smp, t_ph;
     reg      busy, smp;                         // converting, sampling
     reg      ph_ok;
     reg [127:0] col;
     reg [7:0]   cnt [0:127];
     reg [7:0]   code;
-    initial begin t_pre = 0; t_smp = 0; busy = 0; smp = 0; ph_ok = 0; end
+    initial begin t_pre = 0; t_smp = 0; t_ph = 0; busy = 0; smp = 0; ph_ok = 0; end
     always @(PRE) if (PRE !== 16'h0000 && PRE !== 16'hFFFF) fail("PRE of the groups differ (the model runs them together)");
     always @(posedge PRE[0]) begin
         if (busy) fail("PRE before the last conversion ended");
@@ -153,7 +154,7 @@ module cim_bit_macro #(
         t_pre = $realtime; smp = 1'b1; ph_ok = 1'b0;
         EOC <= #0.5 128'd0; Q <= #0.5 1024'd0;
     end
-    always @(posedge PH[0]) begin ph_ok = busy; if (busy && $realtime - t_smp < 22.9) fail("PH less than 23 ns after sampling"); end
+    always @(posedge PH[0]) begin ph_ok = busy; t_ph = $realtime; if (busy && $realtime - t_smp < 22.9) fail("PH less than 23 ns after sampling"); end
     // Nothing may move while the column wires hold the charge
     always @(ia) if (busy) fail("rows change during a conversion");
     always @(WE or bl) if ((busy || smp) && (WE !== 1'b0 || bl !== 128'd0)) fail("bit lines not at ground during a conversion");
@@ -180,8 +181,9 @@ module cim_bit_macro #(
                 cnt[c] = code;
             end
         end
-        #(T_CONV);
-        if (!ph_ok) begin fail("PH did not come"); end
+        if (!ph_ok) @(posedge PH[0]);
+        #0.01 if ($realtime < t_smp + T_CONV) #(t_smp + T_CONV - $realtime);
+        if ($realtime < t_ph + T_LAST) #(t_ph + T_LAST - $realtime);
         for (c = 0; c < 128; c = c + 1) Q[8 * c +: 8] = cnt[c];
         EOC = {128{1'b1}}; busy = 1'b0;
     end
