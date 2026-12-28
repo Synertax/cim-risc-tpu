@@ -169,7 +169,7 @@ module cim_soc_top_pnr (
     logic        cim_res_req, cim_res_gnt;
     logic [3:0]  cim_res_col;
     logic [31:0] cim_res_data, cim_win_data;
-    logic        win_req, win_imc, imc_res_req, imc_res_gnt;
+    logic        win_req, win_taken, win_imc, imc_res_req, imc_res_gnt;
     logic [31:0] imc_res_data;
     assign cim_res_req = win_req && !win_imc;
     assign imc_res_req = win_req &&  win_imc;
@@ -178,6 +178,7 @@ module cim_soc_top_pnr (
         .sfu_re(sfu_rd_a_re), .sfu_addr(sfu_rd_a_addr), .sfu_hit(sfua_rd_cim), .sfu_gnt(cim_sfu_rg),
         .dma_re(dma_rd_re), .dma_addr(dma_rd_addr), .dma_hit(dma_rd_cim), .dma_gnt(cim_dma_rg),
         .res_req(win_req), .res_imc(win_imc), .res_col(cim_res_col), .res_gnt(win_imc ? imc_res_gnt : cim_res_gnt), .res_data(win_imc ? imc_res_data : cim_res_data),
+        .sfu_all_gnt(sfu_rd_gnt), .dma_all_gnt(dma_rd_gnt), .res_taken(win_taken),
         .rd_data(cim_win_data)
     );
 
@@ -545,10 +546,12 @@ module cim_soc_top_pnr (
         .wr_addr    (dma_wr_addr[12:0]),
         .wr_data    (dma_wr_data),
         .wr_gnt     (imc_wr_gnt),
+        .wr_busy    (dma_busy && (dma_wr_addr[31:13] == 19'h18800)),
         .res_req    (imc_res_req),
         .res_col    (cim_res_col),
         .res_gnt    (imc_res_gnt),
         .res_data   (imc_res_data),
+        .res_taken  (win_taken),
         .m_pre(imc_pre), .m_ph(imc_ph), .m_tg0(imc_tg0), .m_tg1(imc_tg1), .m_td(imc_td), .m_q(imc_q), .m_eoc(imc_eoc),
         .m_din(imc_din), .m_le(imc_le), .m_upd(imc_upd), .m_wa(imc_wa), .m_wle(imc_wle), .m_we(imc_we), .m_wst(imc_wst), .m_wsel(imc_wsel)
     );

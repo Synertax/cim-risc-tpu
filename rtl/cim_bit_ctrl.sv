@@ -39,6 +39,16 @@
 //   - counts of at least 4: rows 124..127 are always on and always store ones.
 //   - offset of every comparator: two trim bits in the block, whole counts in
 //     OFFSET. Software measures them with the CAL mode (sw/lib/imc.c).
+//
+// What software or the bus can do at a bad moment:
+//   - a start while the DMA still loads weights or activations waits until that
+//     transfer has ended. A transfer that begins after the start belongs to the
+//     next product and waits for this one
+//   - a start with an incomplete row of weights is refused, a result that nobody
+//     took in time is overwritten, and FLIP, TRIM and OFFSET take no writes while
+//     the block is busy. All of this sets bit 3 of the status
+//   - a write to 0x04 also gives up an incomplete row and activations no product
+//     has used
 // =============================================================================
 module cim_bit_ctrl (
     input  logic         clk,
@@ -56,12 +66,14 @@ module cim_bit_ctrl (
     input  logic [12:0]  wr_addr,
     input  logic [31:0]  wr_data,
     output logic         wr_gnt,
+    input  logic         wr_busy,       // A transfer into the block is running, also between two of its words
 
     // Result reads of the SFU and the DMA (cim_result_window)
     input  logic         res_req,
     input  logic [3:0]   res_col,
     output logic         res_gnt,
     output logic [31:0]  res_data,
+    input  logic         res_taken,     // The reader takes what is granted. If not, it will repeat the read
 
     // cim_bit_macro
     output logic         m_pre,
@@ -85,19 +97,22 @@ module cim_bit_ctrl (
     // =========================================================================
     // Registers
     //   0x00 write: [0] start, [1] add to the last result, [2] more products follow, [3] CAL, [6:4] column of CAL, [12:8] shift
-    //        read:  [0] busy, [1] a start waits, [2] result not read yet, [3] a result or a start was lost, [4] an ADC did not finish
-    //   0x04 write: clears [2] to [4]
+    //        read:  [0] busy, [1] a start waits, [2] result not read yet, [3] a result, a start or a register write was lost, [4] an ADC did not finish
+    //   0x04 write: clears [2] to [4], and gives up an incomplete row and activations that no product has used
     //   0x10..0x1C FLIP    one bit per column
     //   0x20..0x2C TRIM0, 0x30..0x3C TRIM1   write only, kept in the block
     //   0x40..0x7C OFFSET  one word per output, 4 bits per column, -8..7
     //   0x80..0xBC RESULT  read only, not shifted. Valid while the block is idle
     // =========================================================================
-    logic         start_we, clr_we, trim_we, idle, w_busy;
+    logic         start_we, clr_we, trim_we, set_we, idle, w_busy;
     logic [127:0] flip;
     logic [31:0]  offs [0:OUTS-1];
     logic signed [31:0] acc [0:OUTS-1];
 
     logic         pend, p_add, p_more, p_cal;           // The product that waits for its start
+    logic         p_rdy;                                // It is complete: the transfer that ran at the time of the start has ended
+    logic         w_open;                               // A row of weights is not complete yet
+    logic         refuse;
     logic [2:0]   p_cal_col;
     logic [4:0]   p_shift;
     logic         fresh, lost, eoc_miss;
@@ -106,12 +121,15 @@ module cim_bit_ctrl (
     assign start_we = mmio_we && (mmio_addr == 8'h00) && mmio_wdata[0];
     assign clr_we   = mmio_we && (mmio_addr == 8'h04);
     assign trim_we  = mmio_we && (mmio_addr[7:5] == 3'b001) && idle;
+    assign set_we   = mmio_we && !mmio_addr[7] && (mmio_addr[6:4] != 3'd0);    // FLIP, TRIM, OFFSET
+    assign refuse   = pend && w_open && !wr_busy;
 
     integer ri;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             flip      <= 128'd0;
             pend      <= 1'b0;
+            p_rdy     <= 1'b0;
             {p_add, p_more, p_cal} <= 3'd0;
             p_cal_col <= 3'd0;
             p_shift   <= 5'd0;
@@ -121,9 +139,11 @@ module cim_bit_ctrl (
                 if (mmio_addr[7:4] == 4'h1) flip[32 * mmio_addr[3:2] +: 32] <= mmio_wdata;
                 if (mmio_addr[7:6] == 2'b01) offs[mmio_addr[5:2]] <= mmio_wdata;
             end
-            if (start_now) pend <= 1'b0;
+            if (pend && !wr_busy) p_rdy <= 1'b1;
+            if (start_now || refuse) {pend, p_rdy} <= 2'b00;
             if (start_we && (!pend || start_now)) begin
                 pend      <= 1'b1;
+                p_rdy     <= !wr_busy;
                 p_add     <= mmio_wdata[1];
                 p_more    <= mmio_wdata[2];
                 p_cal     <= mmio_wdata[3];
@@ -171,6 +191,9 @@ module cim_bit_ctrl (
             side <= !side;                              // The buffer just used is the next one to fill
             if (side) act_used[63:32] <= 32'd0;
             else      act_used[31:0]  <= 32'd0;
+        end else if (clr_we && !pend && !wr_busy) begin
+            if (side) act_used[31:0]  <= 32'd0;
+            else      act_used[63:32] <= 32'd0;
         end else if (wr_act) begin
             act_used[{!side, wr_addr[6:2]}] <= 1'b1;
         end
@@ -197,7 +220,7 @@ module cim_bit_ctrl (
     logic [6:0]  pop_l, pop_word;
 
     assign l_end     = l_on && (lcnt == 5'd31);
-    assign start_now = pend && !w_busy && (!l_on || l_end);
+    assign start_now = p_rdy && !w_busy && (!l_on || l_end);
 
     integer wi, bi, pi;
     logic [31:0] w_sel;
@@ -400,11 +423,13 @@ module cim_bit_ctrl (
 
     // =========================================================================
     // Result and status. A read of the window waits for a result that was not read yet, as long as one is on its way.
-    // Reading the last output marks it as read.
+    // Taking the last output marks it as read.
     // =========================================================================
-    logic running;
-    assign running = pend || l_on || d_on || c_on || s_on || e_on || t_on || u_on || fin;
-    assign idle    = !running && !w_busy;
+    logic running, computing, took_last;
+    assign computing = l_on || d_on || c_on || s_on || e_on || t_on || u_on || fin;
+    assign running   = pend || computing;
+    assign idle      = !running && !w_busy;
+    assign took_last = res_req && res_gnt && res_taken && (res_col == 4'd15);
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -413,13 +438,13 @@ module cim_bit_ctrl (
         end else begin
             done    <= fin && !f_more;
             if (clr_we) {fresh, lost, eoc_miss} <= 3'd0;
-            if (res_req && res_gnt && (res_col == 4'd15)) fresh <= 1'b0;
+            if (took_last) fresh <= 1'b0;
             if (fin) begin
                 res_shift <= f_shift;
-                if (fresh && !(res_req && res_gnt && (res_col == 4'd15))) lost <= 1'b1;
+                if (fresh && !took_last) lost <= 1'b1;
                 fresh <= !f_more;
             end
-            if (start_we && pend && !start_now) lost <= 1'b1;
+            if ((start_we && pend && !start_now) || refuse || (set_we && !idle)) lost <= 1'b1;
             if (s_chk && !(&eoc_all)) eoc_miss <= 1'b1;
         end
     end
@@ -434,10 +459,9 @@ module cim_bit_ctrl (
     logic [31:0] w_data;
     logic [6:0]  w_row;
     logic [1:0]  w_z;
-    logic        w_open;                                // A row is not complete yet
     // w_busy is WE. A flip-flop of its own: a glitch would connect all bit lines to ground
-    assign wr_gnt = wr_addr[12] ? !pend                 // The buffer belongs to the waiting product
-                                : (!(w_v && (w_z == 2'd3)) && (w_open || !running));
+    // A waiting product that is complete owns the buffer and comes before new weights
+    assign wr_gnt = wr_addr[12] ? !p_rdy : (!(w_v && (w_z == 2'd3)) && (w_open || !(p_rdy || computing)));
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -449,6 +473,7 @@ module cim_bit_ctrl (
             w_v    <= wr_wgt;
             w_line <= w_v && (w_z == 2'd3);
             w_busy <= wr_wgt || w_open || (w_v && (w_z == 2'd3));
+            if (clr_we && !wr_busy) w_open <= 1'b0;
             if (wr_wgt) begin
                 w_open <= (wr_addr[3:2] != 2'd3);
                 w_row  <= wr_addr[10:4];

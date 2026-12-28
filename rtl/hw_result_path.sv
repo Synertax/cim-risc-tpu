@@ -41,6 +41,11 @@ module cim_result_window (
     input  logic        res_gnt,
     input  logic [31:0] res_data,
 
+    // A reader takes a word only if all its reads of the cycle are granted. Otherwise it repeats them
+    input  logic        sfu_all_gnt,
+    input  logic        dma_all_gnt,
+    output logic        res_taken,
+
     output logic [31:0] rd_data     // Valid in the cycle after the grant, like the data of an SRAM
 );
     assign sfu_hit = sfu_re && ((sfu_addr[31:6] == 26'h0C0_0080) || (sfu_addr[31:6] == 26'h0C4_0080));
@@ -52,6 +57,8 @@ module cim_result_window (
 
     assign sfu_gnt = !sfu_hit || res_gnt;
     assign dma_gnt = !dma_hit || (res_gnt && !sfu_hit);
+
+    assign res_taken = sfu_hit ? sfu_all_gnt : dma_all_gnt;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n)       rd_data <= 32'd0;
