@@ -1,6 +1,8 @@
 # `cim_soc_top` Physical Integration Plan (sky130A, 32.0 ns Post-Route SoC Clock)
 
 > **Signoff Status:** Full-chip Sky130A OpenROAD PnR (`cim_soc_top_pnr`, `2900 × 3200 µm` North Isolated Analog Bay, **13 hard macros** + synthesized digital logic & `cim_sar_mmio_ctrl` MMIO) has **passed all Stage 0–4 post-route signoff gates at `32.0 ns` (`31.25 MHz`)** — see [Section 3](#3-top-level-floorplan--pdn-2900--3200-µm-north-isolated-analog-bay) and [Section 4](#4-full-chip-openroad-pnr--stage-4-signoff-results-320-ns--3125-mhz). Sections 1–2 below also retain the pre-PnR block-level and `cim_soc_top_sta.sv` (`28 ns`) verification baseline for full traceability.
+>
+> **History:** this plan describes the layouts up to v3. The RTL of the branch `next-version` has no `cim_bank_16x4`, `cim_analog_16x16_wrap`, `sar_adc10_col_bank` or `cim_sar_mmio_ctrl` any more. A floor plan with the in-memory block `cim_bit_macro` comes next.
 
 ## 1. Macro Inventory & Real sky130A OpenRAM / Hard IP Selection
 

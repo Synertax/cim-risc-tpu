@@ -3,6 +3,8 @@
 **Mixed-signal compute-in-memory AI accelerator SoC · SkyWater SKY130A (130 nm) · Rev. v3 (full-chip signoff, 25 Dec 2026)**
 
 > **Status: pre-silicon.** All values are from post-layout simulation and static analysis of the final extracted design. The design has not been fabricated, has no pad ring, and is delivered as a chip core with pins on the die edge.
+>
+> **This is the v3 chip.** The RTL of the branch `next-version` has no `cim_bank_16x4` any more, and its register map is in [isa.md](isa.md).
 
 ---
 

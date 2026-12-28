@@ -8,6 +8,8 @@ A small AI accelerator designed from **transistors and RTL all the way to signed
 </p>
 
 > **Status:** full-chip physical signoff complete – DRC/LVS clean, timing closed at slow and fast corners, IR/EM clean, post-route gate-level simulation passing. **Not fabricated:** every number here is from simulation or static analysis.
+>
+> **The branch `next-version` is ahead of this layout.** Its RTL no longer has the four analog banks. Instead it has a 128 × 128 in-memory block that stores the weights itself (124 × 16 INT8 per product), next to the exact 16 × 16 array, and a CPU with multiply, divide and interrupts. The block and the CPU have their own layouts, the chip as a whole does not yet. This page, the design documents 1 to 5 and the spec sheet describe the v3 chip. The [ISA and memory map](docs/isa.md) describes the new RTL.
 
 ---
 
