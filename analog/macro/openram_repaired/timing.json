@@ -1,0 +1,6 @@
+{"sky130_sram_2kbyte_1rw1r_32x512_8": {
+  "ss_100C_1v60": {"read": 9.63, "idle": 2.7, "hold": 0.6}, "ss_n40C_1v60": {"read": 10.75, "idle": 3.2, "hold": 0.7},
+  "tt_025C_1v80": {"read": 5.15, "idle": 1.4, "hold": 0.3}, "ff_n40C_1v95": {"read": 3.12, "idle": 0.9, "hold": 0.2}},
+ "sky130_sram_1kbyte_1rw1r_32x256_8": {
+  "ss_100C_1v60": {"read": 9.10, "idle": 2.6, "hold": 0.6}, "ss_n40C_1v60": {"read": 10.36, "idle": 3.2, "hold": 0.7},
+  "tt_025C_1v80": {"read": 4.96, "idle": 1.4, "hold": 0.4}, "ff_n40C_1v95": {"read": 2.99, "idle": 0.9, "hold": 0.2}}}

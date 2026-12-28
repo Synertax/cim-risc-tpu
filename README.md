@@ -101,7 +101,7 @@ analog/
   netlist/            Simulation, LVS and testbench netlists
   sim/                ngspice decks + logs: corners, post-layout PEX, Monte Carlo, bank
   bank/               4-column bank generator and simulation
-  macro/              cim_col_adc and cim_bank_16x4: GDS, LEF, 3-corner .lib, Verilog models; cim_bit_macro: GDS, LEF, 4-corner .lib, Verilog model
+  macro/              cim_col_adc and cim_bank_16x4: GDS, LEF, 3-corner .lib, Verilog models; cim_bit_macro: GDS, LEF, 4-corner .lib, Verilog model; openram_repaired: the two SRAMs with a repaired read path (next version)
   run_*.py            One-command analog simulation / PEX / Monte-Carlo runners
 physical/
   macros/             LibreLane configs for CPU, DMA, SFU + final LEFs and metrics
