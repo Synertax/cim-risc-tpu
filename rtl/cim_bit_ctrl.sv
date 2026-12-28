@@ -16,7 +16,8 @@
 //   CONVERT  cycle 0: rows change (first half), columns sample (second half),
 //            then the ADCs run; the codes are stored at the end of cycle 3
 //   ADD      two columns per output and cycle, in four short stages (count, correct,
-//            weight bits, activation bits)
+//            weight bits, activation bits). Each end of the block works on its own
+//            codes, because no wire can cross the block
 // So a product takes 46 cycles, and a new one can start every 32.
 //
 // Pulses last half a clock cycle and have no glitches (see "Pulses" at the end):
@@ -304,6 +305,17 @@ module cim_bit_ctrl (
     end
     always_ff @(posedge clk) if (s_new) code <= m_q;
 
+    // All ADCs ready? Every end of the block answers for itself, the status follows one cycle later
+    logic [1:0] eoc_and, eoc_all;
+    logic       s_chk;
+    integer     ei;
+    always @* begin
+        eoc_and = 2'b11;
+        for (ei = 0; ei < 128; ei = ei + 1) eoc_and[ei[1]] = eoc_and[ei[1]] & m_eoc[ei];
+    end
+    always_ff @(posedge clk) if (s_new) eoc_all <= eoc_and;
+    always_ff @(posedge clk or negedge rst_n) if (!rst_n) s_chk <= 1'b0; else s_chk <= s_new;
+
     // ADD in stages: s counts, e corrects, t adds up the weight bits, u the activation bits
     logic        e_on, t_on, u_on, fin;                 // fin: psum is complete
     logic [1:0]  ecnt, tcnt;
@@ -338,31 +350,41 @@ module cim_bit_ctrl (
 
     logic signed [19:0] part [0:OUTS-1];                // One activation plane, all 8 weight bits
     logic signed [26:0] psum [0:OUTS-1];
-    genvar o;
+    genvar o, h;
     generate
         for (o = 0; o < OUTS; o = o + 1) begin : g_out
-            logic [6:0]         e_hi, e_lo;             // Weight bits 7 and 6, then 5 and 4 ...
-            logic [2:0]         hi, lo;
-            logic signed [8:0]  c_hi, c_lo;
-            logic signed [10:0] two, t_two;
+            // The ADCs of weight bits 7 6 3 2 are above the array, those of 5 4 1 0 below it, and no wire can cross the
+            // block. So each end counts and corrects its own codes, and only one sum per end leaves it. The ends take
+            // turns: above, below, above, below
+            logic signed [10:0] t_two [0:1];            // 0 while it is the turn of the other end
             logic signed [19:0] base;
-            assign hi   = {~ecnt, 1'b1};
-            assign lo   = {~ecnt, 1'b0};
-            assign c_hi = count(e_hi, offs[o][4 * hi +: 4], flip[8 * o + hi], e_cal, e_pop);
-            assign c_lo = count(e_lo, offs[o][4 * lo +: 4], flip[8 * o + lo], e_cal, e_pop);
-            assign base = (tcnt == 2'd0) ? 20'sd0 : part[o];
-            always @* begin
-                if (e_cal)             two = ((hi == e_cal_col) ? 11'(c_hi) : 11'sd0) + ((lo == e_cal_col) ? 11'(c_lo) : 11'sd0);
-                else if (ecnt == 2'd0) two = 11'(c_lo) - (11'(c_hi) <<< 1);                               // Bit 7 counts negative
-                else                   two = 11'(c_lo) + (11'(c_hi) <<< 1);
-            end
-            always_ff @(posedge clk) begin
-                if (s_on) begin
-                    e_hi <= weigh(code[64 * o + 8 * {~scnt, 1'b1} +: 8]);
-                    e_lo <= weigh(code[64 * o + 8 * {~scnt, 1'b0} +: 8]);
+            for (h = 0; h < 2; h = h + 1) begin : g_end // 1: above
+                localparam bit ABOVE = (h == 1);
+                localparam int LOW = 64 * o + 16 * h;   // Codes of weight bits 3 2 or 1 0; those of 7 6 or 5 4 are 32 further
+                logic [6:0]         e_hi, e_lo;         // Higher and lower bit of the pair
+                logic [2:0]         hi, lo;
+                logic signed [8:0]  c_hi, c_lo;
+                logic signed [10:0] two;
+                assign hi   = {~ecnt[1], ABOVE, 1'b1};
+                assign lo   = {~ecnt[1], ABOVE, 1'b0};
+                assign c_hi = count(e_hi, offs[o][4 * hi +: 4], flip[8 * o + hi], e_cal, e_pop);
+                assign c_lo = count(e_lo, offs[o][4 * lo +: 4], flip[8 * o + lo], e_cal, e_pop);
+                always @* begin
+                    if (e_cal)                          two = ((hi == e_cal_col) ? 11'(c_hi) : 11'sd0) + ((lo == e_cal_col) ? 11'(c_lo) : 11'sd0);
+                    else if (ABOVE && !ecnt[1])         two = 11'(c_lo) - (11'(c_hi) <<< 1);              // Bit 7 counts negative
+                    else                                two = 11'(c_lo) + (11'(c_hi) <<< 1);
                 end
-                if (e_on) t_two   <= two;
-                if (t_on) part[o] <= (t_cal ? base : (base <<< 2)) + 20'(t_two);
+                always_ff @(posedge clk) begin
+                    if (s_on && (scnt[0] != ABOVE)) begin
+                        e_hi <= weigh(scnt[1] ? code[LOW + 8 +: 8] : code[LOW + 40 +: 8]);
+                        e_lo <= weigh(scnt[1] ? code[LOW +: 8]     : code[LOW + 32 +: 8]);
+                    end
+                    if (e_on) t_two[h] <= (ecnt[0] != ABOVE) ? two : 11'sd0;
+                end
+            end
+            assign base = (tcnt == 2'd0) ? 20'sd0 : part[o];
+            always_ff @(posedge clk) begin
+                if (t_on) part[o] <= (t_cal ? base : (base <<< 2)) + 20'($signed(t_two[0] | t_two[1]));
                 if (u_on) begin
                     if (u_cal)        psum[o] <= u_first ? 27'(part[o]) : psum[o] + 27'(part[o]);
                     else if (u_first) psum[o] <= -27'(part[o]);                                      // So does activation bit 7
@@ -398,7 +420,7 @@ module cim_bit_ctrl (
                 fresh <= !f_more;
             end
             if (start_we && pend && !start_now) lost <= 1'b1;
-            if (s_new && !(&m_eoc)) eoc_miss <= 1'b1;
+            if (s_chk && !(&eoc_all)) eoc_miss <= 1'b1;
         end
     end
     assign res_gnt  = res_req && (fresh || !running);

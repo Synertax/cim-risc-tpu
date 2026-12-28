@@ -25,7 +25,7 @@ module tb_cim_bit_ctrl;
     logic [3:0]   res_col = 0;
     logic         pre, ph, upd, wle, we, wst;
     logic [15:0]  tg0, tg1;
-    logic [127:0] td, eoc;
+    logic [127:0] td, eoc, eoc_off = 0;         // eoc_off: these ADCs never report that they are done
     logic [1023:0] q;
     logic [31:0]  din;
     logic [3:0]   le;
@@ -34,7 +34,7 @@ module tb_cim_bit_ctrl;
 
     cim_bit_ctrl u_ctl (.clk(clk), .rst_n(rst_n), .mmio_we(mmio_we), .mmio_addr(mmio_addr), .mmio_wdata(mmio_wdata), .mmio_rdata(mmio_rdata), .done(done),
         .wr_req(wr_req), .wr_addr(wr_addr), .wr_data(wr_data), .wr_gnt(wr_gnt), .res_req(res_req), .res_col(res_col), .res_gnt(res_gnt), .res_data(res_data),
-        .m_pre(pre), .m_ph(ph), .m_tg0(tg0), .m_tg1(tg1), .m_td(td), .m_q(q), .m_eoc(eoc), .m_din(din), .m_le(le), .m_upd(upd), .m_wa(wa), .m_wle(wle), .m_we(we), .m_wst(wst), .m_wsel(wsel));
+        .m_pre(pre), .m_ph(ph), .m_tg0(tg0), .m_tg1(tg1), .m_td(td), .m_q(q), .m_eoc(eoc & ~eoc_off), .m_din(din), .m_le(le), .m_upd(upd), .m_wa(wa), .m_wle(wle), .m_we(we), .m_wst(wst), .m_wsel(wsel));
     cim_bit_macro #(.T_CONV(T_CONV), .OFF_SIG(OFF), .NOISE(NOISE), .SEED(SEED)) u_mac (.PRE({16{pre}}), .PH({16{ph}}), .TG0(tg0), .TG1(tg1), .TD(td), .Q(q), .EOC(eoc),
         .DIN(din), .LE(le), .UPD(upd), .WA(wa), .WLE(wle), .WE(we), .WST(wst), .WSEL(wsel));
 
@@ -198,6 +198,13 @@ module tb_cim_bit_ctrl;
         reg_wr(8'h00, 1); reg_wr(8'h00, 1); sync; reg_wr(8'h00, 1); reg_rd(0, d); if (!d[3]) begin errors = errors + 1; $display("ERROR: lost start not reported"); end
         wait_idle; reg_wr(8'h04, 0); reg_rd(0, d); if (d[4:0] !== 5'd0) begin errors = errors + 1; $display("ERROR: status not cleared"); end
         reg_wr(8'h00, 1); wait_idle; reg_wr(8'h00, 1); wait_idle; reg_rd(0, d); if (d[4:0] !== 5'b01100) begin errors = errors + 1; $display("ERROR: lost result not reported, status %b", d[4:0]); end
+        // One ADC that does not finish has to be noticed, whichever it is
+        for (i = 0; i < 128; i = i + 1) begin
+            eoc_off = 128'd1 << i; reg_wr(8'h00, 1); wait_idle; reg_rd(0, d); eoc_off = 0;
+            if (!d[4]) begin errors = errors + 1; $display("ERROR: ADC %0d did not finish, not reported", i); end
+            reg_wr(8'h04, 0);
+        end
+        reg_wr(8'h00, 1); wait_idle; reg_rd(0, d); if (d[4]) begin errors = errors + 1; $display("ERROR: ADC error reported without a reason"); end
 
         errors = errors + u_mac.errors;
         if (errors == 0) $display("TB_BIT_CTRL PASSED: %0d results, period %0.1f ns", checks, PERIOD); else $display("TB_BIT_CTRL FAILED: %0d errors", errors);
