@@ -5,7 +5,7 @@ export PATH="/foss/tools/bin:/foss/tools/sak:/usr/local/bin:/usr/bin:/bin:${PATH
 PROJ="/foss/designs/Digital/cim_risc_tpu"
 PNR_DIR="$PROJ/layout/cim_soc_top/pnr_v2"
 WORK="$PNR_DIR/work_v3"
-CIM_BIT_LIB="${CIM_BIT_LIB:-/foss/designs/Analog/cim_bit_macro/lib}"
+CIM_BIT_LIB="${CIM_BIT_LIB:-/foss/designs/Analog/cim_bit_macro/out/macro/lib}"
 # Newer iic-osic-tools images ship the PDK timing libraries as .lib.gz only. The tools here read both.
 pdk_lib() { if [ -f "$1" ]; then echo "$1"; else echo "$1.gz"; fi; }
 LIB_SS="$(pdk_lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib)"
@@ -60,7 +60,7 @@ read_liberty -lib $CIM_BIT_LIB/cim_bit_macro_ss_100C_1v60.lib
 read_verilog /tmp/cim_soc_top_pnr_v2_sv2v.v
 synth -top cim_soc_top_pnr
 dfflibmap -liberty /tmp/sky130_pnr_ss.lib
-abc -liberty /tmp/sky130_pnr_ss.lib -D 4500 -script "+strash;balance;rewrite;refactor;balance;rewrite;rewrite,-z;balance;refactor,-z;rewrite,-z;balance;dch,-f;map,-D,4500;buffer,-N,12;upsize,-D,4500;dnsize,-D,4500"
+abc -liberty /tmp/sky130_pnr_ss.lib -D 4500 -script "+strash;balance;rewrite;refactor;balance;rewrite;rewrite,-z;balance;refactor,-z;rewrite,-z;balance;dch,-f;map,-D,4500;topo;buffer,-c,-N,12;upsize,-D,4500;dnsize,-D,4500"
 flatten
 opt_clean -purge
 hilomap -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
