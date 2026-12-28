@@ -285,7 +285,7 @@ module tb_arb_collision;
         // ---------------------------------------------------------------------
         // CASE 6: Same-address CPU vs DMA collision on DMEM[96] (byte 0x180)
         //   DMA writes EXT[0] (0xAAAA0000) -> DMEM[96] while CPU writes 0x55550000 -> DMEM[96]
-        //   With 3-state sync DMA (RD_REQ -> RD_CAP -> WR), 2 NOPs align CPU SW to DMA ST_WR!
+        //   The DMA writes three cycles after its read (SRAM, output register, buffer): 3 NOPs align the CPU's SW!
         //   CPU wins cycle T, DMA stalls and retries cycle T+1 -> final value is DMA's 0xAAAA0000
         // ---------------------------------------------------------------------
         emit(enc_i(12'h180, 5'd0,  3'b000, 5'd26, OP_ALUI));       // x26 = DMEM byte 0x180 (word 96)
@@ -296,8 +296,9 @@ module tb_arb_collision;
         emit(enc_s(12'h008, 5'd27, 5'd1,   3'b010, OP_STORE));     // DMA_DIM = 1x1
         emit(enc_u(32'h5555_0000, 5'd28, OP_LUI));
         emit(enc_s(12'h014, 5'd7,  5'd1,   3'b010, OP_STORE));     // START DMA -> DMEM[96]
-        emit(enc_i(12'h000, 5'd0,  3'b000, 5'd0,   OP_ALUI));      // NOP (DMA ST_RD_REQ)
-        emit(enc_i(12'h000, 5'd0,  3'b000, 5'd0,   OP_ALUI));      // NOP (DMA ST_RD_CAP)
+        emit(enc_i(12'h000, 5'd0,  3'b000, 5'd0,   OP_ALUI));      // NOP (DMA requests the word)
+        emit(enc_i(12'h000, 5'd0,  3'b000, 5'd0,   OP_ALUI));      // NOP (the SRAM reads)
+        emit(enc_i(12'h000, 5'd0,  3'b000, 5'd0,   OP_ALUI));      // NOP (output register)
         emit(enc_s(12'h000, 5'd28, 5'd26,  3'b010, OP_STORE));     // Same-cycle CPU store -> DMEM[96]!
         loop_pc = pc_w;
         emit(enc_i(12'h014, 5'd1, 3'b010, 5'd10, OP_LOAD));

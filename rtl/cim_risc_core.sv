@@ -16,7 +16,7 @@ module cim_risc_core (
     output logic [31:0] imem_addr,
     input  logic [31:0] imem_rdata,
 
-    // Data memory interface (synchronous 1-cycle read via dmem_re, sync write via dmem_we)
+    // Data memory interface (read data two cycles after dmem_re, sync write via dmem_we)
     output logic        dmem_re,
     output logic        dmem_we,
     output logic [31:0] dmem_addr,
@@ -731,21 +731,22 @@ module cim_risc_core (
     end
 
     // =========================================================================
-    // MEM Stage (Synchronous 1-cycle OpenRAM DMEM Access + CIM Array Dispatch)
+    // MEM Stage (DMEM Access, read data after two cycles + CIM Array Dispatch)
     // =========================================================================
-    logic dmem_rd_wait;
+    // A load stays in MEM for three cycles: request, the SRAM reads, its output register holds the word
+    logic dmem_rd_wait, dmem_rd_last;
 
     assign cim_cfg_now = (ex_mem_valid && ex_mem_is_cim_cfg) ? (ex_mem_rs1_val | ex_mem_imm) : csr_cim_cfg;
 
-    assign dmem_re    = ex_mem_valid && ex_mem_is_load && !dmem_rd_wait;
+    assign dmem_re    = ex_mem_valid && ex_mem_is_load && !dmem_rd_wait && !dmem_rd_last;
     assign dmem_we    = ex_mem_valid && ex_mem_is_store;
     assign dmem_addr  = ex_mem_alu_out;
     wire [1:0] bo = ex_mem_alu_out[1:0];
     assign dmem_wdata = (ex_mem_funct3[1:0]==2'b00) ? {4{ex_mem_rs2_val[7:0]}} : (ex_mem_funct3[1:0]==2'b01) ? {2{ex_mem_rs2_val[15:0]}} : ex_mem_rs2_val;
     assign dmem_wmask = (ex_mem_funct3[1:0]==2'b00) ? (4'b0001 << bo) : (ex_mem_funct3[1:0]==2'b01) ? (bo[1] ? 4'b1100 : 4'b0011) : 4'b1111;
 
-    // Byte and halfword loads. SRAM read data is launched on the falling clock edge and arrives late in this
-    // cycle, so the whole word goes straight into the MEM/WB register. Here we only decode which bytes of it
+    // Byte and halfword loads. The read data crosses the chip and arrives late in the cycle, so the whole
+    // word goes straight into the MEM/WB register. Here we only decode which bytes of it
     // are wanted; they are picked and sign-extended in WB.
     wire       ld_b    = ex_mem_is_load && (ex_mem_funct3[1:0] == 2'b00);
     wire       ld_h    = ex_mem_is_load && (ex_mem_funct3[1:0] == 2'b01);
@@ -756,8 +757,10 @@ module cim_risc_core (
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             dmem_rd_wait <= 1'b0;
+            dmem_rd_last <= 1'b0;
         end else begin
             dmem_rd_wait <= dmem_re;
+            dmem_rd_last <= dmem_rd_wait;
         end
     end
 
@@ -893,7 +896,7 @@ module cim_risc_core (
         .ex_mem_is_cim_array_op (ex_mem_is_cim_array_op),
         .ex_mem_is_halt         (ex_mem_is_halt),
         .cim_busy               (cim_busy),
-        .dmem_stall             (dmem_re),
+        .dmem_stall             (dmem_re || dmem_rd_wait),
         .halted                 (halted),
         .fwd_a                  (fwd_a),
         .fwd_b                  (fwd_b),

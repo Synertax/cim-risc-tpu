@@ -102,6 +102,7 @@ module tpu_sfu (
     localparam logic [1:0] RD_REQ  = 2'd0;
     localparam logic [1:0] RD_CAP  = 2'd1;
     localparam logic [1:0] RD_EXEC = 2'd2;
+    localparam logic [1:0] RD_WAIT = 2'd3;     // Between RD_REQ and RD_CAP: the SRAM reads
 
     // Registered memory read data, pipelined Softmax LUT index, and registered write outputs
     logic [31:0] a_reg;
@@ -117,13 +118,13 @@ module tpu_sfu (
     logic        wr_stall;
 
     // Pipeline for the operations that turn each value into one result:
-    //   read -> memory data (a_reg, b_reg) -> operands (str_x, str_f) -> str_x * str_f / 256 -> buffer -> write
+    //   read -> SRAM and its output register -> memory data (a_reg, b_reg) -> operands (str_x, str_f) -> str_x * str_f / 256 -> buffer -> write
     // It never stops halfway. A read starts only if the buffer has room for its result.
-    localparam int STR_DEPTH = 6;
+    localparam int STR_DEPTH = 7;  // 6 values are on their way at full speed, one is a reserve
     logic               op_err;         // The last start was refused, see ST_IDLE
     logic               str_rd_more;
     logic [2:0]         str_held;       // Values read and not written yet
-    logic               str_v1, str_v2, str_v3;
+    logic               str_v0, str_v1, str_v2, str_v3;
     logic signed [31:0] str_x;
     logic [8:0]         str_f;          // 0..256
     logic signed [41:0] str_prod;
@@ -427,8 +428,8 @@ module tpu_sfu (
         if (!rst_n) begin
             // reset
         end else begin
-            if (wr_stall && (rd_phase == RD_CAP)) begin
-                $display("ERROR: tpu_sfu invariant violated: wr_stall asserted during RD_CAP!");
+            if (wr_stall && ((rd_phase == RD_WAIT) || (rd_phase == RD_CAP))) begin
+                $display("ERROR: tpu_sfu invariant violated: wr_stall asserted while read data is on its way!");
                 $fatal(1);
             end
             if ((rd_a_re || rd_b_re) &&
@@ -592,6 +593,7 @@ module tpu_sfu (
             op_err        <= 1'b0;
             str_rd_more   <= 1'b0;
             str_held      <= 3'd0;
+            str_v0        <= 1'b0;
             str_v1        <= 1'b0;
             str_v2        <= 1'b0;
             str_v3        <= 1'b0;
@@ -655,7 +657,8 @@ module tpu_sfu (
             end
 
             // The pipeline. It moves on every cycle, so it is outside of the part that waits for the write port
-            str_v1   <= str_rd_fire;    // The memory puts out the data
+            str_v0   <= str_rd_fire;    // The SRAM reads
+            str_v1   <= str_v0;         // Its output register holds the data
             str_v2   <= str_v1;         // a_reg, b_reg
             str_v3   <= str_v2;         // str_x, str_f
             str_held <= str_held + {2'd0, str_rd_fire} - {2'd0, str_wr_fire};
@@ -695,7 +698,9 @@ module tpu_sfu (
 
                     ST_PASS1: begin
                         if (rd_phase == RD_REQ) begin
-                            if (rd_gnt) rd_phase <= RD_CAP;
+                            if (rd_gnt) rd_phase <= RD_WAIT;
+                        end else if (rd_phase == RD_WAIT) begin
+                            rd_phase <= RD_CAP;
                         end else if (rd_phase == RD_CAP) begin
                             a_reg    <= rd_a_data;
                             b_reg    <= $signed(rd_b_data);
@@ -740,7 +745,9 @@ module tpu_sfu (
 
                     ST_PASS2: begin
                         if (rd_phase == RD_REQ) begin
-                            if (rd_gnt) rd_phase <= RD_CAP;
+                            if (rd_gnt) rd_phase <= RD_WAIT;
+                        end else if (rd_phase == RD_WAIT) begin
+                            rd_phase <= RD_CAP;
                         end else if (rd_phase == RD_CAP) begin
                             a_reg        <= rd_a_data;
                             rd_phase     <= RD_EXEC;
@@ -890,7 +897,9 @@ module tpu_sfu (
 
                     ST_PASS3: begin
                         if (rd_phase == RD_REQ) begin
-                            if (rd_gnt) rd_phase <= RD_CAP;
+                            if (rd_gnt) rd_phase <= RD_WAIT;
+                        end else if (rd_phase == RD_WAIT) begin
+                            rd_phase <= RD_CAP;
                         end else if (rd_phase == RD_CAP) begin
                             a_reg    <= rd_a_data;
                             b_reg    <= $signed(rd_b_data);

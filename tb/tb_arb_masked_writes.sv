@@ -7,6 +7,8 @@
 //              Checked against a plain reference memory:
 //                - every granted read returns the word as it is after the write
 //                  of the same cycle
+//                - the data is there two cycles after the request, from the
+//                  output register, and only for that one cycle
 //                - a CPU read is always right, although it cannot be held back
 //                - no write is lost, repeated, or spills into other bytes
 //                - a request that has the bank to itself goes through at once
@@ -73,15 +75,19 @@ module tb_arb_masked_writes;
         end
     endtask
 
-    // What each master must see at the end of the next cycle
+    // What each master must see at the end of the next cycle, and (q) one cycle later: the SRAM reads in the
+    // first one, the output register holds the word in the second
     logic        want_cpu, want_dma, want_a, want_b, use0_dma, use0_a, use0_b;
     logic [31:0] exp_cpu, exp_dma, exp_a, exp_b;
+    logic        want_cpu_q, want_dma_q, want_a_q, want_b_q, use0_dma_q, use0_a_q, use0_b_q;
+    logic [31:0] exp_cpu_q, exp_dma_q, exp_a_q, exp_b_q;
 
     initial begin
         if (!$value$plusargs("SEED=%d", seed)) seed = 1;
         if (!$value$plusargs("N=%d", n))       n    = 200000;
         {cpu_wr, cpu_rd, dma_wr, dma_rd, sfu_wr, sfu_rda, sfu_rdb} = '0;
         {want_cpu, want_dma, want_a, want_b} = '0;
+        {want_cpu_q, want_dma_q, want_a_q, want_b_q} = '0;
         errors = 0; cpu_reads = 0; held = 0; longest = 0; partial_hits = 0; wait_dma = 0; wait_sfu = 0;
         for (i = 0; i < 8; i = i + 1) begin model[i] = $random(seed); u_mem.mem[i] = model[i]; end
         rst_n = 1'b0;
@@ -115,12 +121,15 @@ module tb_arb_masked_writes;
                 sfu_aa = $random(seed) & 7; sfu_ba = $random(seed) & 7;
             end
 
-            // Results of the reads granted in the cycle before
+            // Results of the reads granted two cycles ago
             #24;
-            if (want_cpu) compare("CPU", dout1, exp_cpu);
-            if (want_dma) compare("DMA", use0_dma ? dout0 : dout1, exp_dma);
-            if (want_a)   compare("SFU A", use0_a ? dout0 : dout1, exp_a);
-            if (want_b)   compare("SFU B", use0_b ? dout0 : dout1, exp_b);
+            if (want_cpu_q) compare("CPU", dout1, exp_cpu_q);
+            if (want_dma_q) compare("DMA", use0_dma_q ? dout0 : dout1, exp_dma_q);
+            if (want_a_q)   compare("SFU A", use0_a_q ? dout0 : dout1, exp_a_q);
+            if (want_b_q)   compare("SFU B", use0_b_q ? dout0 : dout1, exp_b_q);
+            {want_cpu_q, want_dma_q, want_a_q, want_b_q} = {want_cpu, want_dma, want_a, want_b};
+            {use0_dma_q, use0_a_q, use0_b_q} = {use0_dma, use0_a, use0_b};
+            {exp_cpu_q, exp_dma_q, exp_a_q, exp_b_q} = {exp_cpu, exp_dma, exp_a, exp_b};
 
             // What this cycle does: one write, then the reads
             if (cpu_wr)                store(cpu_a, cpu_d, cpu_m);

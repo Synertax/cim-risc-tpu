@@ -20,7 +20,7 @@ module tpu_dma_2d (
     output logic        dma_done,
     output logic        active_bank,
 
-    // Memory read port (synchronous 1-cycle OpenRAM read with grant)
+    // Memory read port (data two cycles after the granted request)
     output logic        mem_rd_re,
     output logic [31:0] mem_rd_addr,
     input  logic [31:0] mem_rd_data,
@@ -43,7 +43,7 @@ module tpu_dma_2d (
 );
     import cim_isa_pkg::*;
 
-    localparam int DEPTH = 4;
+    localparam int DEPTH = 5;      // 4 words are on their way at full speed, one is a reserve
 
     logic [31:0] reg_src;
     logic [31:0] reg_dst;
@@ -59,8 +59,8 @@ module tpu_dma_2d (
     logic [31:0] src_cur,      dst_cur;
     logic [15:0] rd_row, wr_row;
     logic [15:0] rd_word, wr_word;
-    logic [2:0]  held;          // Words read and not written yet, with the one that is on its way from the memory
-    logic        rd_fire, rd_fire_d1, wr_fire;
+    logic [2:0]  held;          // Words read and not written yet, with the two that are on their way from the memory
+    logic        rd_fire, rd_fire_d1, rd_fire_d2, wr_fire;
     logic        rd_row_end, rd_last, wr_row_end, wr_last;
     logic        buf_valid;
     logic [31:0] buf_data;
@@ -78,7 +78,7 @@ module tpu_dma_2d (
 
     word_fifo #(.DEPTH(DEPTH)) u_buf (
         .clk(clk), .rst_n(rst_n),
-        .push(rd_fire_d1), .din(mem_rd_data),
+        .push(rd_fire_d2), .din(mem_rd_data),
         .pop(wr_fire), .valid(buf_valid), .dout(buf_data)
     );
 
@@ -120,6 +120,7 @@ module tpu_dma_2d (
             wr_word        <= 16'd0;
             held           <= 3'd0;
             rd_fire_d1     <= 1'b0;
+            rd_fire_d2     <= 1'b0;
         end else begin
             // MMIO configuration writes (ignore transfer config writes while DMA is busy)
             if (mmio_we) begin
@@ -160,7 +161,8 @@ module tpu_dma_2d (
                 endcase
             end
 
-            rd_fire_d1 <= rd_fire;
+            rd_fire_d1 <= rd_fire;      // The SRAM reads
+            rd_fire_d2 <= rd_fire_d1;   // Its output register holds the word
             held       <= held + {2'd0, rd_fire} - {2'd0, wr_fire};
 
             if (rd_fire) begin

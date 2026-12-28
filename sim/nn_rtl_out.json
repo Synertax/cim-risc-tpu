@@ -1,8 +1,8 @@
 {
-  "total_cycles": 4839,
+  "total_cycles": 5331,
   "cycles": {
-    "exact_l1": 1212, "exact_l2": 747,
-    "banks_l1": 1212, "banks_l2": 779
+    "exact_l1": 1350, "exact_l2": 828,
+    "banks_l1": 1350, "banks_l2": 860
   },
   "exact_logits": [
     [1695, -294, -366, -182, -367, -130, -162, -255, 2, 0, -5, 3, 0, 3, -3, -1  ],

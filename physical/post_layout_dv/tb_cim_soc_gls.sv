@@ -116,8 +116,8 @@ module tb_cim_soc_gls;
             $display("FAIL: CPU did not halt properly within 5000 cycles (halted=%b, cycles=%0d)", halted, total_cycles);
             $fatal(1);
         end
-        if (total_cycles !== 2258) begin // 2256 core cycles + 2-FF reset synchronizer
-            $display("FAIL: Expected exact cycle count 2258, got %0d", total_cycles);
+        if (total_cycles !== 2259) begin // 2257 core cycles + 2-FF reset synchronizer
+            $display("FAIL: Expected exact cycle count 2259, got %0d", total_cycles);
             err_cnt = err_cnt + 1;
         end
 

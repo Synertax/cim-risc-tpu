@@ -189,7 +189,7 @@ module hazard_unit_formal (
     logic        f_past_valid;
     logic        prev_rst_n;
     logic        prev_halted;
-    logic        prev_dmem_re;
+    logic        prev_dmem_re, prev2_dmem_re;
     logic        prev_stall_id;
     logic        prev_flush_id;
     logic        prev_stall_ex;
@@ -218,7 +218,8 @@ module hazard_unit_formal (
         f_past_valid        <= 1'b1;
         prev_rst_n          <= rst_n;
         prev_halted         <= core_halted;
-        prev_dmem_re        <= dmem_re;
+        prev_dmem_re        <= rst_n && dmem_re;
+        prev2_dmem_re       <= rst_n && prev_dmem_re;
         prev_stall_id       <= u_core.stall_id;
         prev_flush_id       <= u_core.flush_id;
         prev_stall_ex       <= u_core.stall_ex;
@@ -244,15 +245,21 @@ module hazard_unit_formal (
             assert(!(u_core.ex_mem_is_load && u_core.ex_mem_is_store));
             assert(!(u_core.id_ex_is_exc && u_core.id_ex_is_load));
             assert(!(u_core.ex_mem_is_halt && u_core.ex_mem_is_load));
-            // Sync DMEM read and write are mutually exclusive; read wait clears in 1 cycle
+            // Sync DMEM read and write are mutually exclusive; after a read come two cycles without one
             assert(!(dmem_re && dmem_we));
-            if (prev_dmem_re) begin
+            if (prev_dmem_re || prev2_dmem_re) begin
                 assert(!dmem_re);
+            end
+            // The read tracker follows the request: the load leaves MEM with the data, in the second cycle after it
+            assert(u_core.dmem_rd_wait == prev_dmem_re);
+            assert(u_core.dmem_rd_last == prev2_dmem_re);
+            if (u_core.dmem_rd_wait || u_core.dmem_rd_last) begin
+                assert(u_core.ex_mem_valid && u_core.ex_mem_is_load);
             end
             // Post-HALT quiescence (proves zero delay-slot / shadow execution!)
             if (core_halted) begin
                 assert(!u_core.ex_mem_valid);
-                assert(!u_core.dmem_rd_wait);
+                assert(!u_core.dmem_rd_wait && !u_core.dmem_rd_last);
                 assert(!dmem_we);
                 assert(!dmem_re);
                 assert(!cim_cmd_valid);

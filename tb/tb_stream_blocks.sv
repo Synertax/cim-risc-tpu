@@ -38,11 +38,13 @@ module tb_stream_blocks;
         .rd_a_re(s_ra), .rd_a_addr(s_aa), .rd_a_data(s_ad), .rd_b_re(s_rb), .rd_b_addr(s_ba), .rd_b_data(s_bd),
         .rd_gnt(!(s_ra || s_rb) || g_sr), .wr_we(s_we), .wr_addr(s_wa), .wr_data(s_wd), .wr_gnt(!s_we || g_sw));
 
-    // Read data is there for one cycle only
+    // Read data comes two cycles after the request (SRAM, then its output register) and is there for one cycle only
+    logic [31:0] d_raw, s_araw, s_braw;
     always @(posedge clk) begin
-        d_rd <= (d_re && g_dr) ? mem[d_ra[13:2]] : 32'hDEADDEAD;
-        s_ad <= (s_ra && g_sr) ? mem[s_aa[13:2]] : 32'hDEADDEAD;
-        s_bd <= (s_rb && g_sr) ? mem[s_ba[13:2]] : 32'hDEADDEAD;
+        d_raw  <= (d_re && g_dr) ? mem[d_ra[13:2]] : 32'hDEADDEAD;
+        s_araw <= (s_ra && g_sr) ? mem[s_aa[13:2]] : 32'hDEADDEAD;
+        s_braw <= (s_rb && g_sr) ? mem[s_ba[13:2]] : 32'hDEADDEAD;
+        d_rd <= d_raw; s_ad <= s_araw; s_bd <= s_braw;
         if (d_we && g_dw) mem[d_wa[13:2]] <= d_wd;
         if (s_we && g_sw) mem[s_wa[13:2]] <= s_wd;
         if (d_cv && g_dc) cim[{1'b0, d_op == 3'd2, 2'b00, d_row, d_grp}] <= d_cd;
@@ -102,7 +104,7 @@ module tb_stream_blocks;
                 sset(6'h00, a*4); sset(6'h04, b*4); sset(6'h08, d*4); sset(6'h0C, len); sset(6'h10, par); sset(6'h14, (op << 1) | 1);
                 cyc = 0; while (s_busy) begin @(negedge clk); cyc = cyc + 1; if (cyc > 20000) begin $display("ERROR: vector unit hangs"); $fatal(1); end end
                 if (!s_done) begin errors = errors + 1; $display("ERROR: vector unit not done"); end
-                if (stall == 0 && cyc > len + 6) begin errors = errors + 1; $display("ERROR: vector operation %0d of %0d values took %0d cycles", op, len, cyc); end
+                if (stall == 0 && cyc > len + 7) begin errors = errors + 1; $display("ERROR: vector operation %0d of %0d values took %0d cycles", op, len, cyc); end
                 cnt[op] = cnt[op] + 1; compare("vector unit");
             end else begin                              // DMA
                 rows = rnd(1, 5); words = rnd(1, 9); ss = 4*rnd(0, 12); ds = 4*rnd(words, 12 > words ? 12 : words); kind = rnd(0, 3);
@@ -120,7 +122,7 @@ module tb_stream_blocks;
                 end
                 d_cim_busy = 0;
                 if (!d_done) begin errors = errors + 1; $display("ERROR: DMA not done"); end
-                if (stall == 0 && cyc > rows*words + 3) begin errors = errors + 1; $display("ERROR: DMA of %0d words took %0d cycles", rows*words, cyc); end
+                if (stall == 0 && cyc > rows*words + 4) begin errors = errors + 1; $display("ERROR: DMA of %0d words took %0d cycles", rows*words, cyc); end
                 cnt[6+kind] = cnt[6+kind] + 1; compare("DMA");
             end
         end

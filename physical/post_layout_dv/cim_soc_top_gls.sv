@@ -426,8 +426,17 @@ module cim_soc_top #(
     logic [2:0] sfub_rd_sel_d1;
     logic       sfub_rd_p0_d1;
 
+    // The banks have an output register, so read data comes two cycles after the request. The selects and the data
+    // of the result window go one cycle further too. MMIO data stays in its register: the CPU waits for each load
+    logic [2:0]  cpu_rd_sel_d2, dma_rd_sel_d2, sfua_rd_sel_d2, sfub_rd_sel_d2;
+    logic        dma_rd_p0_d2, sfua_rd_p0_d2, sfub_rd_p0_d2;
+    logic [31:0] cim_win_q;
+
     always_ff @(posedge clk or negedge rst_sync_n) begin
         if (!rst_sync_n) begin
+            {cpu_rd_sel_d2, dma_rd_sel_d2, sfua_rd_sel_d2, sfub_rd_sel_d2} <= {4{SEL_NONE}};
+            {dma_rd_p0_d2, sfua_rd_p0_d2, sfub_rd_p0_d2} <= 3'b000;
+            cim_win_q         <= 32'd0;
             cpu_rd_sel_d1     <= SEL_NONE;
             cpu_mmio_rdata_d1 <= 32'd0;
             dma_rd_sel_d1     <= SEL_NONE;
@@ -437,6 +446,10 @@ module cim_soc_top #(
             sfub_rd_sel_d1    <= SEL_NONE;
             sfub_rd_p0_d1     <= 1'b0;
         end else begin
+            {cpu_rd_sel_d2, dma_rd_sel_d2, sfua_rd_sel_d2, sfub_rd_sel_d2} <= {cpu_rd_sel_d1, dma_rd_sel_d1, sfua_rd_sel_d1, sfub_rd_sel_d1};
+            {dma_rd_p0_d2, sfua_rd_p0_d2, sfub_rd_p0_d2} <= {dma_rd_p0_d1, sfua_rd_p0_d1, sfub_rd_p0_d1};
+            cim_win_q <= cim_win_data;
+
             // CPU synchronous read-return bank tracker (CPU always wins Port 1)
             if (cpu_rd_d0)        cpu_rd_sel_d1 <= SEL_DMEM0;
             else if (cpu_rd_d1)   cpu_rd_sel_d1 <= SEL_DMEM1;
@@ -488,7 +501,7 @@ module cim_soc_top #(
     end
 
     always @* begin
-        case (cpu_rd_sel_d1)
+        case (cpu_rd_sel_d2)
             SEL_DMEM0: cpu_rdata_raw = d0_dout1;
             SEL_DMEM1: cpu_rdata_raw = d1_dout1;
             SEL_EXT:   cpu_rdata_raw = ext_dout1;
@@ -498,32 +511,32 @@ module cim_soc_top #(
             default:   cpu_rdata_raw = 32'd0;
         endcase
 
-        case (dma_rd_sel_d1)
-            SEL_DMEM0: dma_rd_data_raw = dma_rd_p0_d1 ? d0_dout0  : d0_dout1;
-            SEL_DMEM1: dma_rd_data_raw = dma_rd_p0_d1 ? d1_dout0  : d1_dout1;
-            SEL_EXT:   dma_rd_data_raw = dma_rd_p0_d1 ? ext_dout0 : ext_dout1;
-            SEL_SP0:   dma_rd_data_raw = dma_rd_p0_d1 ? sp0_dout0 : sp0_dout1;
-            SEL_SP1:   dma_rd_data_raw = dma_rd_p0_d1 ? sp1_dout0 : sp1_dout1;
-            SEL_CIM:   dma_rd_data_raw = cim_win_data;
+        case (dma_rd_sel_d2)
+            SEL_DMEM0: dma_rd_data_raw = dma_rd_p0_d2 ? d0_dout0  : d0_dout1;
+            SEL_DMEM1: dma_rd_data_raw = dma_rd_p0_d2 ? d1_dout0  : d1_dout1;
+            SEL_EXT:   dma_rd_data_raw = dma_rd_p0_d2 ? ext_dout0 : ext_dout1;
+            SEL_SP0:   dma_rd_data_raw = dma_rd_p0_d2 ? sp0_dout0 : sp0_dout1;
+            SEL_SP1:   dma_rd_data_raw = dma_rd_p0_d2 ? sp1_dout0 : sp1_dout1;
+            SEL_CIM:   dma_rd_data_raw = cim_win_q;
             default:   dma_rd_data_raw = 32'd0;
         endcase
 
-        case (sfua_rd_sel_d1)
-            SEL_DMEM0: sfu_rd_a_data_raw = sfua_rd_p0_d1 ? d0_dout0  : d0_dout1;
-            SEL_DMEM1: sfu_rd_a_data_raw = sfua_rd_p0_d1 ? d1_dout0  : d1_dout1;
-            SEL_EXT:   sfu_rd_a_data_raw = sfua_rd_p0_d1 ? ext_dout0 : ext_dout1;
-            SEL_SP0:   sfu_rd_a_data_raw = sfua_rd_p0_d1 ? sp0_dout0 : sp0_dout1;
-            SEL_SP1:   sfu_rd_a_data_raw = sfua_rd_p0_d1 ? sp1_dout0 : sp1_dout1;
-            SEL_CIM:   sfu_rd_a_data_raw = cim_win_data;
+        case (sfua_rd_sel_d2)
+            SEL_DMEM0: sfu_rd_a_data_raw = sfua_rd_p0_d2 ? d0_dout0  : d0_dout1;
+            SEL_DMEM1: sfu_rd_a_data_raw = sfua_rd_p0_d2 ? d1_dout0  : d1_dout1;
+            SEL_EXT:   sfu_rd_a_data_raw = sfua_rd_p0_d2 ? ext_dout0 : ext_dout1;
+            SEL_SP0:   sfu_rd_a_data_raw = sfua_rd_p0_d2 ? sp0_dout0 : sp0_dout1;
+            SEL_SP1:   sfu_rd_a_data_raw = sfua_rd_p0_d2 ? sp1_dout0 : sp1_dout1;
+            SEL_CIM:   sfu_rd_a_data_raw = cim_win_q;
             default:   sfu_rd_a_data_raw = 32'd0;
         endcase
 
-        case (sfub_rd_sel_d1)
-            SEL_DMEM0: sfu_rd_b_data_raw = sfub_rd_p0_d1 ? d0_dout0  : d0_dout1;
-            SEL_DMEM1: sfu_rd_b_data_raw = sfub_rd_p0_d1 ? d1_dout0  : d1_dout1;
-            SEL_EXT:   sfu_rd_b_data_raw = sfub_rd_p0_d1 ? ext_dout0 : ext_dout1;
-            SEL_SP0:   sfu_rd_b_data_raw = sfub_rd_p0_d1 ? sp0_dout0 : sp0_dout1;
-            SEL_SP1:   sfu_rd_b_data_raw = sfub_rd_p0_d1 ? sp1_dout0 : sp1_dout1;
+        case (sfub_rd_sel_d2)
+            SEL_DMEM0: sfu_rd_b_data_raw = sfub_rd_p0_d2 ? d0_dout0  : d0_dout1;
+            SEL_DMEM1: sfu_rd_b_data_raw = sfub_rd_p0_d2 ? d1_dout0  : d1_dout1;
+            SEL_EXT:   sfu_rd_b_data_raw = sfub_rd_p0_d2 ? ext_dout0 : ext_dout1;
+            SEL_SP0:   sfu_rd_b_data_raw = sfub_rd_p0_d2 ? sp0_dout0 : sp0_dout1;
+            SEL_SP1:   sfu_rd_b_data_raw = sfub_rd_p0_d2 ? sp1_dout0 : sp1_dout1;
             default:   sfu_rd_b_data_raw = 32'd0;
         endcase
     end

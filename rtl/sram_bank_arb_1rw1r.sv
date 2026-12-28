@@ -12,6 +12,10 @@
 //              - Same-address Port 0 write + Port 1 read collision suppression:
 //                deselects Port 1 (csb1=1) and forwards Port 0 din0 via a 1-cycle
 //                bypass register (zero OpenRAM RW collision warnings, write-first).
+//              - Output register: the SRAM starts to read at the falling clock edge and
+//                needs up to 11 ns (ss), nearly the whole second half of a 28 ns cycle.
+//                So nothing but the bypass comes before the next flip-flop. The data
+//                is there two cycles after the request; there can be a request every cycle.
 // =============================================================================
 module sram_bank_arb_1rw1r #(
     parameter int AW      = 9,
@@ -69,7 +73,7 @@ module sram_bank_arb_1rw1r #(
     output logic [AW-1:0] addr1,
     input  logic [31:0]   raw_dout1,
 
-    // Safe read outputs (with Port 0 -> Port 1 same-address write bypass)
+    // Read data, two cycles after the request (with Port 0 -> Port 1 same-address write bypass)
     output logic [31:0]   dout0,
     output logic [31:0]   dout1
 );
@@ -153,13 +157,14 @@ module sram_bank_arb_1rw1r #(
         if (!rst_n) begin
             p1_byp_v <= 1'b0;
             p1_byp_d <= 32'd0;
+            dout0    <= 32'd0;
+            dout1    <= 32'd0;
         end else begin
             p1_byp_v <= p0_p1_hazard;
             p1_byp_d <= wr_data;
+            dout0    <= raw_dout0;
+            dout1    <= p1_byp_v ? p1_byp_d : raw_dout1;
         end
     end
-
-    assign dout0 = raw_dout0;
-    assign dout1 = p1_byp_v ? p1_byp_d : raw_dout1;
 
 endmodule : sram_bank_arb_1rw1r
