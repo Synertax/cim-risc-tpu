@@ -61,15 +61,7 @@ module tb_arb_collision;
     integer case6_same_addr_stalls;
     integer sp0_p0_p1_hazards;
     integer sfu_partial_rd_stalls;
-    integer wfs_sar_starts;
-    integer wfs_bl_violations;
-    integer cur_mac_cycles;
-    integer prev2_mac_cycles;
-    integer prev_mac_cycles;
-    integer last_mac_cycles;
     integer total_cycles;
-    integer c_mon;
-    logic signed [31:0] bl_mon;
 
     always @(posedge clk) begin
         if (!rst_n) begin
@@ -82,12 +74,6 @@ module tb_arb_collision;
             case6_same_addr_stalls <= 0;
             sp0_p0_p1_hazards      <= 0;
             sfu_partial_rd_stalls  <= 0;
-            wfs_sar_starts         <= 0;
-            wfs_bl_violations      <= 0;
-            cur_mac_cycles         <= 0;
-            prev2_mac_cycles       <= 0;
-            prev_mac_cycles        <= 0;
-            last_mac_cycles        <= 0;
             total_cycles           <= 0;
         end else if (!halted) begin
             total_cycles <= total_cycles + 1;
@@ -104,26 +90,6 @@ module tb_arb_collision;
             if (u_dut.sfu_rd_a_re && u_dut.sfu_rd_b_re &&
                 (u_dut.sp0_sfua_rg ^ u_dut.sp1_sfub_rg))
                 sfu_partial_rd_stalls <= sfu_partial_rd_stalls + 1;
-            // Monitor WFS half-rail bitline bound: bl_charge MUST be in [0..8] (<= VDD/2)
-            if (u_dut.sar_start && u_dut.sar_wfs_enable) begin
-                wfs_sar_starts <= wfs_sar_starts + 1;
-                for (c_mon = 0; c_mon < 16; c_mon = c_mon + 1) begin
-                    bl_mon = $signed(u_dut.bl_charge_flat[c_mon*32 +: 32]);
-                    if ((bl_mon < 0) || (bl_mon > 8)) begin
-                        wfs_bl_violations <= wfs_bl_violations + 1;
-                    end
-                end
-            end
-            // Track consecutive CIM.MAC durations for bit-plane zero-skip speedup check
-            if (cim_busy) begin
-                cur_mac_cycles <= cur_mac_cycles + 1;
-            end
-            if (cim_done) begin
-                prev2_mac_cycles <= prev_mac_cycles;
-                prev_mac_cycles  <= last_mac_cycles;
-                last_mac_cycles  <= cur_mac_cycles + 1;
-                cur_mac_cycles   <= 0;
-            end
         end
     end
 
@@ -159,7 +125,6 @@ module tb_arb_collision;
             u_dut.ext_mem[336 + i] = 32'h0202_0202;
         end
         // Case 10b: Bank 4 dense weights (12 rows of -1 = 0xFF, 4 rows of 0) at EXT[352..415] (byte 0x580)
-        // Forces w_ones=12 > 8 -> WFS flips every column so physical bl_charge <= 4 <= 8 (<= VDD/2)!
         for (i = 0; i < 64; i = i + 1) begin
             u_dut.ext_mem[352 + i] = (i < 48) ? 32'hFFFF_FFFF : 32'h0000_0000;
         end
@@ -433,13 +398,12 @@ module tb_arb_collision;
         emit(enc_b((loop_pc - pc_w) * 4, 5'd0, 5'd10, BR_NE));
 
         // ---------------------------------------------------------------------
-        // CASE 10: Tier-1 CIM Paper Upgrades
+        // CASE 10: Exact digital array
         //   10a: 8 Local Weight Sub-Banks (Bank 2 via CPU CIM.LDW, Bank 3 via DMA 0x3000_0300)
         //        1-cycle switch between Bank 2 and Bank 3 with zero reload!
-        //   10b: WFS Coding + 5-bit pMOS-only SAR (CTRL = 0x1519) on dense Bank 4 weights:
-        //        asserts bl_charge in [0..8] on all 16 cols AND bit-exact GEMV (-60)!
-        //   10c: Bit-Plane Zero-Skipping (cim_cfg[8] = 1 -> 0x100) on sparse ReLU activations:
-        //        asserts bit-exact GEMV (-60) AND >50% cycle speedup vs dense!
+        //   10b: dense weights in bank 4 (-60)
+        //   10c: zero-skip (cim_cfg[8]) on activations that use only bits 0 and 2 (-60)
+        //   10d: zero-skip with negative activations (-40)
         // ---------------------------------------------------------------------
         // 10a: Stream Bank 3 weights (4x4 words of +2) from EXT[336..351] -> 0x3000_0300
         emit(enc_i(12'h540, 5'd3,  3'b000, 5'd29, OP_ALUI));       // EXT + 0x540
@@ -502,44 +466,31 @@ module tb_arb_collision;
         emit(enc_s(12'd2, 5'd28, 5'd0, CIM_LDA, OP_CIM));
         emit(enc_s(12'd3, 5'd28, 5'd0, CIM_LDA, OP_CIM));
 
-        // Enable WFS 5-bit pMOS-only SAR: SAR CTRL (0x4000_0200) = 0x1519
-        //   [12]=wfs_enable=1, [11:8]=5b, [7:4]=clk_div=1, [3]=bitsliced_1b=1, [0]=sar_enable=1
-        emit(enc_i(12'h200, 5'd1,  3'b000, 5'd29, OP_ALUI));       // x29 = 0x4000_0200 (SAR MMIO)
-        emit(enc_u(32'h0000_1000, 5'd30, OP_LUI));
-        emit(enc_i(12'h519, 5'd30, 3'b000, 5'd30, OP_ALUI));       // x30 = 0x1519
-        emit(enc_s(12'h000, 5'd30, 5'd29, 3'b010, OP_STORE));      // SAR CTRL = 0x1519
-
-        // 10b: WFS 5b SAR dense MAC on Bank 4 (zero_skip=0, imm=(4<<1)|0 = 8) -> expect -60
+        // 10b: product on bank 4 (imm=(4<<1)|0 = 8) -> expect -60
         emit(enc_i(12'h000, 5'd0, CIM_CFG, 5'd0, OP_CIM));         // cfg = 0 (zero_skip=0)
-        emit(enc_i(12'd8,   5'd0, CIM_MAC, 5'd0, OP_CIM));         // MAC Bank 4 (dense WFS)
+        emit(enc_i(12'd8,   5'd0, CIM_MAC, 5'd0, OP_CIM));         // MAC Bank 4
         emit(enc_i(12'd0,   5'd0, CIM_RD,  5'd31, OP_CIM));        // col 0
         emit(enc_s(12'd488, 5'd31, 5'd0, 3'b010, OP_STORE));       // DMEM[122] = -60
         emit(enc_i(12'd15,  5'd0, CIM_RD,  5'd31, OP_CIM));        // col 15
         emit(enc_s(12'd492, 5'd31, 5'd0, 3'b010, OP_STORE));       // DMEM[123] = -60
 
-        // 10c: Enable Bit-Plane Zero-Skipping (cim_cfg[8]=1 -> 0x100) + WFS 5b SAR on Bank 4 -> expect -60 & >50% faster!
-        //      Also write SAR CTRL=0 mid-MAC (right after CIM.MAC) to verify latched SAR/WFS mode immunity!
+        // 10c: the same with zero-skip (cim_cfg[8]=1 -> 0x100)
         emit(enc_i(12'h100, 5'd0, CIM_CFG, 5'd0, OP_CIM));         // cfg = 0x100 (zero_skip=1)
-        emit(enc_i(12'd8,   5'd0, CIM_MAC, 5'd0, OP_CIM));         // MAC Bank 4 (zero-skip WFS)
-        emit(enc_i(12'h000, 5'd0, 3'b000,  5'd0, OP_ALUI));        // NOP (ST_PRECHARGE)
-        emit(enc_i(12'h000, 5'd0, 3'b000,  5'd0, OP_ALUI));        // NOP (ST_COMPUTE -> sar_start)
-        emit(enc_s(12'h000, 5'd0, 5'd29, 3'b010, OP_STORE));       // Mid-conversion SAR CTRL write (ignored + latched!)
+        emit(enc_i(12'd8,   5'd0, CIM_MAC, 5'd0, OP_CIM));         // MAC Bank 4 (zero-skip)
         emit(enc_i(12'd0,   5'd0, CIM_RD,  5'd31, OP_CIM));        // col 0
         emit(enc_s(12'd496, 5'd31, 5'd0, 3'b010, OP_STORE));       // DMEM[124] = -60
 
-        // 10d: Weight-plane zero-skip + negative signed activations on Bank 3 (w=+2 -> 7 of 8 weight planes zero!)
+        // 10d: zero-skip with negative activations on Bank 3 (w=+2)
         //      act[0..3] = -5 (0xFB = 0xFBFBFBFB), act[4..15] = 0 -> expect 4 rows * 2 * (-5) = -40
-        emit(enc_s(12'h000, 5'd30, 5'd29, 3'b010, OP_STORE));      // Re-enable SAR CTRL = 0x1519 (WFS 5b)
         emit(enc_u(32'hFBFC_0000, 5'd28, OP_LUI));
         emit(enc_i(-12'd1029, 5'd28, 3'b000, 5'd28, OP_ALUI));     // 0xFBFC0000 - 0x405 = 0xFBFBFBFB (-5,-5,-5,-5)
         emit(enc_s(12'd0, 5'd28, 5'd0, CIM_LDA, OP_CIM));          // act[0..3] = -5
         emit(enc_s(12'd1, 5'd0,  5'd0, CIM_LDA, OP_CIM));
         emit(enc_s(12'd2, 5'd0,  5'd0, CIM_LDA, OP_CIM));
         emit(enc_s(12'd3, 5'd0,  5'd0, CIM_LDA, OP_CIM));
-        emit(enc_i(12'd6, 5'd0, CIM_MAC, 5'd0, OP_CIM));           // MAC Bank 3 (zero_skip=1, WFS 5b, neg act!)
+        emit(enc_i(12'd6, 5'd0, CIM_MAC, 5'd0, OP_CIM));           // MAC Bank 3 (zero-skip, negative activations)
         emit(enc_i(12'd0, 5'd0, CIM_RD,  5'd31, OP_CIM));          // col 0 -> expect -40
         emit(enc_s(12'd500, 5'd31, 5'd0, 3'b010, OP_STORE));       // DMEM[125] = -40
-        emit(enc_s(12'h000, 5'd0,  5'd29, 3'b010, OP_STORE));      // Disable SAR CTRL
 
         // HALT (OP_SYS, funct3=0)
         emit(32'h0000_0073);
@@ -587,20 +538,6 @@ module tb_arb_collision;
         end
         if (sfu_partial_rd_stalls <= 0) begin
             $display("FAIL: Expected Case 9b cross-bank partial read stalls > 0, got %0d", sfu_partial_rd_stalls);
-            err_cnt = err_cnt + 1;
-        end
-        if (wfs_sar_starts <= 0) begin
-            $display("FAIL: Expected Case 10b WFS SAR starts > 0, got %0d", wfs_sar_starts);
-            err_cnt = err_cnt + 1;
-        end
-        if (wfs_bl_violations != 0) begin
-            $display("FAIL: WFS bitline exceeded half-rail bound [0..8] %0d times!", wfs_bl_violations);
-            err_cnt = err_cnt + 1;
-        end
-        if ((prev_mac_cycles <= 0) || (prev_mac_cycles * 2 >= prev2_mac_cycles) ||
-            (last_mac_cycles <= 0) || (last_mac_cycles * 2 >= prev2_mac_cycles)) begin
-            $display("FAIL: Expected >50%% bit-plane zero-skip speedup! dense=%0d, act_skip=%0d, wgt_skip=%0d",
-                     prev2_mac_cycles, prev_mac_cycles, last_mac_cycles);
             err_cnt = err_cnt + 1;
         end
 
@@ -744,10 +681,10 @@ module tb_arb_collision;
             err_cnt = err_cnt + 1;
         end
 
-        // Verify Case 10b/c/d data (WFS 5b SAR + Bit-Plane Zero-Skip + mid-MAC CTRL immunity + neg act/weight-skip)
+        // Verify Case 10b/c/d data (dense, zero-skip, negative activations)
         if ($signed(u_dut.u_dmem_b0.mem[122]) !== -60 || $signed(u_dut.u_dmem_b0.mem[123]) !== -60 ||
             $signed(u_dut.u_dmem_b0.mem[124]) !== -60 || $signed(u_dut.u_dmem_b0.mem[125]) !== -40) begin
-            $display("FAIL CASE10b/c/d WFS+ZEROSKIP: col0=%0d col15=%0d zskip=%0d neg_wskip=%0d (exp -60/-60/-60/-40)",
+            $display("FAIL CASE10b/c/d: col0=%0d col15=%0d zskip=%0d negative=%0d (exp -60/-60/-60/-40)",
                      $signed(u_dut.u_dmem_b0.mem[122]), $signed(u_dut.u_dmem_b0.mem[123]),
                      $signed(u_dut.u_dmem_b0.mem[124]), $signed(u_dut.u_dmem_b0.mem[125]));
             err_cnt = err_cnt + 1;
@@ -758,8 +695,7 @@ module tb_arb_collision;
             $display("ARB_COLLISION PASSED! Cycles=%0d | Stalls: CPU-DMA=%0d, CPU-SFU=%0d, DMA-SFU=%0d, CIM=%0d, Case6=%0d, P0P1Haz=%0d, PartRd=%0d, SFU1RW1R=%0d",
                      total_cycles, cpu_dma_dmem_stalls, cpu_sfu_sp0_stalls, dma_sfu_sp1_stalls, cpu_dma_cim_stalls,
                      case6_same_addr_stalls, sp0_p0_p1_hazards, sfu_partial_rd_stalls, sfu_1rw1r_rd_stalls);
-            $display("TIER1_CIM PASSED! 8-Banks(10/80), WFS-5b-SAR(starts=%0d, bl_vios=%0d, val=-60/-40), ZeroSkip(dense=%0d->act=%0d/wgt=%0d cyc)",
-                     wfs_sar_starts, wfs_bl_violations, prev2_mac_cycles, prev_mac_cycles, last_mac_cycles);
+            $display("DIGITAL_CIM PASSED! 8-Banks(10/80), zero-skip and negative activations (-60/-40)");
             $display("===========================================================================");
         end else begin
             $display("FAIL: tb_arb_collision finished with %0d errors!", err_cnt);

@@ -30,7 +30,6 @@ sources = [
     proj / "rtl" / "cpu_timer.sv",
     proj / "rtl" / "tpu_dma_2d.sv",
     proj / "rtl" / "tpu_sfu.sv",
-    proj / "rtl" / "sar_adc10_col_bank.sv",
     proj / "rtl" / "cim_icg_cell.sv",
     proj / "rtl" / "cim_col_slice.sv",
     proj / "rtl" / "cim_sram_array.sv",

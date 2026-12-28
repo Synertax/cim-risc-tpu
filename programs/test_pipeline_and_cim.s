@@ -8,7 +8,7 @@
 //   3. Non-blocking CIM.MAC overlapped with scalar loop work in parallel.
 //   4. CIM.RD readout (exact int32), CIM.ACT ReLU + requantize + pack4.
 //   5. 2-tile accumulation (W2*X2 accumulated onto W1*X1 via CIM.MAC 1).
-//   6. 10-bit SAR ADC quantization mode (CIM.CFG 0x40 -> CIM.MAC 0).
+//   6. cim_cfg bits [7:6] have no function: the product stays exact (CIM.CFG 0x40).
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -52,7 +52,7 @@ fail:
 // Section 2: Load 16x16 weights W1[r][c] = int8((13*r + 29*c + 0xA5) & 0xFF)
 // -----------------------------------------------------------------------------
 cim_setup:
-    cim.cfg x0, x0, 0        // exact mode (adc_mode=00), signed activations, shift=0
+    cim.cfg x0, x0, 0        // signed activations, shift=0
     addi s0, x0, 0           // r = 0..15
     addi s1, x0, 16          // limit = 16
 
@@ -304,9 +304,9 @@ rd2_loop:
     bne    s0, s1, rd2_loop
 
 // -----------------------------------------------------------------------------
-// Section 6: 10-bit SAR ADC quantization mode (adc_mode=01 -> cfg=0x40) on W2*X2
+// Section 6: cim_cfg bits [7:6] have no function, so W2*X2 stays exact
 // -----------------------------------------------------------------------------
-    cim.cfg x0, x0, 0x40     // adc_mode = 01 (10-bit SAR quantization)
+    cim.cfg x0, x0, 0x40     // a bit without a function
     cim.mac 0
     cim.sync
 

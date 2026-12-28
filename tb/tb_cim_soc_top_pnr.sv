@@ -6,24 +6,18 @@
 //              so nothing inside the chip is preloaded or read back.
 //
 // Tests:
-//   1. One dense INT8 matrix-vector product per SAR CTRL setting. The results
-//      must be exact in every setting. ADC modes this chip does not have must
-//      also raise adc_mode_err (0x4000_0300 bit 18) and leave CTRL[0] at 0.
-//      CTRL[13], once a one-cycle evaluation, must read 0 and change nothing.
-//      Three more analog products with zero-skip cover the edges of the search
-//      for the next plane: empty activation planes at the top, then at the
-//      bottom after a change of precision, and an empty weight plane at the
-//      end, skipped while the plane before it still converts.
-//   2. adc_mode_err stays set after software selects a good mode again, and
-//      only a write of 1 to bit 18 clears it.
-//   3. The boot loader never writes an instruction word that the fetch port is
+//   1. Four products: dense INT8, INT4xINT4 and INT8xINT8 with zero-skip and
+//      empty activation bits, and one on bank 7. Before each, the program
+//      writes what used to switch on the ADCs of earlier versions to
+//      0x4000_0200 and 0x4000_0300. Both must read 0 and change nothing.
+//   2. The boot loader never writes an instruction word that the fetch port is
 //      reading. OpenRAM does not define that case. This is the one check on
 //      signals inside the chip, at the pins of the two instruction SRAMs.
-//   4. Random products over all 8 weight banks: every precision, signed and
-//      unsigned, zero-skip, accumulation, quiet mode, analog and digital. Results
-//      must match a plain integer model, and cycle counts must stay in budget.
+//   3. Random products over all 8 weight banks: every precision, signed and
+//      unsigned, zero-skip, accumulation. Results must match a plain integer
+//      model, and cycle counts must be right.
 //      +BOOTS=n runs n random programs instead of 2, +SEED=n changes them.
-//   5. The hardware result path. The vector unit (adding a bias), the DMA, or
+//   4. The hardware result path. The vector unit (adding a bias), the DMA, or
 //      both at once fetch the results of random products by themselves, with
 //      random shifts, into memory words or packed into scratchpad bytes at any
 //      position. They start right after CIM.MAC, without waiting for it.
@@ -31,8 +25,8 @@
 //      being written. All of it must match a plain integer model, and no
 //      other byte may change.
 //
-// Build: iverilog -g2012 -f rtl_files.f physical/full_chip/pnr/cim_sar_mmio_ctrl.sv
-//        physical/full_chip/pnr/cim_soc_top_pnr.sv tb/tb_cim_soc_top_pnr.sv
+// Build: iverilog -g2012 -f rtl_files.f physical/full_chip/pnr/cim_soc_top_pnr.sv
+//        tb/tb_cim_soc_top_pnr.sv
 // =============================================================================
 module tb_cim_soc_top_pnr;
     import cim_isa_pkg::*;
@@ -44,11 +38,7 @@ module tb_cim_soc_top_pnr;
     localparam int BOOT_BASE = 3072;  // Program, copied into IMEM at reset
     localparam int MAX_PROD  = 32;
 
-    localparam int BIAS_BASE = 640;   // Test 5: 16 bias words per product
-
-    // 0x4000_0300 status words
-    localparam logic [31:0] STAT_OK       = 32'h0002_0000;
-    localparam logic [31:0] STAT_MODE_ERR = 32'h0006_0000;
+    localparam int BIAS_BASE = 640;   // Test 4: 16 bias words per product
 
     logic        clk, rst_n;
     logic        ext_csb0, ext_web0, ext_csb1;
@@ -95,10 +85,6 @@ module tb_cim_soc_top_pnr;
     // The products one program runs, and what each must return
     // -------------------------------------------------------------------------
     integer      n_prod;
-    logic [15:0] p_ctrl   [0:MAX_PROD-1]; // SAR CTRL
-    logic [15:0] p_rdback [0:MAX_PROD-1]; // SAR CTRL as it must read back
-    logic        p_analog [0:MAX_PROD-1]; // 1 = runs on the analog bank, 0 = exact digital
-    logic [31:0] p_status [0:MAX_PROD-1];
     logic [10:0] p_cfg    [0:MAX_PROD-1]; // cim.cfg
     logic [2:0]  p_bank   [0:MAX_PROD-1];
     logic        p_accum  [0:MAX_PROD-1];
@@ -120,27 +106,9 @@ module tb_cim_soc_top_pnr;
         wgt_val = (cfg[10] ^ cfg[9]) ? {{28{v[3]}}, v[3:0]} : {{24{v[7]}}, v};
     endfunction
 
-    // Cycles product t may keep cim_busy high. Digital: 1 per activation bit, plus 2. Analog: 3 per
-    // plane, plus 1 to load the first and 1 to add the last. With zero-skip, empty activation planes
-    // cost nothing and an empty weight plane costs at most 1.
+    // Cycles product t keeps cim_busy high: 1 per activation bit, plus 2
     function automatic integer cycle_budget(input integer t);
-        integer ab, wb, r, c, a_planes, w_planes, w_empty;
-        logic any;
-        a_planes = 0; w_planes = 0; w_empty = 0;
-        for (ab = 0; ab < (p_cfg[t][9] ? 4 : 8); ab = ab + 1) begin
-            any = !p_cfg[t][8];
-            for (r = 0; r < 16; r = r + 1) any = any | act[t][r][ab];
-            if (any) a_planes = a_planes + 1;
-        end
-        for (wb = 0; wb < ((p_cfg[t][10] ^ p_cfg[t][9]) ? 4 : 8); wb = wb + 1) begin
-            any = !p_cfg[t][8];
-            for (r = 0; r < 16; r = r + 1) for (c = 0; c < 16; c = c + 1) any = any | wgt[p_bank[t]][r][c][wb];
-            if (any) w_planes = w_planes + 1;
-            else     w_empty  = w_empty + 1;
-        end
-        if (!p_analog[t])       cycle_budget = 2 + (p_cfg[t][9] ? 4 : 8);
-        else if (a_planes == 0) cycle_budget = 2;
-        else                    cycle_budget = 2 + 3 * a_planes * w_planes + w_empty;
+        cycle_budget = 2 + (p_cfg[t][9] ? 4 : 8);
     endfunction
 
     // -------------------------------------------------------------------------
@@ -175,7 +143,7 @@ module tb_cim_soc_top_pnr;
         emit({imm, rs1, op, rd, OP_CIM});
     endtask
 
-    // x1 = SAR CTRL (status is at +0x100), x7 = adc_mode_err mask, x20 = result pointer
+    // x1 = 0x4000_0200 (no registers there), x20 = result pointer
     task automatic build_program();
         integer t, r, c, b, g, loop_pc;
         for (r = 0; r < 4096; r = r + 1) ext_mem[r] = 32'h0000_0013;
@@ -185,8 +153,7 @@ module tb_cim_soc_top_pnr;
             ext_mem[A_BASE + 4 * t + r / 4][8 * (r % 4) +: 8] = act[t][r];
 
         pc_w = 0;
-        li(5'd1,  BASE_MMIO_SAR);
-        li(5'd7,  32'h0004_0000);
+        li(5'd1,  32'h4000_0200);
         li(5'd20, BASE_EXT_MEM + RES_BASE * 4);
         addi(5'd30, 5'd0, 12'd16);
         // Copy all 8 weight banks in one transfer
@@ -204,8 +171,8 @@ module tb_cim_soc_top_pnr;
         after_weights = pc_w;
         li(5'd3, BASE_EXT_MEM + A_BASE * 4);
         for (t = 0; t < n_prod; t = t + 1) begin
-            li(5'd5, {16'd0, p_ctrl[t]}); sw(5'd5, 5'd1, 12'h000);
-            lw(5'd6, 5'd1, 12'h000);      sw(5'd6, 5'd20, 12'd64);     // CTRL readback
+            li(5'd5, 32'h0004_1519);      sw(5'd5, 5'd1, 12'h000); sw(5'd5, 5'd1, 12'h100);
+            lw(5'd6, 5'd1, 12'h000);      sw(5'd6, 5'd20, 12'd64);
             cim(CIM_CFG, 5'd0, 5'd0, {1'b0, p_cfg[t]});
             for (g = 0; g < 4; g = g + 1) begin
                 lw(5'd4, 5'd3, 16 * t + 4 * g);
@@ -220,9 +187,7 @@ module tb_cim_soc_top_pnr;
             addi(5'd29, 5'd29, 12'd4);
             addi(5'd28, 5'd28, 12'd1);
             bne(5'd28, 5'd30, loop_pc);
-            lw(5'd6, 5'd1, 12'h100);      sw(5'd6, 5'd20, 12'd68);     // status after the product
-            sw(5'd7, 5'd1, 12'h100);                                   // clear adc_mode_err
-            lw(5'd6, 5'd1, 12'h100);      sw(5'd6, 5'd20, 12'd72);
+            lw(5'd6, 5'd1, 12'h100);      sw(5'd6, 5'd20, 12'd68);
             addi(5'd20, 5'd20, 12'd128);
         end
     endtask
@@ -240,7 +205,7 @@ module tb_cim_soc_top_pnr;
     end
 
     // -------------------------------------------------------------------------
-    // Test 5
+    // Test 4
     // -------------------------------------------------------------------------
     localparam int R_NONE = 0, R_WORDS = 1, R_PACKED = 2;
     integer             r_sfu   [0:MAX_PROD-1]; // what the vector unit does: nothing, words in external memory, scratchpad bytes
@@ -260,7 +225,7 @@ module tb_cim_soc_top_pnr;
     // Results of one product, 40 words: 16 result words, 8 values from CIM.RD, 8 loads made meanwhile, 5 scratchpad words after it
     localparam int SLOT5 = 40;
 
-    // x1 = SAR, x2 = DMA, x22 = vector unit, x21 = first scratchpad word, x20 = result pointer
+    // x2 = DMA, x22 = vector unit, x21 = first scratchpad word, x20 = result pointer
     task automatic build_result_path_program();
         integer t, j, c, g, loop_pc;
         logic [31:0] spad, bytes, words;
@@ -278,7 +243,6 @@ module tb_cim_soc_top_pnr;
             spad  = (r_sp[t] ? BASE_SPAD1 : BASE_SPAD0) + (r_first[t] / 4) * 4;
             bytes = BASE_SPAD_I8 + {11'd0, r_s2[t], 3'd0, r_sp[t], 12'd0} + 4 * r_first[t];
             words = BASE_EXT_MEM + (RES_BASE + SLOT5 * t) * 4;
-            li(5'd5, {16'd0, p_ctrl[t]}); sw(5'd5, 5'd1, 12'h000);
             cim(CIM_CFG, 5'd0, 5'd0, {1'b0, p_cfg[t][10:5], r_s1[t]});
             for (g = 0; g < 4; g = g + 1) begin
                 lw(5'd4, 5'd9, 16 * t + 4 * g);
@@ -326,7 +290,7 @@ module tb_cim_soc_top_pnr;
         logic signed [31:0] v, v_sfu, v_dma;
         logic [7:0] old_b, new_b;
         logic [7:0] bytes [0:19];
-        check("test 5 products run", 0, mac_n, n_prod);
+        check("test 4 products run", 0, mac_n, n_prod);
         for (c = 0; c < 16; c = c + 1) acc[c] = 32'sd0;
         for (t = 0; t < n_prod; t = t + 1) begin
             res = RES_BASE + SLOT5 * t;
@@ -360,7 +324,7 @@ module tb_cim_soc_top_pnr;
         end
     endtask
 
-    // Test 3
+    // Test 2
     integer imem_clashes;
     initial imem_clashes = 0;
     always @(posedge clk) begin
@@ -409,29 +373,27 @@ module tb_cim_soc_top_pnr;
             end
             budget = cycle_budget(t);
             if (verbose || (bad_cols != 0))
-                $display("CTRL 0x%04x cfg 0x%03x bank %0d accum %b: %2d/16 columns exact, first column %0d (want %0d), %0d cycles, status 0x%08x",
-                         p_ctrl[t], p_cfg[t], p_bank[t], p_accum[t], 16 - bad_cols, $signed(ext_mem[res]), acc[0], mac_cycles[t], ext_mem[res + 17]);
+                $display("cfg 0x%03x bank %0d accum %b: %2d/16 columns exact, first column %0d (want %0d), %0d cycles",
+                         p_cfg[t], p_bank[t], p_accum[t], 16 - bad_cols, $signed(ext_mem[res]), acc[0], mac_cycles[t]);
             check("columns wrong, product", t, bad_cols, 0);
-            check("CTRL readback, product", t, ext_mem[res + 16], {16'd0, p_rdback[t]});
-            check("status after product", t, ext_mem[res + 17], p_status[t]);
-            check("status after clearing adc_mode_err, product", t, ext_mem[res + 18], STAT_OK);
-            if (p_cfg[t][8] ? (mac_cycles[t] > budget) : (mac_cycles[t] != budget)) begin
+            check("read of 0x4000_0200, product", t, ext_mem[res + 16], 32'd0);
+            check("read of 0x4000_0300, product", t, ext_mem[res + 17], 32'd0);
+            if (mac_cycles[t] != budget) begin
                 $display("FAIL cycles, product [%0d]: got %0d, budget %0d", t, mac_cycles[t], budget);
                 err_cnt = err_cnt + 1;
             end
         end
     endtask
 
-    // Test 1: ctrl value, value it must read back as (a latency or adc_bits field of 0 reads as 4 or 10), analog, status
-    task automatic directed(input logic [15:0] ctrl, input logic [15:0] rdback, input logic analog, input logic [31:0] status);
+    // Test 1
+    task automatic directed(input logic [10:0] cfg, input logic [2:0] bank);
         integer r;
-        p_ctrl[n_prod] = ctrl; p_rdback[n_prod] = rdback; p_analog[n_prod] = analog; p_status[n_prod] = status;
-        p_cfg[n_prod] = 11'd0; p_bank[n_prod] = 3'd0; p_accum[n_prod] = 1'b0;
+        p_cfg[n_prod] = cfg; p_bank[n_prod] = bank; p_accum[n_prod] = 1'b0;
         for (r = 0; r < 16; r = r + 1) act[n_prod][r] = act[0][r];
         n_prod = n_prod + 1;
     endtask
 
-    integer i, b, r, c, t, k, seed, boot, boots, n_random, n_result, life_base;
+    integer i, b, r, c, t, k, seed, boot, boots, n_random, n_result;
 
     initial begin
         err_cnt = 0;
@@ -440,49 +402,23 @@ module tb_cim_soc_top_pnr;
         if (!$value$plusargs("BOOTS=%d", boots)) boots = 2;
 
         // ---------------------------------------------------------------------
-        // Tests 1-3
+        // Tests 1 and 2
         // ---------------------------------------------------------------------
         for (r = 0; r < 16; r = r + 1) act[0][r] = $random(seed);
         for (b = 0; b < 8; b = b + 1) for (r = 0; r < 16; r = r + 1) for (c = 0; c < 16; c = c + 1) wgt[b][r][c] = $random(seed);
         n_prod = 0;
-        directed(16'h0000, 16'h0A40, 1'b0, STAT_OK);        // exact digital, ADC off
-        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // analog, bit-sliced with weight flipping
-        directed(16'h0A01, 16'h0A40, 1'b0, STAT_MODE_ERR);  // 10-bit SAR
-        directed(16'h0801, 16'h0840, 1'b0, STAT_MODE_ERR);  // 8-bit SAR
-        directed(16'h0609, 16'h0648, 1'b0, STAT_MODE_ERR);  // 6-bit SAR, bit-sliced
-        directed(16'h0519, 16'h0518, 1'b0, STAT_MODE_ERR);  // 5-bit SAR, bit-sliced, no weight flipping
-        directed(16'h1A01, 16'h1A40, 1'b0, STAT_MODE_ERR);  // weight flipping without bit slicing
-        directed(16'h3519, 16'h1519, 1'b1, STAT_OK);        // analog, asking for one-cycle evaluation
-        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // INT4xINT4 with zero-skip, activation bit 3 empty
-        p_cfg[n_prod-1] = 11'h300;
-        for (r = 0; r < 16; r = r + 1) act[n_prod-1][r] = 8'h07;
-        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // INT8xINT8 with zero-skip, only activation bits 4 and 5 used
-        p_cfg[n_prod-1] = 11'h100;
-        for (r = 0; r < 16; r = r + 1) act[n_prod-1][r] = 8'h30;
-        directed(16'h1519, 16'h1519, 1'b1, STAT_OK);        // INT8xINT8 with zero-skip, weight bit 7 empty in bank 7
-        p_cfg[n_prod-1] = 11'h100;
-        p_bank[n_prod-1] = 3'd7;
-        for (r = 0; r < 16; r = r + 1) begin                // nothing negative, so a lost plane cannot cancel out
-            act[n_prod-1][r] = act[0][r] & 8'h7F;
-            for (c = 0; c < 16; c = c + 1) wgt[7][r][c] = wgt[7][r][c] & 8'h7F;
-        end
+        directed(11'h000, 3'd0);
+        directed(11'h300, 3'd0);                            // INT4xINT4 with zero-skip, activation bit 3 empty
+        for (r = 0; r < 16; r = r + 1) act[1][r] = 8'h07;
+        directed(11'h100, 3'd0);                            // INT8xINT8 with zero-skip, only activation bits 4 and 5 used
+        for (r = 0; r < 16; r = r + 1) act[2][r] = 8'h30;
+        directed(11'h100, 3'd7);
         build_program();
-        life_base = RES_BASE + 32 * n_prod;
-        li(5'd5, 32'h0000_0A01);     sw(5'd5, 5'd1, 12'h000);  // unsupported mode...
-                                     sw(5'd0, 5'd1, 12'h000);  // ...then a good one
-        lw(5'd6, 5'd1, 12'h100);     sw(5'd6, 5'd20, 12'd0);
-        li(5'd6, 32'h0000_FFFF);     sw(5'd6, 5'd1, 12'h100);  // clears the timeout bits only
-        lw(5'd6, 5'd1, 12'h100);     sw(5'd6, 5'd20, 12'd4);
-                                     sw(5'd7, 5'd1, 12'h100);
-        lw(5'd6, 5'd1, 12'h100);     sw(5'd6, 5'd20, 12'd8);
         boot_and_run();
         check_products(1'b1);
-        check("adc_mode_err after selecting a good mode", 0, ext_mem[life_base + 0], STAT_MODE_ERR);
-        check("adc_mode_err after clearing timeouts", 0,     ext_mem[life_base + 1], STAT_MODE_ERR);
-        check("adc_mode_err after writing 1 to it", 0,       ext_mem[life_base + 2], STAT_OK);
 
         // ---------------------------------------------------------------------
-        // Test 4
+        // Test 3
         // ---------------------------------------------------------------------
         n_random = 0;
         for (boot = 0; boot < boots; boot = boot + 1) begin
@@ -490,8 +426,8 @@ module tb_cim_soc_top_pnr;
                 wgt[0][r][c] = $random(seed);
                 wgt[1][r][c] = $random(seed);
                 wgt[2][r][c] = 8'h80;                                   // most negative
-                wgt[3][r][c] = 8'hFF;                                   // -1: every plane is all ones and flips
-                wgt[4][r][c] = $random(seed) & 8'h11;                   // 6 of 8 weight planes empty
+                wgt[3][r][c] = 8'hFF;                                   // -1
+                wgt[4][r][c] = $random(seed) & 8'h11;                   // 6 of 8 weight bits empty
                 wgt[5][r][c] = (r % 4 == 1) ? $random(seed) : 8'h00;    // mostly empty rows
                 wgt[6][r][c] = $signed($random(seed)) % 8;              // small values
                 wgt[7][r][c] = ($random(seed) & 1) ? 8'h7F : 8'h80;     // full scale
@@ -502,18 +438,12 @@ module tb_cim_soc_top_pnr;
                 p_bank[t]  = k[2:0];
                 p_accum[t] = (k[4:3] == 2'd0);
                 p_cfg[t]   = {k[6:5], k[7], 2'b00, k[8], 5'd0};         // precision, zero-skip, unsigned
-                case (k[11:9])
-                    3'd0, 3'd1: begin p_ctrl[t] = 16'h0000; p_rdback[t] = 16'h0A40; p_analog[t] = 1'b0; end
-                    3'd2, 3'd3: begin p_ctrl[t] = 16'h5519; p_rdback[t] = 16'h5519; p_analog[t] = 1'b1; end // quiet mode
-                    default:    begin p_ctrl[t] = 16'h1519; p_rdback[t] = 16'h1519; p_analog[t] = 1'b1; end
-                endcase
-                p_status[t] = STAT_OK;
                 for (r = 0; r < 16; r = r + 1) begin
                     case (k[14:12])
                         3'd0:    act[t][r] = 8'h00;
                         3'd1:    act[t][r] = 8'h80;
                         3'd2:    act[t][r] = 8'hFF;
-                        3'd3:    act[t][r] = $random(seed) & 8'h05;     // 6 of 8 activation planes empty
+                        3'd3:    act[t][r] = $random(seed) & 8'h05;     // 6 of 8 activation bits empty
                         3'd4:    act[t][r] = (r == 5) ? $random(seed) : 8'h00;
                         default: act[t][r] = $random(seed);
                     endcase
@@ -526,7 +456,7 @@ module tb_cim_soc_top_pnr;
         end
 
         // ---------------------------------------------------------------------
-        // Test 5
+        // Test 4
         // ---------------------------------------------------------------------
         n_result = 0;
         for (boot = 0; boot < 2 * boots; boot = boot + 1) begin
@@ -536,8 +466,6 @@ module tb_cim_soc_top_pnr;
                 p_bank[t]   = k[2:0];
                 p_accum[t]  = (t != 0) && (k[4:3] == 2'd0);
                 p_cfg[t]    = {k[6:5], k[7], 2'b00, k[8], 5'd0};
-                p_analog[t] = k[9];
-                p_ctrl[t]   = k[9] ? (k[10] ? 16'h5519 : 16'h1519) : 16'h0000;
                 case ((t + k[11]) % 6)                                      // all kinds in every program
                     0:       begin r_sfu[t] = R_WORDS;  r_dma[t] = R_NONE;   end
                     1:       begin r_sfu[t] = R_NONE;   r_dma[t] = R_WORDS;  end
@@ -571,7 +499,7 @@ module tb_cim_soc_top_pnr;
             $display("CHIP_TOP FAILED: %0d errors", err_cnt);
             $fatal(1);
         end
-        $display("CHIP_TOP PASSED: 11 directed and %0d random products and %0d hardware result transfers over %0d boots from pins", n_random, n_result, 3 * boots + 1);
+        $display("CHIP_TOP PASSED: 4 directed and %0d random products and %0d hardware result transfers over %0d boots from pins", n_random, n_result, 3 * boots + 1);
         $finish;
     end
 endmodule : tb_cim_soc_top_pnr

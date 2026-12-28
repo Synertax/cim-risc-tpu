@@ -9,7 +9,7 @@ sed -i 's/\r$//' /foss/designs/Digital/cim_risc_tpu/layout/tpu_sfu/*.sh /foss/de
 chmod +x /foss/designs/Digital/cim_risc_tpu/layout/tpu_dma_2d/*.sh /foss/designs/Digital/cim_risc_tpu/layout/tpu_sfu/*.sh
 
 cd /foss/designs/Digital/cim_risc_tpu
-RTL="rtl/cim_isa_pkg.sv rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v rtl/sram_bank_arb_1rw1r.sv rtl/hw_result_path.sv rtl/word_fifo.sv rtl/cim_icg_cell.sv rtl/cim_col_slice.sv rtl/sar_adc10_col_bank.sv rtl/cim_sram_array.sv ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v rtl/cim_bit_ctrl.sv rtl/regfile.sv rtl/alu.sv rtl/hazard_unit.sv rtl/muldiv.sv rtl/cpu_timer.sv rtl/cim_risc_core.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv rtl/cim_soc_top.sv"
+RTL="rtl/cim_isa_pkg.sv rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v rtl/sram_bank_arb_1rw1r.sv rtl/hw_result_path.sv rtl/word_fifo.sv rtl/cim_icg_cell.sv rtl/cim_col_slice.sv rtl/cim_sram_array.sv ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v rtl/cim_bit_ctrl.sv rtl/regfile.sv rtl/alu.sv rtl/hazard_unit.sv rtl/muldiv.sv rtl/cpu_timer.sv rtl/cim_risc_core.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv rtl/cim_soc_top.sv"
 
 iverilog -g2012 -Wall -o /tmp/tb1.vvp $RTL tb/tb_cim_soc.sv
 iverilog -g2012 -Wall -o /tmp/tb2.vvp $RTL tb/tb_tpu_soc.sv

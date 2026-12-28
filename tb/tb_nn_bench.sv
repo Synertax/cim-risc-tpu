@@ -2,7 +2,7 @@
 // =============================================================================
 // Testbench: tb_nn_bench
 // Description: Runs the trained 2-layer MLP (16->16->16) over 16 test patterns
-//              across 3 hardware precision modes with preloaded weights, and
+//              on the exact digital array, twice (see programs/nn_infer.s), and
 //              exports RTL logits & cycle counters to sim/nn_rtl_out.json.
 // =============================================================================
 module tb_nn_bench;
@@ -35,25 +35,9 @@ module tb_nn_bench;
     always #5 clk = ~clk;
 
     integer total_cycles;
-    integer wfs_sar_starts;
-    integer wfs_bl_vios;
-    integer c_mon;
-    logic signed [31:0] bl_mon;
     always @(posedge clk) begin
-        if (!rst_n) begin
-            total_cycles   <= 0;
-            wfs_sar_starts <= 0;
-            wfs_bl_vios    <= 0;
-        end else if (!halted) begin
-            total_cycles <= total_cycles + 1;
-            if (u_dut.sar_start && u_dut.sar_wfs_enable) begin
-                wfs_sar_starts <= wfs_sar_starts + 1;
-                for (c_mon = 0; c_mon < 16; c_mon = c_mon + 1) begin
-                    bl_mon = $signed(u_dut.bl_charge_flat[c_mon*32 +: 32]);
-                    if ((bl_mon < 0) || (bl_mon > 8)) wfs_bl_vios <= wfs_bl_vios + 1;
-                end
-            end
-        end
+        if (!rst_n)       total_cycles <= 0;
+        else if (!halted) total_cycles <= total_cycles + 1;
     end
 
     task automatic dump_logits_json(
@@ -90,11 +74,6 @@ module tb_nn_bench;
             $display("FAIL: nn_infer timed out at %0d cycles (halted=%b)", total_cycles, halted);
             $fatal(1);
         end
-        if (wfs_sar_starts <= 0 || wfs_bl_vios != 0) begin
-            $display("FAIL: nn_infer WFS 5b SAR check failed (starts=%0d, bl_vios=%0d)", wfs_sar_starts, wfs_bl_vios);
-            $fatal(1);
-        end
-
         // Check that exported logits and softmax outputs contain no X/Z values
         xz_errs = 0;
         for (s_chk = 0; s_chk < 16; s_chk = s_chk + 1) begin
@@ -102,10 +81,6 @@ module tb_nn_bench;
                 chk_w = u_dut.ext_mem[(32'h1800 / 4) + s_chk * 16 + c_chk];
                 if (^chk_w === 1'bx) xz_errs = xz_errs + 1;
                 chk_w = u_dut.ext_mem[(32'h2000 / 4) + s_chk * 16 + c_chk];
-                if (^chk_w === 1'bx) xz_errs = xz_errs + 1;
-                chk_w = u_dut.ext_mem[(32'h2400 / 4) + s_chk * 16 + c_chk];
-                if (^chk_w === 1'bx) xz_errs = xz_errs + 1;
-                chk_w = u_dut.ext_mem[(32'h2800 / 4) + s_chk * 16 + c_chk];
                 if (^chk_w === 1'bx) xz_errs = xz_errs + 1;
             end
         end
@@ -121,17 +96,12 @@ module tb_nn_bench;
         fd = $fopen("sim/nn_rtl_out.json", "w");
         $fwrite(fd, "{\n");
         $fwrite(fd, "  \"total_cycles\": %0d,\n", total_cycles);
-        $fwrite(fd, "  \"wfs_sar_starts\": %0d,\n", wfs_sar_starts);
         $fwrite(fd, "  \"cycles\": {\n");
         $fwrite(fd, "    \"exact_l1\": %0d, \"exact_l2\": %0d,\n", u_dut.u_dmem_b0.mem[0], u_dut.u_dmem_b0.mem[1]);
-        $fwrite(fd, "    \"sar6_l1\": %0d,  \"sar6_l2\": %0d,\n",  u_dut.u_dmem_b0.mem[2], u_dut.u_dmem_b0.mem[3]);
-        $fwrite(fd, "    \"sar10_l1\": %0d, \"sar10_l2\": %0d,\n", u_dut.u_dmem_b0.mem[4], u_dut.u_dmem_b0.mem[5]);
-        $fwrite(fd, "    \"sar5_wfs_l1\": %0d, \"sar5_wfs_l2\": %0d\n", u_dut.u_dmem_b0.mem[6], u_dut.u_dmem_b0.mem[7]);
+        $fwrite(fd, "    \"banks_l1\": %0d, \"banks_l2\": %0d\n", u_dut.u_dmem_b0.mem[2], u_dut.u_dmem_b0.mem[3]);
         $fwrite(fd, "  },\n");
         dump_logits_json(fd, "exact_logits",    32'h1800 / 4);
-        dump_logits_json(fd, "sar6_logits",     32'h2000 / 4);
-        dump_logits_json(fd, "sar10_logits",    32'h2400 / 4);
-        dump_logits_json(fd, "sar5_wfs_logits", 32'h2800 / 4);
+        dump_logits_json(fd, "banks_logits",    32'h2000 / 4);
         $fwrite(fd, "  \"rtl_softmax_s0\": [");
         for (k = 0; k < 8; k = k + 1) begin
             $fwrite(fd, "%0d%s", $signed(u_dut.ext_mem[(32'h1C00 / 4) + k]), (k == 7) ? "" : ", ");
@@ -139,13 +109,8 @@ module tb_nn_bench;
         $fwrite(fd, "]\n}\n");
         $fclose(fd);
 
-        $display("NN BENCH DONE: total=%0d | 16-sample L1+L2 cycles: exact=%0d, sar5_wfs=%0d (starts=%0d, bl_vios=%0d), sar6=%0d, sar10=%0d",
-                 total_cycles,
-                 u_dut.u_dmem_b0.mem[0] + u_dut.u_dmem_b0.mem[1],
-                 u_dut.u_dmem_b0.mem[6] + u_dut.u_dmem_b0.mem[7],
-                 wfs_sar_starts, wfs_bl_vios,
-                 u_dut.u_dmem_b0.mem[2] + u_dut.u_dmem_b0.mem[3],
-                 u_dut.u_dmem_b0.mem[4] + u_dut.u_dmem_b0.mem[5]);
+        $display("NN BENCH DONE: total=%0d | 16-sample L1+L2 cycles: one bank=%0d, two banks with zero-skip=%0d", total_cycles,
+                 u_dut.u_dmem_b0.mem[0] + u_dut.u_dmem_b0.mem[1], u_dut.u_dmem_b0.mem[2] + u_dut.u_dmem_b0.mem[3]);
         $finish;
     end
 

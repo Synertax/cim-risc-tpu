@@ -10,8 +10,7 @@
 // =============================================================================
 module cim_soc_top #(
     parameter string INIT_HEX = "",
-    parameter string EXT_HEX  = "",
-    parameter bit USE_PHYS_CIM_BANK = 1'b0
+    parameter string EXT_HEX  = ""
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -82,23 +81,10 @@ module cim_soc_top #(
     logic [31:0] sfu_wr_addr, sfu_wr_data;
     logic        sfu_wr_gnt;
 
-    // SAR_ADC10 Column Bank signals
-    logic        sar_mmio_we;
-    logic [31:0] sar_mmio_rdata;
-    logic        sar_enable;
-    logic        sar_bitsliced_1b;
-    logic        sar_wfs_enable;
-    logic        sar_quiet_eval_en;
-    logic        phys_eval_quiet;
     logic [2:0]  cim_active_bank;
     logic        cim_dma_stall;
-    logic [15:0] sar_eoc;
-    logic        sar_all_eoc;
-    logic        sar_start;
-    logic [16*32-1:0] bl_charge_flat;
-    logic [16*32-1:0] sar_cal_flat;
 
-    // 2-FF asynchronous-assert, synchronous-deassert reset synchronizer + quiet-eval ICG
+    // 2-FF asynchronous-assert, synchronous-deassert reset synchronizer
     (* keep *) logic rst_sync_meta;
     (* keep *) logic rst_sync_n;
     logic rst_sync_n_raw;
@@ -112,15 +98,7 @@ module cim_soc_top #(
         end
     end
 
-    logic dig_clk_en, dig_clk;
-    assign dig_clk_en    = !(sar_quiet_eval_en && phys_eval_quiet);
     assign cim_dma_stall = cim_busy && (dma_wr_addr[12] || (dma_wr_addr[10:8] == cim_active_bank));
-
-    cim_icg_cell u_quiet_icg (
-        .clk  (clk),
-        .en   (dig_clk_en),
-        .gclk (dig_clk)
-    );
 
     // =========================================================================
     // OpenRAM IMEM (2 x 2KB sky130_sram_2kbyte_1rw1r_32x512_8 = 4KB / 1024w)
@@ -130,34 +108,34 @@ module cim_soc_top #(
     logic        imem_bank_d1;
 
     sky130_sram_2kbyte_1rw1r_32x512_8 #(.VERBOSE(0)) u_imem_b0 (
-        .clk0   (dig_clk),
+        .clk0   (clk),
         .csb0   (1'b1),
         .web0   (1'b1),
         .wmask0 (4'h0),
         .addr0  (9'd0),
         .din0   (32'd0),
         .dout0  (imem_b0_dout0_nc),
-        .clk1   (dig_clk),
+        .clk1   (clk),
         .csb1   (imem_addr[11]),
         .addr1  (imem_addr[10:2]),
         .dout1  (imem_b0_dout1)
     );
 
     sky130_sram_2kbyte_1rw1r_32x512_8 #(.VERBOSE(0)) u_imem_b1 (
-        .clk0   (dig_clk),
+        .clk0   (clk),
         .csb0   (1'b1),
         .web0   (1'b1),
         .wmask0 (4'h0),
         .addr0  (9'd0),
         .din0   (32'd0),
         .dout0  (imem_b1_dout0_nc),
-        .clk1   (dig_clk),
+        .clk1   (clk),
         .csb1   (~imem_addr[11]),
         .addr1  (imem_addr[10:2]),
         .dout1  (imem_b1_dout1)
     );
 
-    always_ff @(posedge dig_clk or negedge rst_sync_n) begin
+    always_ff @(posedge clk or negedge rst_sync_n) begin
         if (!rst_sync_n) imem_bank_d1 <= 1'b0;
         else             imem_bank_d1 <= imem_addr[11];
     end
@@ -216,7 +194,7 @@ module cim_soc_top #(
     assign cim_res_req = win_req && !win_imc;
     assign imc_res_req = win_req &&  win_imc;
     cim_result_window u_cim_window (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .sfu_re(sfu_rd_a_re), .sfu_addr(sfu_rd_a_addr), .sfu_hit(sfua_rd_cim), .sfu_gnt(cim_sfu_rg),
         .dma_re(dma_rd_re), .dma_addr(dma_rd_addr), .dma_hit(dma_rd_cim), .dma_gnt(cim_dma_rg),
         .res_req(win_req), .res_imc(win_imc), .res_col(cim_res_col), .res_gnt(win_imc ? imc_res_gnt : cim_res_gnt), .res_data(win_imc ? imc_res_data : cim_res_data),
@@ -258,7 +236,7 @@ module cim_soc_top #(
     logic        d0_dma_wg, d0_sfu_wg, d0_dma_rg, d0_dma_p0, d0_sfua_rg, d0_sfua_p0, d0_sfub_rg, d0_sfub_p0;
 
     sram_bank_arb_1rw1r #(.AW(9)) u_arb_dmem_b0 (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_d0), .cpu_wr_addr(cpu_addr[10:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_d0), .dma_wr_addr(dma_wr_addr[10:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(d0_dma_wg),
         .sfu_wr_req(sfu_wr_d0), .sfu_wr_addr(sfu_wr_addr[10:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(d0_sfu_wg),
@@ -271,8 +249,8 @@ module cim_soc_top #(
         .dout0(d0_dout0), .dout1(d0_dout1)
     );
     sky130_sram_2kbyte_1rw1r_32x512_8 #(.VERBOSE(0)) u_dmem_b0 (
-        .clk0(dig_clk), .csb0(d0_csb0), .web0(d0_web0), .wmask0(d0_wmask0), .addr0(d0_addr0), .din0(d0_din0), .dout0(d0_raw0),
-        .clk1(dig_clk), .csb1(d0_csb1), .addr1(d0_addr1), .dout1(d0_raw1)
+        .clk0(clk), .csb0(d0_csb0), .web0(d0_web0), .wmask0(d0_wmask0), .addr0(d0_addr0), .din0(d0_din0), .dout0(d0_raw0),
+        .clk1(clk), .csb1(d0_csb1), .addr1(d0_addr1), .dout1(d0_raw1)
     );
 
     logic        d1_csb0, d1_web0, d1_csb1;
@@ -282,7 +260,7 @@ module cim_soc_top #(
     logic        d1_dma_wg, d1_sfu_wg, d1_dma_rg, d1_dma_p0, d1_sfua_rg, d1_sfua_p0, d1_sfub_rg, d1_sfub_p0;
 
     sram_bank_arb_1rw1r #(.AW(9)) u_arb_dmem_b1 (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_d1), .cpu_wr_addr(cpu_addr[10:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_d1), .dma_wr_addr(dma_wr_addr[10:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(d1_dma_wg),
         .sfu_wr_req(sfu_wr_d1), .sfu_wr_addr(sfu_wr_addr[10:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(d1_sfu_wg),
@@ -295,8 +273,8 @@ module cim_soc_top #(
         .dout0(d1_dout0), .dout1(d1_dout1)
     );
     sky130_sram_2kbyte_1rw1r_32x512_8 #(.VERBOSE(0)) u_dmem_b1 (
-        .clk0(dig_clk), .csb0(d1_csb0), .web0(d1_web0), .wmask0(d1_wmask0), .addr0(d1_addr0), .din0(d1_din0), .dout0(d1_raw0),
-        .clk1(dig_clk), .csb1(d1_csb1), .addr1(d1_addr1), .dout1(d1_raw1)
+        .clk0(clk), .csb0(d1_csb0), .web0(d1_web0), .wmask0(d1_wmask0), .addr0(d1_addr0), .din0(d1_din0), .dout0(d1_raw0),
+        .clk1(clk), .csb1(d1_csb1), .addr1(d1_addr1), .dout1(d1_raw1)
     );
 
     // =========================================================================
@@ -309,7 +287,7 @@ module cim_soc_top #(
     logic        sp0_dma_wg, sp0_sfu_wg, sp0_dma_rg, sp0_dma_p0, sp0_sfua_rg, sp0_sfua_p0, sp0_sfub_rg, sp0_sfub_p0;
 
     sram_bank_arb_1rw1r #(.AW(8), .BYTE_WR(1'b1)) u_arb_spad0 (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_sp0), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_sp0), .dma_wr_addr(dma_sp_addr), .dma_wr_data(dma_sp_wdata), .dma_wr_mask(dma_sp_wmask), .dma_wr_gnt(sp0_dma_wg),
         .sfu_wr_req(sfu_wr_sp0), .sfu_wr_addr(sfu_sp_addr), .sfu_wr_data(sfu_sp_wdata), .sfu_wr_mask(sfu_sp_wmask), .sfu_wr_gnt(sp0_sfu_wg),
@@ -322,8 +300,8 @@ module cim_soc_top #(
         .dout0(sp0_dout0), .dout1(sp0_dout1)
     );
     sky130_sram_1kbyte_1rw1r_32x256_8 #(.VERBOSE(0)) u_spad0 (
-        .clk0(dig_clk), .csb0(sp0_csb0), .web0(sp0_web0), .wmask0(sp0_wmask0), .addr0(sp0_addr0), .din0(sp0_din0), .dout0(sp0_raw0),
-        .clk1(dig_clk), .csb1(sp0_csb1), .addr1(sp0_addr1), .dout1(sp0_raw1)
+        .clk0(clk), .csb0(sp0_csb0), .web0(sp0_web0), .wmask0(sp0_wmask0), .addr0(sp0_addr0), .din0(sp0_din0), .dout0(sp0_raw0),
+        .clk1(clk), .csb1(sp0_csb1), .addr1(sp0_addr1), .dout1(sp0_raw1)
     );
 
     logic        sp1_csb0, sp1_web0, sp1_csb1;
@@ -333,7 +311,7 @@ module cim_soc_top #(
     logic        sp1_dma_wg, sp1_sfu_wg, sp1_dma_rg, sp1_dma_p0, sp1_sfua_rg, sp1_sfua_p0, sp1_sfub_rg, sp1_sfub_p0;
 
     sram_bank_arb_1rw1r #(.AW(8), .BYTE_WR(1'b1)) u_arb_spad1 (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_sp1), .cpu_wr_addr(cpu_addr[9:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_sp1), .dma_wr_addr(dma_sp_addr), .dma_wr_data(dma_sp_wdata), .dma_wr_mask(dma_sp_wmask), .dma_wr_gnt(sp1_dma_wg),
         .sfu_wr_req(sfu_wr_sp1), .sfu_wr_addr(sfu_sp_addr), .sfu_wr_data(sfu_sp_wdata), .sfu_wr_mask(sfu_sp_wmask), .sfu_wr_gnt(sp1_sfu_wg),
@@ -346,8 +324,8 @@ module cim_soc_top #(
         .dout0(sp1_dout0), .dout1(sp1_dout1)
     );
     sky130_sram_1kbyte_1rw1r_32x256_8 #(.VERBOSE(0)) u_spad1 (
-        .clk0(dig_clk), .csb0(sp1_csb0), .web0(sp1_web0), .wmask0(sp1_wmask0), .addr0(sp1_addr0), .din0(sp1_din0), .dout0(sp1_raw0),
-        .clk1(dig_clk), .csb1(sp1_csb1), .addr1(sp1_addr1), .dout1(sp1_raw1)
+        .clk0(clk), .csb0(sp1_csb0), .web0(sp1_web0), .wmask0(sp1_wmask0), .addr0(sp1_addr0), .din0(sp1_din0), .dout0(sp1_raw0),
+        .clk1(clk), .csb1(sp1_csb1), .addr1(sp1_addr1), .dout1(sp1_raw1)
     );
 
     // =========================================================================
@@ -361,7 +339,7 @@ module cim_soc_top #(
     logic        ext_dma_wg, ext_sfu_wg, ext_dma_rg, ext_dma_p0, ext_sfua_rg, ext_sfua_p0, ext_sfub_rg, ext_sfub_p0;
 
     sram_bank_arb_1rw1r #(.AW(12)) u_arb_ext (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .cpu_wr_req(cpu_wr_ext), .cpu_wr_addr(cpu_addr[13:2]), .cpu_wr_data(cpu_wdata), .cpu_wr_mask(cpu_wmask),
         .dma_wr_req(dma_wr_ext), .dma_wr_addr(dma_wr_addr[13:2]), .dma_wr_data(dma_wr_data), .dma_wr_gnt(ext_dma_wg),
         .sfu_wr_req(sfu_wr_ext), .sfu_wr_addr(sfu_wr_addr[13:2]), .sfu_wr_data(sfu_wr_data), .sfu_wr_gnt(ext_sfu_wg),
@@ -374,7 +352,7 @@ module cim_soc_top #(
         .dout0(ext_dout0), .dout1(ext_dout1)
     );
 
-    always_ff @(posedge dig_clk) begin
+    always_ff @(posedge clk) begin
         if (!ext_csb0 && !ext_web0) begin
             if (ext_wmask0[0]) ext_mem[ext_addr0][7:0] <= ext_din0[7:0];
             if (ext_wmask0[1]) ext_mem[ext_addr0][15:8] <= ext_din0[15:8];
@@ -383,7 +361,7 @@ module cim_soc_top #(
         end
     end
 
-    always_ff @(posedge dig_clk or negedge rst_sync_n) begin
+    always_ff @(posedge clk or negedge rst_sync_n) begin
         if (!rst_sync_n) begin
             ext_raw0 <= 32'd0;
             ext_raw1 <= 32'd0;
@@ -427,19 +405,13 @@ module cim_soc_top #(
     assign sfu_rd_gnt = (d0_sfua_rg && d1_sfua_rg && ext_sfua_rg && sp0_sfua_rg && sp1_sfua_rg && cim_sfu_rg) &&
                         (d0_sfub_rg && d1_sfub_rg && ext_sfub_rg && sp0_sfub_rg && sp1_sfub_rg);
 
-    // Physical 4x cim_bank_16x4 MMIO status (base 0x4000_0300)
-    logic        phys_mmio_we;
     logic        tim_mmio_we, timer_irq;
     logic [31:0] tim_mmio_rdata;
-    logic [15:0] phys_timeout_sticky;
-    logic        phys_cim_busy;
 
     logic [31:0] cpu_mmio_rdata_comb, cpu_mmio_rdata_d1;
     always @* begin
         if (cpu_addr[11:8] == 4'h0)      cpu_mmio_rdata_comb = dma_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h1) cpu_mmio_rdata_comb = sfu_mmio_rdata;
-        else if (cpu_addr[11:8] == 4'h2) cpu_mmio_rdata_comb = sar_mmio_rdata;
-        else if (cpu_addr[11:8] == 4'h3) cpu_mmio_rdata_comb = {14'd0, USE_PHYS_CIM_BANK, phys_cim_busy, phys_timeout_sticky};
         else if (cpu_addr[11:8] == 4'h4) cpu_mmio_rdata_comb = tim_mmio_rdata;
         else if (cpu_addr[11:8] == 4'h5) cpu_mmio_rdata_comb = imc_mmio_rdata;
         else                             cpu_mmio_rdata_comb = 32'd0;
@@ -453,7 +425,7 @@ module cim_soc_top #(
     logic [2:0] sfub_rd_sel_d1;
     logic       sfub_rd_p0_d1;
 
-    always_ff @(posedge dig_clk or negedge rst_sync_n) begin
+    always_ff @(posedge clk or negedge rst_sync_n) begin
         if (!rst_sync_n) begin
             cpu_rd_sel_d1     <= SEL_NONE;
             cpu_mmio_rdata_d1 <= 32'd0;
@@ -587,13 +559,11 @@ module cim_soc_top #(
 
     assign dma_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400000);
     assign sfu_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400001);
-    assign sar_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400002) && dig_clk_en;
-    assign phys_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400003) && dig_clk_en;
     assign tim_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400004);
     assign imc_mmio_we  = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400005);
 
     cpu_timer u_timer (
-        .clk(dig_clk), .rst_n(rst_sync_n),
+        .clk(clk), .rst_n(rst_sync_n),
         .mmio_we(tim_mmio_we), .mmio_addr(cpu_addr[3:0]), .mmio_wdata(cpu_wdata), .mmio_rdata(tim_mmio_rdata),
         .irq(timer_irq_raw)
     );
@@ -602,7 +572,7 @@ module cim_soc_top #(
     // Submodule Instantiations (Ports match hardened final/nl/*.nl.v macros)
     // =========================================================================
     cim_risc_core u_core (
-        .clk              (dig_clk),
+        .clk              (clk),
         .rst_n            (rst_sync_n),
         .imem_addr        (imem_addr),
         .imem_rdata       (imem_rdata),
@@ -631,7 +601,7 @@ module cim_soc_top #(
         .halted           (halted)
     );
 
-    cim_sram_array #(.USE_PHYS_CIM_BANK(USE_PHYS_CIM_BANK)) u_cim_array (
+    cim_sram_array u_cim_array (
         .clk              (clk),
         .rst_n            (rst_sync_n),
         .cmd_valid        (cim_cmd_valid),
@@ -651,20 +621,7 @@ module cim_soc_top #(
         .dma_cmd_grp      (cim_dma_grp),
         .dma_cmd_wdata    (cim_dma_wdata),
         .dma_cmd_gnt      (cim_dma_gnt_raw),
-        .sar_enable       (sar_enable),
-        .bitsliced_1b     (sar_bitsliced_1b),
-        .wfs_enable       (sar_wfs_enable),
-        .sar_all_eoc      (sar_all_eoc),
-        .sar_cal_flat     (sar_cal_flat),
-        .sar_start        (sar_start),
-        .bl_charge_flat   (bl_charge_flat),
-        .phys_timeout_clr     (phys_mmio_we),
-        .phys_timeout_clr_mask(cpu_wdata[15:0]),
-        .quiet_eval_en    (sar_quiet_eval_en),
-        .phys_timeout_sticky  (phys_timeout_sticky),
-        .phys_cim_busy        (phys_cim_busy),
         .cim_active_bank  (cim_active_bank),
-        .phys_eval_quiet  (phys_eval_quiet),
         .cim_busy         (cim_busy_raw),
         .cim_done         (cim_done_raw),
         .rd_data          (cim_rd_data_raw),
@@ -684,7 +641,7 @@ module cim_soc_top #(
     logic [6:0]   imc_wa;
     logic [1:0]   imc_wsel;
     cim_bit_ctrl u_imc_ctrl (
-        .clk        (dig_clk),
+        .clk        (clk),
         .rst_n      (rst_sync_n),
         .mmio_we    (imc_mmio_we),
         .mmio_addr  (cpu_addr[7:0]),
@@ -708,7 +665,7 @@ module cim_soc_top #(
     );
 
     tpu_dma_2d u_dma (
-        .clk              (dig_clk),
+        .clk              (clk),
         .rst_n            (rst_sync_n),
         .mmio_we          (dma_mmio_we),
         .mmio_addr        (cpu_addr[5:0]),
@@ -735,7 +692,7 @@ module cim_soc_top #(
     );
 
     tpu_sfu u_sfu (
-        .clk              (dig_clk),
+        .clk              (clk),
         .rst_n            (rst_sync_n),
         .mmio_we          (sfu_mmio_we),
         .mmio_addr        (cpu_addr[5:0]),
@@ -754,24 +711,6 @@ module cim_soc_top #(
         .wr_addr          (sfu_wr_addr),
         .wr_data          (sfu_wr_data),
         .wr_gnt           (sfu_wr_gnt)
-    );
-
-    sar_adc10_col_bank u_sar_bank (
-        .clk              (clk),
-        .rst_n            (rst_sync_n),
-        .sar_start        (sar_start),
-        .bl_charge_flat   (bl_charge_flat),
-        .sar_enable       (sar_enable),
-        .bitsliced_1b     (sar_bitsliced_1b),
-        .wfs_enable       (sar_wfs_enable),
-        .quiet_eval_en    (sar_quiet_eval_en),
-        .sar_eoc          (sar_eoc),
-        .sar_all_eoc      (sar_all_eoc),
-        .sar_cal_flat     (sar_cal_flat),
-        .mmio_we          (sar_mmio_we),
-        .mmio_addr        (cpu_addr[7:0]),
-        .mmio_wdata       (cpu_wdata),
-        .mmio_rdata       (sar_mmio_rdata)
     );
 
 endmodule : cim_soc_top

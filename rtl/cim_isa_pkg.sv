@@ -32,7 +32,6 @@ package cim_isa_pkg;
     localparam logic [31:0] BASE_CIM_RES  = 32'h3000_2000; // results of the last product, read only (SFU port A, DMA)
     localparam logic [31:0] BASE_MMIO_DMA = 32'h4000_0000;
     localparam logic [31:0] BASE_MMIO_SFU = 32'h4000_0100;
-    localparam logic [31:0] BASE_MMIO_SAR = 32'h4000_0200;
 
     // -------------------------------------------------------------------------
     // Major Opcodes (instr[6:0])
@@ -117,12 +116,5 @@ package cim_isa_pkg;
     localparam logic [11:0] CSR_MCYCLEH    = 12'hB80;
     localparam logic [11:0] CSR_MINSTRET   = 12'hB02;
     localparam logic [11:0] CSR_MINSTRETH  = 12'hB82;
-
-    // -------------------------------------------------------------------------
-    // ADC Quantization Modes in cim_cfg[7:6]
-    // -------------------------------------------------------------------------
-    localparam logic [1:0] ADC_EXACT  = 2'b00;
-    localparam logic [1:0] ADC_SAR10  = 2'b01;
-    localparam logic [1:0] ADC_SAR8   = 2'b10;
 
 endpackage : cim_isa_pkg

@@ -77,7 +77,7 @@ MACRO_RUNS := ../../cim_risc_core/runs/sky130_core_v9_byte_enable ../../tpu_dma_
 MACROS     := $(foreach r,$(MACRO_RUNS),$(foreach m,$(word 3,$(subst /, ,$(r))),\
               $(r)/final/lef/$(m).lef $(r)/final/gds/$(m).gds $(r)/final/nl/$(m).nl.v))
 
-$(DONE)/synth: 00_synth.sh cim_soc_top_pnr.sv cim_sar_mmio_ctrl.sv $(wildcard ../../../rtl/*.sv) $(MACROS)
+$(DONE)/synth: 00_synth.sh cim_soc_top_pnr.sv $(wildcard ../../../rtl/*.sv) $(MACROS)
 	$(call run,bash 00_synth.sh,00_synth.console.log,PASSED,2)
 
 $(DONE)/floorplan: $(DONE)/synth 01_floorplan_pdn.tcl

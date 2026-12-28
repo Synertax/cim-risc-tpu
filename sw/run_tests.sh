@@ -17,7 +17,7 @@ bash sw/build.sh test_cim sw/tests/test_cim.c
 bash sw/build.sh nn_demo sw/tests/nn_demo.c sim/sw/nn_data.S
 bash sw/build.sh test_imc sw/tests/test_imc.c
 bash sw/build.sh nn_imc sw/tests/nn_imc.c sim/sw/nn_data.S
-CHIP="physical/full_chip/pnr/cim_sar_mmio_ctrl.sv physical/full_chip/pnr/cim_soc_top_pnr.sv"
+CHIP="physical/full_chip/pnr/cim_soc_top_pnr.sv"
 [ -d physical ] || CHIP="${CHIP//physical\/full_chip\/pnr/layout\/cim_soc_top\/pnr_v2}"     # layout of the working copy
 for p in test_arith test_cim nn_demo test_imc nn_imc; do
     iverilog -g2012 -Ptb_sw.IMEM="\"sim/sw/${p}_imem.hex\"" -Ptb_sw.EXT="\"sim/sw/${p}_ext.hex\"" -o sim/sw/$p.vvp -f rtl_files.f tb/tb_sw.sv

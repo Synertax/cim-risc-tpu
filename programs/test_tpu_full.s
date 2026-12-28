@@ -5,23 +5,19 @@
 //      into Ping-Pong SPAD0, then streams SPAD0 -> CIM weights & X1 -> CIM act.
 //   2. Background 2D DMA prefetches Tile 2 weights W2 into SPAD1 while
 //      CIM.MAC runs Tile 1 concurrently (verifies DMA+CIM overlap).
-//   3. Tests 16-column SAR_ADC10 bank with mismatch injection (uncalibrated),
-//      then programs per-column SAR_CAL_OFF & SAR_CAL_GAIN and re-runs (calibrated).
-//   4. Runs Vector SFU: GELU, SiLU, RES_ADD, 3-pass Softmax, 3-pass LayerNorm
+//   3. Runs Vector SFU: GELU, SiLU, RES_ADD, 3-pass Softmax, 3-pass LayerNorm
 //      over the 16-column vector, then DMAs final LayerNorm output back to EXT_MEM.
 // =============================================================================
 
     // Register map:
     //   s0 = 0x40000000 (DMA MMIO base)
     //   s1 = 0x40000100 (SFU MMIO base)
-    //   s2 = 0x40000200 (SAR MMIO base)
     //   s3 = 0x10000000 (EXT_MEM base)
     //   s4 = 0x20000000 (SPAD0 base)
     //   s5 = 0x20001000 (SPAD1 base)
 
     li   s0, 0x40000000
     li   s1, 0x40000100
-    li   s2, 0x40000200
     li   s3, 0x10000000
     li   s4, 0x20000000
     li   s5, 0x20001000
@@ -80,7 +76,7 @@ wait_dma3:
     bne  t1, x0, wait_dma3
 
 // -----------------------------------------------------------------------------
-// 2. Concurrent CIM.MAC (Tile 1, exact mode) + Background 2D DMA Prefetch W2 -> SPAD1
+// 2. Concurrent CIM.MAC (Tile 1) + Background 2D DMA Prefetch W2 -> SPAD1
 // -----------------------------------------------------------------------------
     cim.cfg x0, x0, 0
     li   t0, 0x10000010      // Tile 2 W2 offset in 32x32 matrix
@@ -103,7 +99,7 @@ wait_dma4:
     bne  t1, x0, wait_dma4
     cim.sync
 
-    // Store Tile 1 exact CIM outputs to DMEM[0..15] and scaled Q8.8 to SPAD0+0x300
+    // Store Tile 1 outputs to DMEM[0..15] and scaled Q8.8 to SPAD0+0x300
     addi t2, x0, 0
     addi t3, x0, 16
     addi t4, x0, 0           // DMEM byte ptr
@@ -119,134 +115,7 @@ rd_t1_loop:
     bne    t2, t3, rd_t1_loop
 
 // -----------------------------------------------------------------------------
-// 3. 16-Column SAR_ADC10 Mixed-Signal Bank: Uncalibrated vs. Calibrated
-// -----------------------------------------------------------------------------
-    // Phase 3a: Uncalibrated SAR_ADC10 with mismatch injection
-    // SAR_CTRL = (4 << 4) | 0b101 = 0x45 (conv=4, mismatch=1, cal=0, sar_en=1)
-    addi t0, x0, 0x45
-    sw   t0, 0(s2)
-    cim.mac 0
-    cim.sync
-
-    addi t2, x0, 0
-    addi t3, x0, 16
-    addi t4, x0, 64          // DMEM[16..31]
-rd_uncal_loop:
-    cim.rd t0, t2, 0
-    sw     t0, 0(t4)
-    addi   t4, t4, 4
-    addi   t2, t2, 1
-    bne    t2, t3, rd_uncal_loop
-
-    // Phase 3b: Program per-column SAR calibration trims:
-    //   col%2==0 -> off=+6, col%2==1 -> off=-6
-    //   col%4==0 -> gain=244, 1->268, 2->248, 3->264
-    addi t2, x0, 0
-    addi t3, x0, 16
-cal_prog_loop:
-    slli t4, t2, 2
-    add  t5, s2, t4
-    andi t0, t2, 1
-    beq  t0, x0, off_pos
-    addi t1, x0, -6
-    j    off_done
-off_pos:
-    addi t1, x0, 6
-off_done:
-    sw   t1, 0x40(t5)        // SAR_CAL_OFF[c]
-
-    andi t0, t2, 3
-    addi t1, x0, 244
-    beq  t0, x0, gain_done
-    addi t6, x0, 1
-    addi t1, x0, 268
-    beq  t0, t6, gain_done
-    addi t6, x0, 2
-    addi t1, x0, 248
-    beq  t0, t6, gain_done
-    addi t1, x0, 264
-gain_done:
-    sw   t1, 0x80(t5)        // SAR_CAL_GAIN[c]
-    addi t2, t2, 1
-    bne  t2, t3, cal_prog_loop
-
-    // Enable calibration: SAR_CTRL = 0x47 (conv=4, mismatch=1, cal=1, sar_en=1)
-    addi t0, x0, 0x47
-    sw   t0, 0(s2)
-    cim.mac 0
-    cim.sync
-
-    addi t2, x0, 0
-    addi t3, x0, 16
-    addi t4, x0, 128         // DMEM[32..47]
-rd_cal_loop:
-    cim.rd t0, t2, 0
-    sw     t0, 0(t4)
-    addi   t4, t4, 4
-    addi   t2, t2, 1
-    bne    t2, t3, rd_cal_loop
-
-    // Disable SAR bank cleanly
-    sw   x0, 0(s2)
-
-// -----------------------------------------------------------------------------
-// 3c. Beginner-Recommended 6-bit SAR + Uniform 1-bit SRAM+1C Mode (0-LSB Lossless!)
-//     SAR_CTRL = 0x0629 -> adc_bits=6, conv=2, bitsliced_1b=1, mism=0, cal=0, en=1
-// -----------------------------------------------------------------------------
-    li   t0, 0x00000629
-    sw   t0, 0(s2)
-    cim.mac 0
-    cim.sync
-
-    addi t2, x0, 0
-    addi t3, x0, 16
-    addi t4, x0, 256         // DMEM[64..79]
-rd_sar6_exact_loop:
-    cim.rd t0, t2, 0
-    sw     t0, 0(t4)
-    addi   t4, t4, 4
-    addi   t2, t2, 1
-    bne    t2, t3, rd_sar6_exact_loop
-
-    // Also verify 6-bit SAR calibration under +/-2 LSB mismatch injection:
-    //   Reprogram SAR_CAL_OFF[c] = +2 (even) / -2 (odd); keep gain trims
-    addi t2, x0, 0
-    addi t3, x0, 16
-cal6_prog_loop:
-    slli t4, t2, 2
-    add  t5, s2, t4
-    andi t0, t2, 1
-    beq  t0, x0, off6_pos
-    addi t1, x0, -2
-    j    off6_done
-off6_pos:
-    addi t1, x0, 2
-off6_done:
-    sw   t1, 0x40(t5)
-    addi t2, t2, 1
-    bne  t2, t3, cal6_prog_loop
-
-    // SAR_CTRL = 0x062F -> adc_bits=6, conv=2, bitsliced_1b=1, mism=1, cal=1, en=1
-    li   t0, 0x0000062F
-    sw   t0, 0(s2)
-    cim.mac 0
-    cim.sync
-
-    addi t2, x0, 0
-    addi t3, x0, 16
-    addi t4, x0, 320         // DMEM[80..95]
-rd_sar6_cal_loop:
-    cim.rd t0, t2, 0
-    sw     t0, 0(t4)
-    addi   t4, t4, 4
-    addi   t2, t2, 1
-    bne    t2, t3, rd_sar6_cal_loop
-
-    // Disable SAR bank before SFU tests
-    sw   x0, 0(s2)
-
-// -----------------------------------------------------------------------------
-// 4. Vector SFU: GELU, SiLU, RES_ADD, Softmax, LayerNorm + DMA Back to EXT_MEM
+// 3. Vector SFU: GELU, SiLU, RES_ADD, Softmax, LayerNorm + DMA Back to EXT_MEM
 // -----------------------------------------------------------------------------
     // Copy bias/residual B[0..15] from EXT_MEM+0x440 to SPAD0+0x340 via DMA
     li   t0, 0x10000440

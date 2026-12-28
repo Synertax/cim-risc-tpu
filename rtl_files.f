@@ -6,10 +6,6 @@ rtl/hw_result_path.sv
 rtl/word_fifo.sv
 rtl/cim_icg_cell.sv
 rtl/cim_col_slice.sv
-rtl/cim_analog_16x16_wrap.sv
-analog/macro/cim_bank_16x4/verilog/cim_bank_16x4.v
-analog/macro/cim_col_adc/verilog/cim_col_adc.v
-rtl/sar_adc10_col_bank.sv
 analog/macro/cim_bit_macro/verilog/cim_bit_macro.v
 rtl/cim_bit_ctrl.sv
 rtl/cim_sram_array.sv

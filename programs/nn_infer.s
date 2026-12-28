@@ -1,13 +1,11 @@
 // =============================================================================
 // Program: nn_infer.s
 // Runs a trained 2-layer MLP (16 -> 16 GELU -> 16) over 16 test samples with
-// PRELOADED weight-stationary execution on the 16x16 CIM SRAM array across
-// 4 hardware precision modes:
-//   Mode 0: Exact INT8 CIM                    -> logits @ 0x1000_1800, cycles @ DMEM[0..1]
-//   Mode 1: 6-bit SAR 1b-SRAM Cal             -> logits @ 0x1000_2000, cycles @ DMEM[2..3]
-//   Mode 2: 10-bit SAR Lumped Cal             -> logits @ 0x1000_2400, cycles @ DMEM[4..5]
-//   Mode 3: 5-bit WFS pMOS SAR + Zero-Skip    -> logits @ 0x1000_2800, cycles @ DMEM[6..7]
-//           + 8-Bank Resident W1(B0)/W2(B1)
+// PRELOADED weights on the exact digital 16x16 array, twice:
+//   Pass 0: one weight bank, loaded again for layer 2
+//                                             -> logits @ 0x1000_1800, cycles @ DMEM[0..1]
+//   Pass 1: both layers resident in banks 0 and 1, zero-skip on
+//                                             -> logits @ 0x1000_2000, cycles @ DMEM[2..3]
 //
 // The CPU never touches a single result. The vector unit reads them from the result window (0x3000_2000) and adds the
 // bias. GELU writes the hidden activations as int8 through the packed view of SPAD1 (0x21ss_1000). Products, transfers
@@ -16,17 +14,15 @@
 
     li   s0, 0x40000000      // DMA MMIO
     li   s1, 0x40000100      // SFU MMIO
-    li   s2, 0x40000200      // SAR MMIO
 
-    // Mode 0: Exact CIM (SAR disabled, zero-skip off, single bank 0)
-    addi a0, x0, 0
+    // Pass 0: zero-skip off, single bank 0
     li   a1, 0x10001800
     addi a2, x0, 0
     addi a4, x0, 0           // cim_cfg = 0
     addi a5, x0, 0           // multi_bank = 0
     jal  ra, run_mlp_mode
 
-    // Also run SFU_SOFTMAX on Mode 0 Sample 0 first 8 class logits (0x1000_1800 -> 0x1000_1C00)
+    // Also run SFU_SOFTMAX on pass 0 sample 0 first 8 class logits (0x1000_1800 -> 0x1000_1C00)
     li   t0, 0x10001800
     sw   t0, 0(s1)
     li   t0, 0x10001C00
@@ -40,80 +36,20 @@ wait_sm0:
     andi t1, t1, 1
     bne  t1, x0, wait_sm0
 
-    // Mode 1: Beginner 6-bit SAR + Uniform 1-bit SRAM+1C (calibrated)
-    // Program OFF = +2/-2, GAIN = 244, 268, 248, 264
-    addi a3, x0, 2
-    jal  ra, prog_sar_cal
-    li   a0, 0x0000062F      // adc_bits=6, conv=2, bitsliced_1b=1, mism=1, cal=1, en=1
+    // Pass 1: W1 in bank 0 and W2 in bank 1, so nothing is loaded between the layers
     li   a1, 0x10002000
-    addi a2, x0, 8
-    addi a4, x0, 0
-    addi a5, x0, 0
+    addi a2, x0, 8           // DMEM[2..3]
+    addi a4, x0, 0x100       // cim_cfg[8] = 1 (zero-skip)
+    addi a5, x0, 1           // multi_bank = 1
     jal  ra, run_mlp_mode
 
-    // Mode 2: 10-bit Lumped SAR (calibrated)
-    // Program OFF = +6/-6, GAIN = 244, 268, 248, 264
-    addi a3, x0, 6
-    jal  ra, prog_sar_cal
-    addi a0, x0, 0x0047      // adc_bits=10, conv=4, bitsliced_1b=0, mism=1, cal=1, en=1
-    li   a1, 0x10002400
-    addi a2, x0, 16
-    addi a4, x0, 0
-    addi a5, x0, 0
-    jal  ra, run_mlp_mode
-
-    // Mode 3: 5-bit WFS pMOS-only SAR + Bit-Plane Zero-Skip + 8-Bank Resident W1(B0)/W2(B1)
-    // SAR_CTRL = 0x1519 (wfs=1, adc_bits=5, conv=1 [100 MS/s], bitsliced_1b=1, en=1)
-    li   a0, 0x00001519
-    li   a1, 0x10002800
-    addi a2, x0, 24          // DMEM[6..7]
-    addi a4, x0, 0x100       // cim_cfg[8] = 1 (bit-plane zero-skip enabled)
-    addi a5, x0, 1           // multi_bank = 1 (preload W1->Bank 0 & W2->Bank 1; zero L2 reload!)
-    jal  ra, run_mlp_mode
-
-    sw   x0, 0(s2)
     halt
 
 // -----------------------------------------------------------------------------
-// prog_sar_cal(a3 = abs_offset_trim): programs 16 col offset & gain trims
-// -----------------------------------------------------------------------------
-prog_sar_cal:
-    addi t2, x0, 0
-    addi t3, x0, 16
-    sub  t6, x0, a3          // -abs_offset_trim
-pcal_loop:
-    slli t4, t2, 2
-    add  t5, s2, t4
-    andi t0, t2, 1
-    beq  t0, x0, pcal_pos
-    sw   t6, 0x40(t5)
-    j    pcal_gain
-pcal_pos:
-    sw   a3, 0x40(t5)
-pcal_gain:
-    andi t0, t2, 3
-    addi t1, x0, 244
-    beq  t0, x0, pcal_gd
-    addi t4, x0, 1
-    addi t1, x0, 268
-    beq  t0, t4, pcal_gd
-    addi t4, x0, 2
-    addi t1, x0, 248
-    beq  t0, t4, pcal_gd
-    addi t1, x0, 264
-pcal_gd:
-    sw   t1, 0x80(t5)
-    addi t2, t2, 1
-    bne  t2, t3, pcal_loop
-    ret
-
-// -----------------------------------------------------------------------------
-// run_mlp_mode(a0 = SAR_CTRL, a1 = EXT_OUT_BASE, a2 = DMEM_CYC_OFF,
-//              a4 = CIM_CFG, a5 = MULTI_BANK_EN)
+// run_mlp_mode(a1 = EXT_OUT_BASE, a2 = DMEM_CYC_OFF, a4 = CIM_CFG, a5 = MULTI_BANK_EN)
 // -----------------------------------------------------------------------------
 run_mlp_mode:
-    sw   a0, 0(s2)           // set SAR_CTRL
-    cim.cfg x0, a4, 0        // configure exact/zero-skip mode
+    cim.cfg x0, a4, 0        // zero-skip on or off
 
     // Preload W1 (0x1000_0000 -> CIM weights Bank 0 @ 0x3000_0000, 16 rows x 4 words)
     li   t0, 0x10000000

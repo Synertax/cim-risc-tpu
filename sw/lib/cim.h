@@ -18,7 +18,6 @@ typedef volatile struct { uint32_t a, b, dst, len, param, ctrl; int32_t stat0, s
 typedef volatile struct { uint32_t time, timeh, cmp, cmph; } timer_regs;
 #define DMA         ((dma_regs *)0x40000000)
 #define SFU         ((sfu_regs *)0x40000100)
-#define ADC_CTRL    (*(volatile uint32_t *)0x40000200)      // 0: exact digital products. 0x1519: analog, 5-bit ADC
 #define TIMER       ((timer_regs *)0x40000400)
 
 // ---------------------------------------------------------------- control registers and interrupts

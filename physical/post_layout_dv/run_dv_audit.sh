@@ -31,7 +31,7 @@ SFU_RUN="${SFU_RUN:-layout/tpu_sfu/runs/sky130_sfu_v10_openram}"
 
 PKG="rtl/cim_isa_pkg.sv"
 OPENRAM="rtl/sky130_sram_1kbyte_1rw1r_32x256_8.v rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v rtl/sram_bank_arb_1rw1r.sv rtl/hw_result_path.sv rtl/word_fifo.sv"
-BEHAV="$PKG $OPENRAM rtl/cim_icg_cell.sv rtl/cim_col_slice.sv rtl/cim_analog_16x16_wrap.sv ../../Analog/cim_array/bank/macro/verilog/cim_bank_16x4.v ../../Analog/cim_array/macro/verilog/cim_col_adc.v rtl/sar_adc10_col_bank.sv rtl/cim_sram_array.sv ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v rtl/cim_bit_ctrl.sv"
+BEHAV="$PKG $OPENRAM rtl/cim_icg_cell.sv rtl/cim_col_slice.sv rtl/cim_sram_array.sv ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v rtl/cim_bit_ctrl.sv"
 FULL_RTL="$BEHAV rtl/regfile.sv rtl/alu.sv rtl/hazard_unit.sv rtl/muldiv.sv rtl/cpu_timer.sv rtl/cim_risc_core.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv rtl/cim_soc_top.sv"
 NL_FINAL="$CORE_RUN/final/nl/cim_risc_core.nl.v $DMA_RUN/final/nl/tpu_dma_2d.nl.v $SFU_RUN/final/nl/tpu_sfu.nl.v"
 
@@ -292,7 +292,7 @@ if [ -f "$TMP/nn_rtl_ref.json" ] && [ -f sim/nn_rtl_out.json ]; then
 import json, sys
 ref = json.load(open(sys.argv[1]))
 gls = json.load(open(sys.argv[2]))
-for k in ("total_cycles", "wfs_sar_starts", "cycles", "exact_logits", "sar5_wfs_logits", "sar6_logits", "sar10_logits", "rtl_softmax_s0"):
+for k in ("total_cycles", "cycles", "exact_logits", "banks_logits", "rtl_softmax_s0"):
     assert ref[k] == gls[k], f"Mismatch in {k}: RTL={ref[k]} != GLS={gls[k]}"
 print(f"MATCH total_cycles={gls['total_cycles']}")
 PY

@@ -23,10 +23,6 @@ iverilog -g2012 -Wall -o /tmp/tpu_sfu_sv2v.vvp \
   rtl/word_fifo.sv \
   rtl/cim_icg_cell.sv \
   rtl/cim_col_slice.sv \
-  rtl/cim_analog_16x16_wrap.sv \
-  ../../Analog/cim_array/bank/macro/verilog/cim_bank_16x4.v \
-  ../../Analog/cim_array/macro/verilog/cim_col_adc.v \
-  rtl/sar_adc10_col_bank.sv \
   rtl/cim_sram_array.sv \
   ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v \
   rtl/cim_bit_ctrl.sv \

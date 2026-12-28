@@ -67,10 +67,9 @@ module tb_cim_soc_gls;
 
     function automatic int signed_gemv_col(
         input int tile,
-        input int col,
-        input int sar10
+        input int col
     );
-        int r, b, sum_col, bl, qbl, contrib;
+        int r, b, sum_col, bl, contrib;
         logic signed [7:0] wv;
         logic signed [7:0] xv;
         begin
@@ -89,9 +88,7 @@ module tb_cim_soc_gls;
                         bl = bl + int'(wv);
                     end
                 end
-                if (sar10) qbl = ($signed(bl) >>> 2) <<< 2;
-                else       qbl = bl;
-                contrib = qbl <<< b;
+                contrib = bl <<< b;
                 if (b == 7) sum_col = sum_col - contrib;
                 else        sum_col = sum_col + contrib;
             end
@@ -100,7 +97,7 @@ module tb_cim_soc_gls;
     endfunction
 
     integer c, err_cnt, g;
-    int exp_t1, exp_t2, exp_acc2, exp_sar10;
+    int exp_t1, exp_t2, exp_acc2, exp_bits76;
     int qval, r_relu;
     logic [31:0] got_w, exp_pack;
 
@@ -140,7 +137,7 @@ module tb_cim_soc_gls;
 
         // Test 2: Exact 16x16 GEMV (W1 * X1)
         for (c = 0; c < 16; c = c + 1) begin
-            exp_t1 = signed_gemv_col(1, c, 0);
+            exp_t1 = signed_gemv_col(1, c);
             got_w  = u_dut.u_dmem_b0.mem[4 + c];
             if ((^got_w === 1'bx) || ($signed(got_w) !== exp_t1)) begin
                 $display("FAIL T1 col %2d: expected %0d, got %0d (0x%08x)", c, exp_t1, $signed(got_w), got_w);
@@ -152,7 +149,7 @@ module tb_cim_soc_gls;
         for (g = 0; g < 4; g = g + 1) begin
             exp_pack = 32'd0;
             for (c = 0; c < 4; c = c + 1) begin
-                exp_t1 = signed_gemv_col(1, 4 * g + c, 0);
+                exp_t1 = signed_gemv_col(1, 4 * g + c);
                 qval   = $signed(exp_t1) >>> 5;
                 if (qval > 127) qval = 127;
                 if (qval < -128) qval = -128;
@@ -168,8 +165,8 @@ module tb_cim_soc_gls;
 
         // Test 4: 2-tile accumulation (W1*X1 + W2*X2)
         for (c = 0; c < 16; c = c + 1) begin
-            exp_t1   = signed_gemv_col(1, c, 0);
-            exp_t2   = signed_gemv_col(2, c, 0);
+            exp_t1   = signed_gemv_col(1, c);
+            exp_t2   = signed_gemv_col(2, c);
             exp_acc2 = exp_t1 + exp_t2;
             got_w    = u_dut.u_dmem_b0.mem[24 + c];
             if ((^got_w === 1'bx) || ($signed(got_w) !== exp_acc2)) begin
@@ -178,12 +175,12 @@ module tb_cim_soc_gls;
             end
         end
 
-        // Test 5: 10-bit SAR ADC quantization mode on W2*X2
+        // Test 5: cim_cfg bits [7:6] have no function, W2*X2 stays exact
         for (c = 0; c < 16; c = c + 1) begin
-            exp_sar10 = signed_gemv_col(2, c, 1);
+            exp_bits76 = signed_gemv_col(2, c);
             got_w     = u_dut.u_dmem_b0.mem[40 + c];
-            if ((^got_w === 1'bx) || ($signed(got_w) !== exp_sar10)) begin
-                $display("FAIL SAR10 col %2d: expected %0d, got %0d (0x%08x)", c, exp_sar10, $signed(got_w), got_w);
+            if ((^got_w === 1'bx) || ($signed(got_w) !== exp_bits76)) begin
+                $display("FAIL CFG[7:6] col %2d: expected %0d, got %0d (0x%08x)", c, exp_bits76, $signed(got_w), got_w);
                 err_cnt = err_cnt + 1;
             end
         end
@@ -198,7 +195,7 @@ module tb_cim_soc_gls;
             $display("=================================================================");
             $display("GLS_CIM_SOC PASSED! CLK=%0.2fns, Cycles=%0d, CIM-Busy=%0d",
                      clk_period, total_cycles, cim_busy_cycles);
-            $display("Sample col0: exact_T1=%0d, 2tile=%0d, sar10_T2=%0d",
+            $display("Sample col0: exact_T1=%0d, 2tile=%0d, T2 with cfg 0x40=%0d",
                      $signed(u_dut.u_dmem_b0.mem[4]), $signed(u_dut.u_dmem_b0.mem[24]), $signed(u_dut.u_dmem_b0.mem[40]));
             $display("=================================================================");
         end else begin

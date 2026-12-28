@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that layout/post_layout_dv/cim_soc_top_gls.sv stays strictly in sync
+"""Verify that physical/post_layout_dv/cim_soc_top_gls.sv stays strictly in sync
 with rtl/cim_soc_top.sv (differing only in the SDF_TIMING #3.2 delay wrappers)."""
 import difflib
 import re
@@ -8,7 +8,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 rtl_path = root / "rtl" / "cim_soc_top.sv"
-gls_path = root / "layout" / "post_layout_dv" / "cim_soc_top_gls.sv"
+gls_path = Path(__file__).resolve().parent / "cim_soc_top_gls.sv"
 
 def normalize(text: str) -> list[str]:
     # Strip line comments first so `ifdef inside comments is ignored

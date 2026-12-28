@@ -28,7 +28,6 @@ iverilog -g2012 -Wall -o /tmp/cim_soc_sv2v.vvp \
   rtl/word_fifo.sv \
   rtl/cim_icg_cell.sv \
   rtl/cim_col_slice.sv \
-  rtl/sar_adc10_col_bank.sv \
   rtl/cim_sram_array.sv \
   ../../Analog/cim_bit_macro/verilog/cim_bit_macro.v \
   rtl/cim_bit_ctrl.sv \
