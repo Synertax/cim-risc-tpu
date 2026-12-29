@@ -24,7 +24,7 @@ echo "=== EVAL NN VS GPU ==="
 python3 tools/eval_nn_vs_gpu.py | tail -n 12
 
 echo "=== YOSYS SYNTH ESTIMATES ==="
-sv2v rtl/cim_isa_pkg.sv rtl/word_fifo.sv rtl/tpu_dma_2d.sv > /tmp/dma_est.v
+sv2v -DSYNTHESIS rtl/cim_isa_pkg.sv rtl/word_fifo.sv rtl/tpu_dma_2d.sv > /tmp/dma_est.v
 sv2v rtl/cim_isa_pkg.sv rtl/word_fifo.sv rtl/tpu_sfu.sv > /tmp/sfu_est.v
 yosys -q -p "read_verilog /tmp/dma_est.v; synth -top tpu_dma_2d; stat" | tail -n 18
 yosys -q -p "read_verilog /tmp/sfu_est.v; synth -top tpu_sfu; stat" | tail -n 18

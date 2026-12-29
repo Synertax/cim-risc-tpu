@@ -42,5 +42,5 @@ SIM_OUT="$(vvp /tmp/cim_soc_sv2v.vvp)"
 echo "$SIM_OUT"
 rm -f /tmp/cim_soc_sv2v.vvp
 
-echo "$SIM_OUT" | grep -q "ALL TESTS PASSED! Cycles=2256, Instret=1982, CIM-Overlap=10 cycles"
+echo "$SIM_OUT" | grep -q "ALL TESTS PASSED! Cycles=2350, Instret=1982, CIM-Overlap=9 cycles"
 echo "SV2V EQUIVALENCE VERIFIED"

@@ -5,8 +5,9 @@
 //              macros) while adding an optional `ifdef SDF_TIMING 3.2 ns delay
 //              on behavioral/top-glue inputs feeding the hardened macros so 0-ns
 //              behavioral updates do not race CTS-delayed clocks. The longest
-//              input hold time of the CPU is 3.04 ns (ss -40 C). Icarus takes negative hold
-//              times of the flip-flops as zero, which adds up to 0.1 ns.
+//              input hold time of the CPU is 2.73 ns (v11, ss -40 C). Icarus takes negative hold
+//              times of the flip-flops as zero, which adds up to 0.1 ns. The grants
+//              need the delay too: they also depend on registers of this file.
 // =============================================================================
 module cim_soc_top #(
     parameter string INIT_HEX = "",
@@ -58,11 +59,11 @@ module cim_soc_top #(
     logic        dma_mmio_we;
     logic [31:0] dma_mmio_rdata;
     logic        dma_done;
-    logic        dma_rd_re, dma_rd_gnt;
+    logic        dma_rd_re, dma_rd_gnt, dma_rd_gnt_raw;
     logic [31:0] dma_rd_addr, dma_rd_data, dma_rd_data_raw;
     logic        dma_wr_we;
     logic [31:0] dma_wr_addr, dma_wr_data;
-    logic        dma_wr_gnt;
+    logic        dma_wr_gnt, dma_wr_gnt_raw;
     logic        cim_dma_valid;
     logic [2:0]  cim_dma_op;
     logic [3:0]  cim_dma_row;
@@ -74,12 +75,12 @@ module cim_soc_top #(
     logic        sfu_mmio_we;
     logic [31:0] sfu_mmio_rdata;
     logic        sfu_done;
-    logic        sfu_rd_a_re, sfu_rd_b_re, sfu_rd_gnt;
+    logic        sfu_rd_a_re, sfu_rd_b_re, sfu_rd_gnt, sfu_rd_gnt_raw;
     logic [31:0] sfu_rd_a_addr, sfu_rd_a_data, sfu_rd_a_data_raw;
     logic [31:0] sfu_rd_b_addr, sfu_rd_b_data, sfu_rd_b_data_raw;
     logic        sfu_wr_we;
     logic [31:0] sfu_wr_addr, sfu_wr_data;
-    logic        sfu_wr_gnt;
+    logic        sfu_wr_gnt, sfu_wr_gnt_raw;
 
     logic [2:0]  cim_active_bank;
     logic        cim_dma_stall;
@@ -397,14 +398,14 @@ module cim_soc_top #(
     // Combined Per-Master Arbitration Grants & Synchronous Read-Return Muxes
     // =========================================================================
     // In-memory block (cim_bit_ctrl): the DMA writes its weights and activations at 0x3100_0000
-    logic        dma_wr_imc, imc_wr_gnt, imc_mmio_we, imc_done;
+    logic        dma_wr_imc, imc_wr_gnt, imc_mmio_we, imc_done, imc_done_raw;
     logic [31:0] imc_mmio_rdata;
     assign dma_wr_imc = dma_wr_we && (dma_wr_addr[31:13] == 19'h18800);
 
-    assign dma_wr_gnt = d0_dma_wg && d1_dma_wg && ext_dma_wg && sp0_dma_wg && sp1_dma_wg && (!dma_wr_imc || imc_wr_gnt);
-    assign sfu_wr_gnt = d0_sfu_wg && d1_sfu_wg && ext_sfu_wg && sp0_sfu_wg && sp1_sfu_wg;
-    assign dma_rd_gnt = d0_dma_rg && d1_dma_rg && ext_dma_rg && sp0_dma_rg && sp1_dma_rg && cim_dma_rg;
-    assign sfu_rd_gnt = (d0_sfua_rg && d1_sfua_rg && ext_sfua_rg && sp0_sfua_rg && sp1_sfua_rg && cim_sfu_rg) &&
+    assign dma_wr_gnt_raw = d0_dma_wg && d1_dma_wg && ext_dma_wg && sp0_dma_wg && sp1_dma_wg && (!dma_wr_imc || imc_wr_gnt);
+    assign sfu_wr_gnt_raw = d0_sfu_wg && d1_sfu_wg && ext_sfu_wg && sp0_sfu_wg && sp1_sfu_wg;
+    assign dma_rd_gnt_raw = d0_dma_rg && d1_dma_rg && ext_dma_rg && sp0_dma_rg && sp1_dma_rg && cim_dma_rg;
+    assign sfu_rd_gnt_raw = (d0_sfua_rg && d1_sfua_rg && ext_sfua_rg && sp0_sfua_rg && sp1_sfua_rg && cim_sfu_rg) &&
                         (d0_sfub_rg && d1_sfub_rg && ext_sfub_rg && sp0_sfub_rg && sp1_sfub_rg);
 
     logic        tim_mmio_we, timer_irq;
@@ -556,6 +557,11 @@ module cim_soc_top #(
     assign #3.2 timer_irq     = timer_irq_raw;
     assign #3.2 dma_busy      = dma_busy_raw;
     assign #3.2 sfu_busy      = sfu_busy_raw;
+    assign #3.2 dma_rd_gnt    = dma_rd_gnt_raw;
+    assign #3.2 dma_wr_gnt    = dma_wr_gnt_raw;
+    assign #3.2 sfu_rd_gnt    = sfu_rd_gnt_raw;
+    assign #3.2 sfu_wr_gnt    = sfu_wr_gnt_raw;
+    assign #3.2 imc_done      = imc_done_raw;
 `else
     assign rst_sync_n    = rst_sync_n_raw;
     assign imem_rdata    = imem_rdata_raw;
@@ -570,6 +576,11 @@ module cim_soc_top #(
     assign timer_irq     = timer_irq_raw;
     assign dma_busy      = dma_busy_raw;
     assign sfu_busy      = sfu_busy_raw;
+    assign dma_rd_gnt    = dma_rd_gnt_raw;
+    assign dma_wr_gnt    = dma_wr_gnt_raw;
+    assign sfu_rd_gnt    = sfu_rd_gnt_raw;
+    assign sfu_wr_gnt    = sfu_wr_gnt_raw;
+    assign imc_done      = imc_done_raw;
 `endif
 
     assign dma_mmio_we = cpu_we && (cpu_wmask == 4'hF) && (cpu_addr[31:8] == 24'h400000);
@@ -662,7 +673,7 @@ module cim_soc_top #(
         .mmio_addr  (cpu_addr[7:0]),
         .mmio_wdata (cpu_wdata),
         .mmio_rdata (imc_mmio_rdata),
-        .done       (imc_done),
+        .done       (imc_done_raw),
         .wr_req     (dma_wr_imc),
         .wr_addr    (dma_wr_addr[12:0]),
         .wr_data    (dma_wr_data),

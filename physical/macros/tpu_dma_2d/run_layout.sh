@@ -12,7 +12,7 @@ LAYOUT_DIR="$PROJ_DIR/layout/tpu_dma_2d"
 cd "$PROJ_DIR"
 mkdir -p "$LAYOUT_DIR/src"
 
-sv2v rtl/cim_isa_pkg.sv rtl/word_fifo.sv rtl/tpu_dma_2d.sv > "$LAYOUT_DIR/src/tpu_dma_2d.v"
+sv2v -DSYNTHESIS rtl/cim_isa_pkg.sv rtl/word_fifo.sv rtl/tpu_dma_2d.sv > "$LAYOUT_DIR/src/tpu_dma_2d.v"
 
 iverilog -g2012 -Wall -o /tmp/tpu_dma_sv2v.vvp \
   rtl/cim_isa_pkg.sv \
@@ -20,7 +20,6 @@ iverilog -g2012 -Wall -o /tmp/tpu_dma_sv2v.vvp \
   rtl/sky130_sram_2kbyte_1rw1r_32x512_8.v \
   rtl/sram_bank_arb_1rw1r.sv \
   rtl/hw_result_path.sv \
-  rtl/word_fifo.sv \
   rtl/cim_icg_cell.sv \
   rtl/cim_col_slice.sv \
   rtl/cim_sram_array.sv \
@@ -43,14 +42,15 @@ rm -f /tmp/tpu_dma_sv2v.vvp
 echo "$SIM_OUT" | grep -q "ALL TPU TESTS PASSED!"
 echo "DMA SV2V EQUIVALENCE VERIFIED"
 
+RUN_TAG="${RUN_TAG:-sky130_dma_v5_stream}"
 cd "$LAYOUT_DIR"
 librelane \
   --manual-pdk \
   --pdk-root /foss/pdks \
   -p sky130A \
   -s sky130_fd_sc_hd \
-  --run-tag sky130_dma_v4_openram \
+  --run-tag "$RUN_TAG" \
   --overwrite \
   --condensed \
   --hide-progress-bar \
-  config.yaml
+  "$@" config.yaml

@@ -109,7 +109,7 @@ vvp sim/cim_soc.vvp            # expect: ALL TESTS PASSED! Cycles=2350
 
 The CPU, DMA and SFU are each hardened with LibreLane (`run_layout.sh` + `config.yaml`) into GDS + LEF + Liberty, then checked with logical equivalence (netlist vs. RTL) – see `results/gls/lec_*.log`.
 
-The CPU has its own `cim_risc_core.sdc`. LibreLane assumes every input arrives 20 % into the period, but the SRAMs launch read data on the falling clock edge, so on the chip it reaches the CPU 23 ns into the 28 ns cycle. Without that number the tool builds a slow load path and does not report it.
+Each block has its own `.sdc` with the real times at its pins, measured on the synthesised chip top plus 2 to 3 ns for the wires. LibreLane alone assumes that every input arrives 20 % into the period and every output has 20 % left. On the chip, grants from the arbiters arrive up to 20 ns into the 28 ns cycle, and the memory addresses of the CPU need up to 18 ns after they leave it. Without those numbers the tool builds slow paths and does not report them. Measure them again when the logic around the blocks changes.
 
 ## Step 8 – Full-chip place and route (`physical/full_chip/pnr/`)
 
