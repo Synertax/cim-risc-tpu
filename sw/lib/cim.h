@@ -139,7 +139,7 @@ static inline void imc_wait(void)       { while (IMC->ctrl & IMC_BUSY); }
 static inline void imc_wait_slot(void)  { while (IMC->ctrl & IMC_WAITS); }
 static inline unsigned imc_errors(void) { return IMC->ctrl & (IMC_LOST | IMC_LATE); }   // since the last IMC->clear = 0
 
-// Measures the offsets of the 128 comparators and sets the trims. Once after power-up, before the weights are loaded: it overwrites them.
+// Measures the offsets of the 128 comparators and sets the trims. Once after power-up and after large changes of temperature, before the weights are loaded: it overwrites them.
 // Returns one bit for every output c that must not be used: the offset of one of its columns is too large, or a column does not count. 0: all are good.
 uint32_t imc_calibrate(void);
 

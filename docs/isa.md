@@ -89,13 +89,13 @@ It pays off for wide layers. The demo network has 16 inputs per layer and stays 
 | `+0x00` read | status | `[0]` busy, `[1]` a start waits for the product before it, `[2]` result not read yet, `[3]` a result, a start, a register write or a write outside the block was lost, `[4]` an ADC did not finish in time |
 | `+0x04` write | clear | Clears status bits 2 to 4, and gives up half a row of weights and activations that no product has used |
 | `+0x10`–`+0x1C` | FLIP | One bit per column (8 × output + weight bit): the column is stored inverted |
-| `+0x20`–`+0x3C` | TRIM | Two trim bits per column, `+0x20` ¼ count, `+0x30` ½ count. Write only |
+| `+0x20`–`+0x3C` | TRIM | Two trim bits per column, `+0x20` about ¼ count (0.32), `+0x30` ½ count (0.53). A set bit lowers the code. Write only |
 | `+0x40`–`+0x7C` | OFFSET | One word per output, 4 bits per weight bit, −8 to 7 counts |
 | `+0x80`–`+0xBC` | RESULT | Results, not shifted. Read only, valid while the block is idle |
 
 **Rules for software.** `sw/lib/imc.c` follows all of them.
 
-1. *Calibrate once after power-up.* Every column has its own ADC with its own offset. `imc_calibrate()` stores known weights, applies known activations and sets TRIM and OFFSET. It returns one bit for every output that cannot be used, because the offset of a column is outside −4 to 3 counts or its ADC always gives the same code.
+1. *Calibrate once after power-up, and again when the temperature has changed by more than about 50 °C.* The offsets move by about 0.1 counts between −40 and 100 °C. Every column has its own ADC with its own offset. `imc_calibrate()` stores known weights, applies known activations and sets TRIM and OFFSET. It returns one bit for every output that cannot be used, because the offset of a column is outside −4 to 3 counts or its ADC always gives the same code.
 2. *Set FLIP before loading the weights.* The ADC reads counts up to 69, so a column with more than 62 ones has to be stored inverted. The block inverts the data itself and corrects the results.
 3. *Load whole rows, all of them at once.* A row takes 5 cycles, the array 640. A start may follow the start of the DMA transfer at once: it waits until the transfer has ended. A start in the middle of a row, with no transfer running, is refused and sets status bit 3. A transfer that begins while a product runs waits for it.
 4. *Rows 124 to 127 store ones whatever is written*, but they have to be written once.

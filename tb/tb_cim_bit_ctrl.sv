@@ -112,8 +112,8 @@ module tb_cim_bit_ctrl;
         end
     end endtask
 
-    // The offset of every comparator from known counts: the codes of all four trim settings, a quarter count apart, are added up. Without noise this
-    // sum is floor(4 * (offset + 0.5)), so it shows the offset to a quarter count. In units of a quarter: sum + 0.5 + trim should be 4 * whole + 2.
+    // The offset of every comparator from known counts: the codes of all four trim settings, about a quarter count apart, are added up. A trim lowers
+    // the code, so without noise this sum is floor(4 * offset - 1) and shows the offset to a quarter count. In units of a quarter: sum + 1 = 4 * whole + trim.
     integer up, best_t [0:127], best_o [0:127];
     task calibrate; begin
         wait_idle;                                          // Registers take no writes while the block is busy
@@ -134,8 +134,8 @@ module tb_cim_bit_ctrl;
                 reg_rd(8'h80 + 4 * o, d);
                 up = d - 4 * 8 * (8 * 4 + 8 * 28);          // 64 conversions per setting
                 up = (up + 64 * 1000 + 63) / 64 - 1000;     // Rounded up
-                t = (1002 - up) % 4;
-                r = (up + t - 2) / 4;                       // Divides without rest
+                t = (1001 + up) % 4;
+                r = (up + 1 - t) / 4;                       // Divides without rest
                 best_t[8 * o + b] = t; best_o[8 * o + b] = r;
             end
         end

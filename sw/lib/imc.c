@@ -5,8 +5,8 @@
 static const uint32_t ones[4] = { ~0u, ~0u, ~0u, ~0u };
 
 // Known counts: all weights -1, and 0, 8 .. 56 activations of -1 set the same number of ones in every column and every step. Four rows are always on.
-// The codes of all four trim settings, a quarter count apart, are added up. In quarters of a count this sum s shows the offset to one quarter, and with
-// noise better. The best trim t and the whole counts to subtract n follow from s + 1/2 + t = 4 n + 2.
+// The codes of all four trim settings, about a quarter count apart, are added up. A trim lowers the code. In quarters of a count this sum s, rounded up, is
+// the offset minus 1. So the whole counts to subtract n and the best trim t follow from s + 1 = 4 n + t.
 // The ADC counts from 0 to 69 and a column holds 4 to 66 ones, so n has to be -4..3. A column that always gives the same code can have the right sum:
 // a conversion without activations, 4 ones in every step, finds it.
 uint32_t imc_calibrate(void)
@@ -35,7 +35,7 @@ uint32_t imc_calibrate(void)
         int32_t level[16];
         for (int c = 0; c < 16; c++) {
             int s = ((IMC->result[c] - KNOWN + CONVERSIONS * 1025 - 1) >> 6) - 1024;       // divided by CONVERSIONS and rounded up
-            int t = (2 - s) & 3, n = (s + t - 2) >> 2, column = 8 * c + bit;
+            int t = (s + 1) & 3, n = (s + 1) >> 2, column = 8 * c + bit;
             trim[0][column / 32] |= (uint32_t)(t & 1) << (column % 32);
             trim[1][column / 32] |= (uint32_t)(t >> 1) << (column % 32);
             offset[c] |= (uint32_t)(n & 15) << (4 * bit);

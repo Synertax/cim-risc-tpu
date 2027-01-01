@@ -15,6 +15,7 @@
 module cim_bit_macro #(
     parameter real T_CONV   = 55.0,     // End of sampling to EOC, slow corner, -40 C, 1.60 V
     parameter real T_LAST   = 27.0,     // The same from PH on: the last decisions wait for it
+    parameter real TRIM0 = 0.32, TRIM1 = 0.53,     // What the trim bits take off the code, in counts (extracted layout): they pull the reference down
     parameter real OFF_SIG  = 0.0,      // Offset of the comparators, one sigma, in counts (5.5 mV = 0.86)
     parameter real NOISE    = 0.0,      // Noise of one conversion, one sigma, in counts (0.62 mV = 0.10)
     parameter integer SEED  = 1
@@ -173,7 +174,7 @@ module cim_bit_macro #(
             if ((^col) === 1'bx) begin cnt[c] = 8'hx; if (c == 0) fail("unknown cells or rows"); end
             else begin
                 s = $countones(col);
-                v = s + 0.5 + off[c] + 0.25 * tr0[c] + 0.5 * tr1[c] + NOISE * $dist_normal(seed, 0, 1000) / 1000.0;
+                v = s + 0.5 + off[c] - TRIM0 * tr0[c] - TRIM1 * tr1[c] + NOISE * $dist_normal(seed, 0, 1000) / 1000.0;
                 if (tr0[c] === 1'bx || tr1[c] === 1'bx) begin v = 0; fail("trim bits were never set"); end
                 s = (v < 0.0) ? 0 : (v >= 69.0) ? 69 : $rtoi(v);
                 code = 8'd0;
