@@ -1,6 +1,6 @@
 # `cim_bit_macro`: in-memory block, 128 × 128 cells
 
-124 INT8 inputs × 16 INT8 outputs per product, 572.23 × 1243.15 µm. `rtl/cim_bit_ctrl.sv` drives it; see `docs/isa.md`.
+124 INT8 inputs × 16 INT8 outputs per product, 572.23 × 1246.29 µm. `rtl/cim_bit_ctrl.sv` drives it; see `docs/isa.md`.
 
 | File | Content |
 |---|---|
@@ -23,6 +23,12 @@
    create_generated_clock -name wle -source [get_ports clk] -divide_by 1 [get_pins u_imc/WLE]
    ```
    Without the last line the tools do not check `WA` and `WE`.
+   **Every pulse is a flip-flop and `~clk` through one AND gate. The flip-flop must not change before the gate is closed.** OpenSTA does not check this by itself: it only finds the gates of `PRE`, and it compares them with the clock edge one period too early (27.5 ns of slack reported where −0.47 ns is right). `set_clock_gating_check` does not help. These two lines for every gate do, with `A` from the flip-flop and `B` from `~clk`:
+   ```tcl
+   set_data_check -fall_from [get_pins <gate>/B] -to [get_pins <gate>/A] -hold 0
+   set_multicycle_path -hold -end -1 -to [get_pins <gate>/A]
+   ```
+   Keep the flip-flop and the gate on the same branch of the clock tree.
 5. **`VDDQ` and `VSSQ` are the quiet supply** of the ADCs. They must not be joined to `VPWR` and `VGND` near the block, and they need a feed at the metal 5 straps at the left edge as well.
 6. **Place the block at an edge of the chip**, right side at the edge, and everything it talks to on the left. Nothing can cross it on metals 1 to 4, so every wire to the far side goes around. In a trial with 277 µm above and below the block, controller and block route without violations.
 7. **Fill:** diffusion, local interconnect and metals 1, 2 and 5 are below the minimum density. No layer is too dense.

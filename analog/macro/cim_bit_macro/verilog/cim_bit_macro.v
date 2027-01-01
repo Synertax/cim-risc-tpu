@@ -13,8 +13,8 @@
 // ERROR for every violation and counts them in "errors".
 // =============================================================================
 module cim_bit_macro #(
-    parameter real T_CONV   = 53.0,     // End of sampling to EOC, slow corner, -40 C, 1.60 V
-    parameter real T_LAST   = 25.0,     // The same from PH on: the last decisions wait for it
+    parameter real T_CONV   = 55.0,     // End of sampling to EOC, slow corner, -40 C, 1.60 V
+    parameter real T_LAST   = 27.0,     // The same from PH on: the last decisions wait for it
     parameter real OFF_SIG  = 0.0,      // Offset of the comparators, one sigma, in counts (5.5 mV = 0.86)
     parameter real NOISE    = 0.0,      // Noise of one conversion, one sigma, in counts (0.62 mV = 0.10)
     parameter integer SEED  = 1
@@ -135,10 +135,12 @@ module cim_bit_macro #(
     reg trimmed; initial trimmed = 0;           // Not for the change from unknown to 0 at the start
     always @(posedge |TG0 or posedge |TG1) trimmed = 1;
     always @(TD) t_td = $realtime;
-    always @(negedge TG0[0] or negedge TG0[2] or negedge TG0[4] or negedge TG0[6] or negedge TG1[0] or negedge TG1[2] or negedge TG1[4] or negedge TG1[6]) if (trimmed) begin
-        if ($realtime - t_td < 2.0) fail("TD changes less than 2 ns before the end of TG");
-        #1.9 if ($realtime - t_td < 1.95) fail("TD changes less than 2 ns after the end of TG");
-    end
+    generate for (g = 0; g < 16; g = g + 1) begin : g_tg
+        always @(negedge TG0[g] or negedge TG1[g]) if (trimmed) begin
+            if ($realtime - t_td < 2.0) fail("TD changes less than 2 ns before the end of TG");
+            #1.9 if ($realtime - t_td < 1.95) fail("TD changes less than 2 ns after the end of TG");
+        end
+    end endgenerate
 
     realtime t_pre, t_smp, t_ph;
     reg      busy, smp;                         // converting, sampling
@@ -148,6 +150,7 @@ module cim_bit_macro #(
     reg [7:0]   code;
     initial begin t_pre = 0; t_smp = 0; t_ph = 0; busy = 0; smp = 0; ph_ok = 0; end
     always @(PRE) if (PRE !== 16'h0000 && PRE !== 16'hFFFF) fail("PRE of the groups differ (the model runs them together)");
+    always @(PH) #1 if (PH !== 16'h0000 && PH !== 16'hFFFF) fail("PH of the groups differ for more than 1 ns (the model runs them together)");
     always @(posedge PRE[0]) begin
         if (busy) fail("PRE before the last conversion ended");
         if (PH[0] !== 1'b0) fail("PH is high at the start of a step");
@@ -171,7 +174,7 @@ module cim_bit_macro #(
             else begin
                 s = $countones(col);
                 v = s + 0.5 + off[c] + 0.25 * tr0[c] + 0.5 * tr1[c] + NOISE * $dist_normal(seed, 0, 1000) / 1000.0;
-                if (tr0[c] === 1'bx || tr1[c] === 1'bx) begin v = 0; if (c == 0) fail("trim bits were never set"); end
+                if (tr0[c] === 1'bx || tr1[c] === 1'bx) begin v = 0; fail("trim bits were never set"); end
                 s = (v < 0.0) ? 0 : (v >= 69.0) ? 69 : $rtoi(v);
                 code = 8'd0;
                 for (j = 7; j >= 0; j = j - 1) begin
