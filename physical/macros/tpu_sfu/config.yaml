@@ -56,7 +56,8 @@ VIAS_R:
     via4: {res: 9.600e-04}
 SIGNAL_WIRE_RC_LAYERS: [met1, met2]
 CLOCK_WIRE_RC_LAYERS: [met1, met2]
-SYNTH_STRATEGY: "DELAY 3"
+# DELAY 0 to 3 crash in ABC with this source (assertion in abcTiming.c). Reserve after synthesis at -40 C: 7.8 ns
+SYNTH_STRATEGY: "DELAY 4"
 SYNTH_SIZING: true
 SYNTH_ABC_BUFFERING: true
 MAX_FANOUT_CONSTRAINT: 8

@@ -544,7 +544,7 @@ module cim_soc_top #(
     end
 
 `ifdef SDF_TIMING
-    assign #3.2 rst_sync_n    = rst_sync_n_raw;
+    assign #4.0 rst_sync_n    = rst_sync_n_raw;     // the CPU needs up to 3.5 ns here (-40 C, 1.60 V), its constraints allow 5.6
     assign #3.2 imem_rdata    = imem_rdata_raw;
     assign #3.2 cpu_rdata     = cpu_rdata_raw;
     assign #3.2 dma_rd_data   = dma_rd_data_raw;

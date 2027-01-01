@@ -42,7 +42,7 @@ rm -f /tmp/tpu_sfu_sv2v.vvp
 echo "$SIM_OUT" | grep -q "ALL TPU TESTS PASSED!"
 echo "SFU SV2V EQUIVALENCE VERIFIED"
 
-RUN_TAG="${RUN_TAG:-sky130_sfu_v11_stream}"
+RUN_TAG="${RUN_TAG:-sky130_sfu_v12_ln_range}"
 cd "$LAYOUT_DIR"
 librelane \
   --manual-pdk \

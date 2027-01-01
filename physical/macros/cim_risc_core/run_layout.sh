@@ -11,7 +11,7 @@ cd "$LAYOUT_DIR"
 
 bash ./build_rtl.sh
 
-RUN_TAG="${RUN_TAG:-sky130_core_v11_fetch2}"
+RUN_TAG="${RUN_TAG:-sky130_core_v12_strict_decode}"
 librelane \
   --manual-pdk \
   --pdk-root /foss/pdks \

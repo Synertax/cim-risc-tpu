@@ -57,8 +57,8 @@ VIAS_R:
 SIGNAL_WIRE_RC_LAYERS: [met1, met2]
 CLOCK_WIRE_RC_LAYERS: [met1, met2]
 # The slowest path is the branch comparison to the program address. Reserve after synthesis at -40 C: DELAY 0 3.9 ns,
-# 1 4.0, 2 3.2, 3 5.6, 4 2.8. Compare them again when the source changes
-SYNTH_STRATEGY: "DELAY 3"
+# 1 7.8, 2 6.3, 3 5.7, 4 4.1. Compare them again when the source changes (for v11 DELAY 3 was the best)
+SYNTH_STRATEGY: "DELAY 1"
 SYNTH_SIZING: true
 SYNTH_ABC_BUFFERING: true
 MAX_FANOUT_CONSTRAINT: 10
