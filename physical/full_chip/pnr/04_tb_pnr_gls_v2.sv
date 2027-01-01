@@ -265,7 +265,7 @@ module tb_pnr_gls_v2;
         while (!halted && cycles < 5000) @(posedge clk);
         if (halted !== 1'b1) begin
             $display("FAIL: Post-route GLS timed out without halting!");
-            $finish(1);
+            $fatal(1);
         end
         repeat (5) @(posedge clk);
 
@@ -297,7 +297,7 @@ module tb_pnr_gls_v2;
                      dense_cyc, sparse_cyc, real'(dense_cyc)/real'(sparse_cyc), phys_mmio_stat, cycles);
         end else begin
             $display("PNR_POST_ROUTE_GLS FAILED with %0d errors!", err_cnt);
-            $finish(1);
+            $fatal(1);
         end
         $finish;
     end

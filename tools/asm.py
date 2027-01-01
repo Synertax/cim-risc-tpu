@@ -94,11 +94,20 @@ def parse_imm(tok: str, labels=None, pc=0) -> int:
     return int(t, 0)
 
 
+def in_range(v: int, lo: int, hi: int, what: str, step: int = 1) -> int:
+    """The value itself. A value that does not fit is an error, not a different value."""
+    if not lo <= v <= hi:
+        raise ValueError(f"{what} {v} is outside {lo}..{hi}")
+    if v % step:
+        raise ValueError(f"{what} {v} is not a multiple of {step}")
+    return v
+
+
 def parse_mem(tok: str):
-    m = re.match(r'^\s*([^\(\s]+)\s*\(\s*([^\)\s]+)\s*\)\s*$', tok)
+    m = re.match(r'^\s*([^\(\s]*)\s*\(\s*([^\)\s]+)\s*\)\s*$', tok)
     if not m:
         raise ValueError(f"Expected imm(reg) operand, got '{tok}'")
-    return parse_imm(m.group(1)), parse_reg(m.group(2))
+    return parse_imm(m.group(1) or '0'), parse_reg(m.group(2))
 
 
 def enc_r(funct7, rs2, rs1, funct3, rd, opcode):
@@ -107,17 +116,20 @@ def enc_r(funct7, rs2, rs1, funct3, rd, opcode):
 
 
 def enc_i(imm, rs1, funct3, rd, opcode):
+    in_range(imm, -2048, 0xFFF if opcode in (OP_SYS, OP_CIM) else 2047, 'immediate')
     return (((imm & 0xFFF) << 20) | ((rs1 & 0x1F) << 15) |
             ((funct3 & 0x7) << 12) | ((rd & 0x1F) << 7) | (opcode & 0x7F))
 
 
 def enc_s(imm, rs2, rs1, funct3, opcode):
+    in_range(imm, -2048, 2047, 'offset')
     u = imm & 0xFFF
     return ((((u >> 5) & 0x7F) << 25) | ((rs2 & 0x1F) << 20) | ((rs1 & 0x1F) << 15) |
             ((funct3 & 0x7) << 12) | ((u & 0x1F) << 7) | (opcode & 0x7F))
 
 
 def enc_b(imm, rs2, rs1, funct3, opcode):
+    in_range(imm, -4096, 4094, 'branch distance', 4)
     u = imm & 0x1FFF
     b12   = (u >> 12) & 0x1
     b10_5 = (u >> 5) & 0x3F
@@ -128,10 +140,12 @@ def enc_b(imm, rs2, rs1, funct3, opcode):
 
 
 def enc_u(imm20, rd, opcode):
+    in_range(imm20, -0x80000, 0xFFFFF, 'upper immediate')
     return (((imm20 & 0xFFFFF) << 12) | ((rd & 0x1F) << 7) | (opcode & 0x7F))
 
 
 def enc_j(imm, rd, opcode):
+    in_range(imm, -0x100000, 0xFFFFE, 'jump distance', 4)
     u = imm & 0x1FFFFF
     b20    = (u >> 20) & 0x1
     b10_1  = (u >> 1) & 0x3FF
@@ -208,7 +222,7 @@ def assemble(src_text: str):
                 w = enc_i(parse_imm(args[2], labels, pc), parse_reg(args[1]), I_FUNCT[op], parse_reg(args[0]), OP_ALUI)
             elif op in SHIFT_I_FUNCT:
                 f3, f7 = SHIFT_I_FUNCT[op]
-                shamt = parse_imm(args[2]) & 0x1F
+                shamt = in_range(parse_imm(args[2]), 0, 31, 'shift')
                 w = enc_i((f7 << 5) | shamt, parse_reg(args[1]), f3, parse_reg(args[0]), OP_ALUI)
             elif op == 'lui':
                 w = enc_u(parse_imm(args[1]), parse_reg(args[0]), OP_LUI)
@@ -246,14 +260,14 @@ def assemble(src_text: str):
                     rd, rs1, imm = parse_reg(args[0]), parse_reg(args[1]), parse_imm(args[2])
                 w = enc_i(imm, rs1, 0b000, rd, OP_CIM)
             elif op == 'cim.ldw':
-                grp = parse_imm(args[2]) & 0x3
-                bank = (parse_imm(args[3]) & 0x7) if len(args) >= 4 else 0
+                grp = in_range(parse_imm(args[2]), 0, 3, 'group')
+                bank = in_range(parse_imm(args[3]), 0, 7, 'bank') if len(args) >= 4 else 0
                 w = enc_s((bank << 2) | grp, parse_reg(args[1]), parse_reg(args[0]), 0b001, OP_CIM)
             elif op == 'cim.lda':
                 w = enc_s(parse_imm(args[2]), parse_reg(args[1]), parse_reg(args[0]), 0b010, OP_CIM)
             elif op == 'cim.mac':
                 acc = parse_imm(args[0]) if len(args) >= 1 else 0
-                bank = (parse_imm(args[1]) & 0x7) if len(args) >= 2 else 0
+                bank = in_range(parse_imm(args[1]), 0, 7, 'bank') if len(args) >= 2 else 0
                 w = enc_i((bank << 1) | (acc & 0x1), 0, 0b011, 0, OP_CIM)
             elif op == 'cim.rd':
                 if len(args) == 4:
@@ -285,6 +299,8 @@ def main():
     src = open(args.input, 'r', encoding='utf-8').read()
     words = assemble(src)
     n_inst = len(words)
+    if n_inst > 1024:
+        raise SystemExit(f'{args.input}: {n_inst} instructions do not fit into the program memory (1024)')
     if args.pad > len(words):
         words.extend([0x00000013] * (args.pad - len(words)))
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)

@@ -148,7 +148,7 @@ module tb_power_gls_v2;
         end
         if (n_done < LEAD) begin
             $display("POWER_LOAD FAILED: no products after %0d cycles", wait_cyc);
-            $finish(1);
+            $fatal(1);
         end
 
         $dumpfile(`VCD_FILE);
@@ -169,7 +169,7 @@ module tb_power_gls_v2;
             $display("POWER_LOAD PASSED");
         else begin
             $display("POWER_LOAD FAILED");
-            $finish(1);
+            $fatal(1);
         end
         $finish;
     end

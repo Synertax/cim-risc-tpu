@@ -20,6 +20,6 @@ CHIP="physical/full_chip/pnr/cim_soc_top_pnr.sv"
 iverilog -g2012 -s tb_sw -o sim/sw/soc.vvp -f rtl_files.f tb/tb_sw.sv
 iverilog -g2012 -s tb_sw -DCHIP_TOP -o sim/sw/chip.vvp -f rtl_files.f $CHIP tb/tb_sw.sv
 { for p in $PROGRAMS; do echo "$p soc"; echo "$p chip"; done; for f in late offset stuck; do echo "test_wide soc $f"; done; } > sim/sw/runs
-xargs -P "${JOBS:-6}" -L 1 bash -c 'vvp -n sim/sw/$1.vvp +IMEM=sim/sw/$0_imem.hex +EXT=sim/sw/$0_ext.hex ${2:++FAULT=$2} > sim/sw/$0_$1$2.log' < sim/sw/runs
+xargs -P "${JOBS:-6}" -L 1 bash -c 'vvp -n sim/sw/$1.vvp +IMEM=sim/sw/$0_imem.hex +EXT=sim/sw/$0_ext.hex ${2:++FAULT=$2} > sim/sw/$0_$1$2.log' < sim/sw/runs || true    # a failed run is found below
 grep "TB_SW" sim/sw/*.log
 [ "$(cat sim/sw/*.log | grep -c 'TB_SW PASSED')" = "$(wc -l < sim/sw/runs)" ] && echo "C TESTS PASSED" || { echo "C TESTS FAILED"; exit 1; }

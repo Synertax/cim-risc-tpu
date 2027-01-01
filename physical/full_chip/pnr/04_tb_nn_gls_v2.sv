@@ -122,7 +122,7 @@ module tb_nn_gls_v2;
 
         if (halted !== 1'b1) begin
             $display("FAIL: nn_gls_v2 timed out at %0d cycles (halted=%b)", total_cycles, halted);
-            $finish(1);
+            $fatal(1);
         end
 
         xz_errs = 0;
@@ -144,7 +144,7 @@ module tb_nn_gls_v2;
         end
         if (xz_errs != 0) begin
             $display("FAIL: nn_gls_v2 produced %0d X/Z words in output buffers!", xz_errs);
-            $finish(1);
+            $fatal(1);
         end
 
         fd = $fopen("/foss/designs/Digital/cim_risc_tpu/layout/cim_soc_top/pnr_v2/work_v3/nn_gls_out.json", "w");

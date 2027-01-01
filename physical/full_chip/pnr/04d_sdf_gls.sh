@@ -234,6 +234,7 @@ run_corner_sdf() {
     (( rc == 0 )) || { echo "vvp ended with $rc" >&2; tail -n 20 "$log_out" >&2; exit "$rc"; }
 
     python3 - "$corner" "$log_out" <<'PY'
+import re
 import sys
 
 corner, path = sys.argv[1], sys.argv[2]
@@ -249,7 +250,11 @@ syntax_err = sum(1 for ln in lines if ("Syntax error" in ln or "Invalid DELAYFIL
 cannot_find = sum(1 for ln in lines if "Cannot find " in ln)
 modpath_err = sum(1 for ln in lines if "Unable to match ModPath" in ln)
 
-unexpected = []
+# Setup and hold errors count from the end of the reset on. Before that, unknown start values settle in the first clock edge
+RESET_END = 100.0    # ns; the testbench holds the reset for longer
+late = [ln.strip() for ln in lines if "Timing violation" in ln and not (re.search(r" at ([0-9.]+)", ln) and float(re.search(r" at ([0-9.]+)", ln)[1]) < RESET_END)]
+
+unexpected = [s[:200] for s in late]
 for ln in lines:
     s = ln.strip()
     if any(k in s for k in ("FAIL", "ERROR", "VPI error")):
