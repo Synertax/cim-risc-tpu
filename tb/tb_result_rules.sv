@@ -16,7 +16,7 @@ module tb_result_rules;
         for (i = 0; i < 10; i = i + 1) if ((i < 4 || i > 7) && u_dut.u_dmem_b0.mem[64+i] !== want[i]) begin
             errors = errors + 1; $display("ERROR: DMEM 0x%03x is %0d, expected %0d", 256 + 4*i, u_dut.u_dmem_b0.mem[64+i], want[i]);
         end
-        if (errors == 0) $display("RESULT_RULES PASSED"); else $display("RESULT_RULES FAILED: %0d errors", errors);
+        if (errors == 0) $display("RESULT_RULES PASSED"); else begin $display("RESULT_RULES FAILED: %0d errors", errors); $fatal(1); end
         $finish;
     end
 endmodule

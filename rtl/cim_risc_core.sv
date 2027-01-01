@@ -200,6 +200,22 @@ module cim_risc_core (
     logic [3:0]  id_exc_code;
     logic        id_is_cim_act, id_is_cim_rd, id_is_cim_cfg, id_is_cim_array_op;
     logic [2:0]  id_cim_op;
+    logic        id_known;              // funct3, funct7 and the fixed fields belong to an instruction that exists
+
+    always @* begin
+        case (id_opcode)
+            OP_ALU:    id_known = (id_funct7 == 7'b0000000) || (id_funct7 == 7'b0000001) ||
+                                  ((id_funct7 == 7'b0100000) && ((id_funct3 == 3'b000) || (id_funct3 == 3'b101)));
+            OP_ALUI:   id_known = (id_funct3[1:0] != 2'b01) || (id_funct7 == 7'b0000000) ||
+                                  ((id_funct7 == 7'b0100000) && id_funct3[2]);
+            OP_LOAD:   id_known = (id_funct3[1:0] != 2'b11) && (id_funct3 != 3'b110);
+            OP_STORE:  id_known = !id_funct3[2] && (id_funct3[1:0] != 2'b11);
+            OP_BRANCH: id_known = (id_funct3[2:1] != 2'b01);
+            OP_JALR:   id_known = (id_funct3 == 3'b000);
+            OP_SYS:    id_known = (id_funct3[1:0] != 2'b00) || ((id_funct3 == 3'b000) && (id_rs1 == 5'd0) && (id_rd == 5'd0));
+            default:   id_known = 1'b1;
+        endcase
+    end
 
     always @* begin
         id_uses_rs1        = 1'b0;
@@ -381,6 +397,19 @@ module cim_risc_core (
 
             default: id_is_exc = 1'b1;
         endcase
+
+        // A code that does not exist only traps. Without a trap handler it halts the CPU, and then it must not do anything else either
+        if (!id_known) begin
+            id_reg_we    = 1'b0;
+            id_is_load   = 1'b0;
+            id_is_store  = 1'b0;
+            id_is_branch = 1'b0;
+            id_is_jalr   = 1'b0;
+            id_is_mret   = 1'b0;
+            id_is_wfi    = 1'b0;
+            id_is_exc    = 1'b1;
+            id_exc_code  = 4'd2;
+        end
     end
 
     // Writeback wires needed by regfile & hazard_unit
@@ -525,6 +554,7 @@ module cim_risc_core (
     logic [31:0] ex_result;
     logic [31:0] ex_csr_val;
     logic [31:0] cim_cfg_now;           // With a CIM.CFG that is still in MEM
+    logic        cim_mac_in_mem;        // A CIM.MAC starts at the end of this cycle: the status already shows its product
 
     // Traps and interrupts
     logic        ex_wait, ex_irq, ex_trap, ex_halt, ex_commit;
@@ -578,7 +608,7 @@ module cim_risc_core (
         case (id_ex_csr_addr)
             CSR_CYCLE:      ex_csr_val = csr_cycle;
             CSR_INSTRET:    ex_csr_val = csr_instret;
-            CSR_CIM_STATUS: ex_csr_val = {30'd0, cim_done_sticky, cim_busy};
+            CSR_CIM_STATUS: ex_csr_val = cim_mac_in_mem ? 32'd1 : {30'd0, cim_done_sticky, cim_busy};
             CSR_CIM_CFG:    ex_csr_val = cim_cfg_now;
             CSR_MCYCLE:     ex_csr_val = csr_cycle;
             CSR_MINSTRET:   ex_csr_val = csr_instret;
@@ -758,6 +788,8 @@ module cim_risc_core (
     logic dmem_rd_wait, dmem_rd_last;
 
     assign cim_cfg_now = (ex_mem_valid && ex_mem_is_cim_cfg) ? (ex_mem_rs1_val | ex_mem_imm) : csr_cim_cfg;
+
+    assign cim_mac_in_mem = ex_mem_valid && ex_mem_is_cim_array_op && (ex_mem_cim_op == CIM_MAC);
 
     assign dmem_re    = ex_mem_valid && ex_mem_is_load && !dmem_rd_wait && !dmem_rd_last;
     assign dmem_we    = ex_mem_valid && ex_mem_is_store;

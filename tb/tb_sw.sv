@@ -56,17 +56,20 @@ module tb_sw;
     end
     always @(u_dut.u_dmem_b0.mem[2]) if (rst_n && (^u_dut.u_dmem_b0.mem[2]) !== 1'bx && u_dut.u_dmem_b0.mem[2] != 0) reported = {reported, $sformatf(" %0d", u_dut.u_dmem_b0.mem[2])};
     integer n = 0;
+    bit ok;
     initial begin
         repeat (4) @(negedge clk); rst_n = 1;
         while (halted !== 1'b1 && n < LIMIT) begin @(negedge clk); n = n + 1; end
         repeat (5) @(negedge clk);
+        ok = 0;
         if (u_dut.u_imc.errors != 0) $display("TB_SW FAILED %s: %0d wrong pulses at the in-memory block", ext_file, u_dut.u_imc.errors);
         else if (halted !== 1'b1) $display("TB_SW FAILED %s: still running after %0d cycles, pc 0x%08x", ext_file, n, u_dut.u_core.id_ex_pc);
         else if (u_dut.u_dmem_b0.mem[1] !== 32'h600D0001) $display("TB_SW FAILED %s: halted by a trap at 0x%08x", ext_file, u_dut.u_core.id_ex_pc);
         else if (u_dut.u_dmem_b0.mem[0] !== 32'd0) $display("TB_SW FAILED %s: main returned %0d", ext_file, u_dut.u_dmem_b0.mem[0]);
         else if (fault != "" && u_dut.u_dmem_b0.mem[2] !== want) $display("TB_SW FAILED %s: fault %s not found, reported%s", ext_file, fault, reported);
-        else if (reported == "") $display("TB_SW PASSED %s: %0d cycles", ext_file, n);
-        else $display("TB_SW PASSED %s: %0d cycles, the program reported%s", ext_file, n, reported);
+        else if (reported == "") begin ok = 1; $display("TB_SW PASSED %s: %0d cycles", ext_file, n); end
+        else begin ok = 1; $display("TB_SW PASSED %s: %0d cycles, the program reported%s", ext_file, n, reported); end
+        if (!ok) $fatal(1);
         $finish;
     end
 endmodule

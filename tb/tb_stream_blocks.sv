@@ -136,7 +136,7 @@ module tb_stream_blocks;
         sset(6'h08, 32'h00002000); sset(6'h14, 5); s_ma = 6'h14; #1; if (s_mr[2]) begin errors = errors + 1; $display("ERROR: error bit not cleared"); end
         while (s_busy) @(negedge clk);
         $display("jobs: GELU %0d, SiLU %0d, add %0d, requantize %0d, DMA copy %0d, weights %0d, window %0d", cnt[0], cnt[1], cnt[2], cnt[5], cnt[6]+cnt[9], cnt[7], cnt[8]);
-        if (errors == 0) $display("STREAM_BLOCKS PASSED"); else $display("STREAM_BLOCKS FAILED: %0d errors", errors);
+        if (errors == 0) $display("STREAM_BLOCKS PASSED"); else begin $display("STREAM_BLOCKS FAILED: %0d errors", errors); $fatal(1); end
         $finish;
     end
 endmodule

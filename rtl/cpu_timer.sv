@@ -28,7 +28,7 @@ module cpu_timer (
             irq     <= 1'b0;
         end else begin
             time_lo <= time_lo + 32'd1;
-            if (lo_wraps) time_hi <= time_hi + 32'd1;
+            if (lo_wraps && !(mmio_we && (mmio_addr[3:2] == 2'd0))) time_hi <= time_hi + 32'd1;    // A write to the low word replaces the wrap
             if (mmio_we) begin
                 case (mmio_addr[3:2])
                     2'd0:    time_lo <= mmio_wdata;

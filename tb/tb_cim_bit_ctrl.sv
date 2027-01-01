@@ -10,7 +10,7 @@
 //   -Ptb_cim_bit_ctrl.STOP=50    percent of the cycles in which the clock stands still (low), to shake the timing
 // =============================================================================
 module tb_cim_bit_ctrl;
-    parameter real PERIOD = 28.0, OFF = 0.0, NOISE = 0.0, T_CONV = 53.0;
+    parameter real PERIOD = 28.0, OFF = 0.0, NOISE = 0.0, T_CONV = 55.0;
     parameter integer SEED = 1, PRODUCTS = 60, STOP = 0;
     logic clk = 0, rst_n = 0;
     logic free = 0, run = 1;                    // Free running clock; run changes while it is low, as in a clock gate
@@ -276,10 +276,17 @@ module tb_cim_bit_ctrl;
             reg_wr(8'h00, 1); repeat (5) sync; reg_wr(16 * k, 0); reg_rd(0, d); if (!d[3]) fail("register write while busy not reported", 16 * k);
             wait_idle; reg_wr(8'h04, 0);
         end
+        // Addresses behind the last row and behind the last activation: dropped and reported, they do not come back to row 0
+        load_weights(0, 0); load_acts(0, 124, 0); reckon(0, 0);
+        for (k = 0; k < 2; k = k + 1) begin
+            bus_wr(k ? 13'h1080 : 13'h0800, 32'h7F7F7F7F); sync; reg_rd(0, d); if (d[4:0] !== 5'b01000) fail("write behind the end, status", d[4:0]);
+            if (k == 0) begin reg_wr(8'h04, 0); load_acts(0, 124, 0); reckon(0, 0); end     // clear also gives up the activations
+        end
+        reg_wr(8'h00, 1); read_all(0, 0); reg_wr(8'h04, 0);
         reg_rd(0, d); if (d[4:0] !== 5'd0) fail("status at the end", d[4:0]);
 
         errors = errors + u_mac.errors;
-        if (errors == 0) $display("TB_BIT_CTRL PASSED: %0d results, period %0.1f ns", checks, PERIOD); else $display("TB_BIT_CTRL FAILED: %0d errors", errors);
+        if (errors == 0) $display("TB_BIT_CTRL PASSED: %0d results, period %0.1f ns", checks, PERIOD); else begin $display("TB_BIT_CTRL FAILED: %0d errors", errors); $fatal(1); end
         $finish;
     end
     task fail(input [8*48-1:0] what, input integer v); begin errors = errors + 1; $display("ERROR: %0s (%0d)", what, v); end endtask
@@ -312,5 +319,5 @@ module tb_cim_bit_ctrl;
             sync; res_req = 0;
         end
     endtask
-    initial begin #(PERIOD * 40000 * 100 / (100 - STOP)); $display("TB_BIT_CTRL FAILED: timeout"); $finish; end
+    initial begin #(PERIOD * 40000 * 100 / (100 - STOP)); $display("TB_BIT_CTRL FAILED: timeout"); $fatal(1); end
 endmodule

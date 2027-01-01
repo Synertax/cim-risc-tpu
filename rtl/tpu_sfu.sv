@@ -842,7 +842,8 @@ module tpu_sfu (
                                 state        <= ST_PASS3;
                             end
                             DIV_LN_VAR: begin
-                                sqrt_rad  <= {div_var_val[47:0], 16'd0};
+                                // A deviation of 2^24 or more: its inverse is 0 in any case, so the largest radicand will do
+                                sqrt_rad  <= (|div_var_val[63:48]) ? 64'hFFFFFFFFFFFFFFFF : {div_var_val[47:0], 16'd0};
                                 sqrt_rem  <= 64'd0;
                                 sqrt_root <= 32'd0;
                                 sqrt_cnt  <= 5'd31;

@@ -59,6 +59,9 @@ Start the next product only after the transfer has finished, or it reads the new
 - Softmax into the packed view, because it has to read its intermediate values back. Nothing is written, and the SFU sets `STAT[2]` together with `done`. Write to a plain scratchpad address, then pack with `REQUANT_I8` or a DMA transfer. SFU operations 6 and 7 do not exist and are refused in the same way. The next start clears the bit.
 - DMA writes to `0x3000_2000` and above. The transfer ends normally, but nothing is written.
 - `sb` and `sh` to a control register. The register keeps its value.
+- DMA writes behind the last row (`0x3100_0800`) or the last activation (`0x3100_1080`) of the in-memory block. Nothing is written, and status bit 3 of the block is set.
+
+**Range of LayerNorm.** From a standard deviation of 2^24 on, all results are 0.
 
 ## 4. The In-Memory Block
 
@@ -83,7 +86,7 @@ It pays off for wide layers. The demo network has 16 inputs per layer and stays 
 | Offset | Name | Meaning |
 |---|---|---|
 | `+0x00` write | start | `[0]` start, `[1]` add to the last result, `[2]` more products follow (no result and no interrupt yet), `[3]` CAL, `[6:4]` weight bit for CAL, `[12:8]` shift of the results |
-| `+0x00` read | status | `[0]` busy, `[1]` a start waits for the product before it, `[2]` result not read yet, `[3]` a result, a start or a register write was lost, `[4]` an ADC did not finish in time |
+| `+0x00` read | status | `[0]` busy, `[1]` a start waits for the product before it, `[2]` result not read yet, `[3]` a result, a start, a register write or a write outside the block was lost, `[4]` an ADC did not finish in time |
 | `+0x04` write | clear | Clears status bits 2 to 4, and gives up half a row of weights and activations that no product has used |
 | `+0x10`–`+0x1C` | FLIP | One bit per column (8 × output + weight bit): the column is stored inverted |
 | `+0x20`–`+0x3C` | TRIM | Two trim bits per column, `+0x20` ¼ count, `+0x30` ½ count. Write only |
@@ -111,13 +114,15 @@ The CPU runs RV32I plus multiply and divide (`M`) and the control register instr
 | `mstatus` | `0x300` | `[3]` MIE: interrupts on, `[7]` MPIE: MIE before the trap |
 | `mie`, `mip` | `0x304`, `0x344` | Enabled and pending interrupts: `[7]` timer, `[16]` CIM product done, `[17]` DMA done, `[18]` SFU done |
 | `mtvec` | `0x305` | Address of the trap handler. **0 after reset: a trap halts the CPU.** This is what `halt` (`ecall`) does |
-| `mscratch`, `mepc`, `mcause` | `0x340`–`0x342` | As in the RISC-V specification. Causes: 2 unknown instruction, 3 `ebreak`, 11 `ecall`, `0x8000_0000` + bit number for interrupts |
+| `mscratch`, `mepc`, `mcause` | `0x340`–`0x342` | As in the RISC-V specification. Causes: 2 unknown instruction (also an unknown `funct3` or `funct7` of a known opcode), 3 `ebreak`, 11 `ecall`, `0x8000_0000` + bit number for interrupts |
 | `mcycle(h)`, `minstret(h)` | `0xB00`, `0xB02`, `0xB80`, `0xB82` | Counters, also readable as `cycle` and `instret` (`0xC00`…) |
 
 - The timer interrupt stays pending as long as the timer is at or past its compare value. The other three are events: hardware sets the bit when the block finishes, and software clears it by writing `mip`.
 - `wfi` stops the pipeline until an interrupt enabled in `mie` is pending, even if `mstatus` has interrupts switched off. To sleep until a block is done, switch interrupts off in `mstatus`, check the busy bit, sleep, and switch them on again. With interrupts on, a handler could clear the event between the check and `wfi`, and the CPU would not wake up. `dma_wait()` and `sfu_wait()` in `sw/lib/cim.h` do this.
 - Timer at `0x4000_0400`: `+0x00` time and `+0x04` its upper half, counting clock cycles; `+0x08` and `+0x0C` the 64-bit compare value, all ones after reset.
-- Not built: traps for unaligned accesses, `mtval`, vectored interrupts, an interrupt pin. Unknown control registers read 0.
+- The counters cannot be written. Writes to them are ignored, without a trap.
+- Writing the lower half of the timer never changes the upper half.
+- Not built: traps for unaligned accesses and for jumps to an address that is not a multiple of 4, `mtval`, vectored interrupts, an interrupt pin. Unknown control registers read 0.
 
 ## 6. Programs in C
 

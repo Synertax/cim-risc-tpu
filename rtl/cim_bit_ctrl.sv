@@ -46,7 +46,8 @@
 //     next product and waits for this one
 //   - a start with an incomplete row of weights is refused, a result that nobody
 //     took in time is overwritten, and FLIP, TRIM and OFFSET take no writes while
-//     the block is busy. All of this sets bit 3 of the status
+//     the block is busy. All of this sets bit 3 of the status, and so does a write
+//     behind the last row or the last activation, which is dropped
 //   - a write to 0x04 also gives up an incomplete row and activations no product
 //     has used
 // =============================================================================
@@ -177,10 +178,12 @@ module cim_bit_ctrl (
     logic [31:0] act [0:63];                            // {buffer, word}, words 31 and 63 are not used
     logic [63:0] act_used;
     logic        side;                                  // Buffer in use; the DMA fills the other one
-    logic        wr_act, wr_wgt;
+    logic        wr_act, wr_wgt, wr_bad;
 
-    assign wr_act = wr_req && wr_gnt &&  wr_addr[12] && (wr_addr[6:2] != 5'd31);
-    assign wr_wgt = wr_req && wr_gnt && !wr_addr[12];
+    // A write behind the last row or the last activation is taken from the bus and dropped. It sets status bit 3, otherwise it would land in row 0
+    assign wr_bad = wr_addr[12] ? (wr_addr[11:7] != 5'd0) : wr_addr[11];
+    assign wr_act = wr_req && wr_gnt && !wr_bad &&  wr_addr[12] && (wr_addr[6:2] != 5'd31);
+    assign wr_wgt = wr_req && wr_gnt && !wr_bad && !wr_addr[12];
 
     always_ff @(posedge clk) if (wr_act) act[{!side, wr_addr[6:2]}] <= wr_data;
     always_ff @(posedge clk or negedge rst_n) begin
@@ -444,7 +447,7 @@ module cim_bit_ctrl (
                 if (fresh && !took_last) lost <= 1'b1;
                 fresh <= !f_more;
             end
-            if ((start_we && pend && !start_now) || refuse || (set_we && !idle)) lost <= 1'b1;
+            if ((start_we && pend && !start_now) || refuse || (set_we && !idle) || (wr_req && wr_gnt && wr_bad)) lost <= 1'b1;
             if (s_chk && !(&eoc_all)) eoc_miss <= 1'b1;
         end
     end

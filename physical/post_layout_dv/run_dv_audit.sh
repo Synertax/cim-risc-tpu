@@ -121,6 +121,10 @@ compile_and_sim rtl_tpu "PASS"                 $FULL_RTL tb/tb_tpu_soc.sv
 compile_and_sim rtl_arb "ARB_COLLISION PASSED" $FULL_RTL tb/tb_arb_collision.sv
 python3 tools/asm.py programs/test_result_rules.s -o sim/prog_rules.hex > /dev/null
 compile_and_sim rtl_rules "RESULT_RULES PASSED" $FULL_RTL tb/tb_result_rules.sv
+compile_and_sim rtl_masks "ARB_MASKED PASSED" $FULL_RTL tb/tb_arb_masked_writes.sv
+compile_and_sim rtl_cim_v2 "CIM_V2_FEATURES PASSED" $FULL_RTL tb/tb_cim_v2_features.sv
+compile_and_sim rtl_range "RANGE_AND_TRAPS PASSED" $FULL_RTL tb/tb_range_and_traps.sv
+compile_and_sim rtl_bit_ctrl "TB_BIT_CTRL PASSED" $FULL_RTL tb/tb_cim_bit_ctrl.sv
 compile_and_sim rtl_stream "STREAM_BLOCKS PASSED" $PKG rtl/word_fifo.sv rtl/tpu_dma_2d.sv rtl/tpu_sfu.sv tb/tb_stream_blocks.sv
 rm -f sim/nn_rtl_out.json "$TMP/nn_rtl_ref.json"
 compile_and_sim rtl_nn  "NN BENCH DONE"        $FULL_RTL tb/tb_nn_bench.sv
@@ -224,7 +228,7 @@ if not m:
     print("PARSE_FAIL"); sys.exit(1)
 total, proven, unproven = map(int, m.groups())
 unp_names = re.findall(r"Unproven \$equiv .*?: \\([^\s]+)_gold", txt)
-non_rf = [n for n in unp_names if "rs1_data" not in n and "rs2_data" not in n]
+non_rf = [n for n in unp_names if not re.match(r"(u_regfile\.)?(id_)?rs[12]_data", n)]      # only the read ports of the register file, not id_ex_rs1_data behind them
 if non_rf or unproven != len(unp_names):
     print(f"FAIL total={total} proven={proven} unproven={unproven} non_rf={non_rf[:5]}")
     sys.exit(1)
