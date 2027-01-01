@@ -29,7 +29,7 @@ library (cim_bit_macro_tt_025C_1v80) {
   type (b128) { base_type : array; data_type : bit; bit_width : 128; bit_from : 127; bit_to : 0; downto : true; }
   type (b1024) { base_type : array; data_type : bit; bit_width : 1024; bit_from : 1023; bit_to : 0; downto : true; }
   cell (cim_bit_macro) {
-    area : 711367.7;
+    area : 713164.5;
     dont_touch : true;
     dont_use : true;
     is_macro_cell : true;
