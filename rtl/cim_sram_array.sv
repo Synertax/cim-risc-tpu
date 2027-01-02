@@ -100,15 +100,43 @@ module cim_sram_array (
     assign wr_ldw_en     = use_cpu_wr || use_dma_wr;
     assign wr_lda_en     = (state == ST_IDLE) && wr_active && (wr_op == CIM_LDA);
 
-    // Current activation bit of every row. Zero unless the adder trees add, so they do not switch while operands are being loaded
-    logic [15:0] act_bit_vec;
-    logic        do_acc_clr;
-    logic        do_compute;
+    // Operand writes are stored one cycle after they are accepted: the command comes from the far side of the chip and goes to 1,024 clock gates.
+    // Nobody sees the cycle. A product accepted right after the last write reads activations one and weights two cycles after its own acceptance
+    logic        ldw_q, lda_q;
+    logic [2:0]  bank_q;
+    logic [3:0]  row_q;
+    logic [1:0]  grp_q;
+    logic [31:0] data_q;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ldw_q <= 1'b0;  lda_q <= 1'b0;
+        end else begin
+            ldw_q <= wr_ldw_en;  lda_q <= wr_lda_en;
+        end
+    end
+    always_ff @(posedge clk) if (wr_ldw_en || wr_lda_en) begin
+        bank_q <= wr_bank;  row_q <= wr_row;  grp_q <= wr_grp;  data_q <= wr_data;
+    end
+
+    // Activation bit of every row that the adder trees add next, chosen one cycle ahead because the adder path needs the whole cycle.
+    // Zero unless they add, so they do not switch while operands are being loaded
+    logic [15:0] act_next;
+    logic        add_next, do_acc_clr, do_compute, do_sub;
+    logic [2:0]  bit_next;
     integer r_comb, r_ff;
 
-    always @* for (r_comb = 0; r_comb < CIM_ROWS; r_comb = r_comb + 1) act_bit_vec[r_comb] = act_buf[r_comb][bit_idx] && (state == ST_COMPUTE);
+    assign add_next = (state == ST_CLEAR) || ((state == ST_COMPUTE) && (bit_idx != act_max_bit));
+    assign bit_next = (state == ST_CLEAR) ? 3'd0 : bit_idx + 3'd1;
+    always @* for (r_comb = 0; r_comb < CIM_ROWS; r_comb = r_comb + 1) act_next[r_comb] = act_buf[r_comb][bit_next] && add_next;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            do_compute <= 1'b0;  do_sub <= 1'b0;
+        end else begin
+            do_compute <= add_next && !(cfg_latched[8] && !(|act_next));
+            do_sub     <= (bit_next == act_max_bit) && !cfg_latched[5];
+        end
+    end
     assign do_acc_clr = (state == ST_CLEAR) && !accum_latched;
-    assign do_compute = (state == ST_COMPUTE) && !(cfg_latched[8] && !(|act_bit_vec));
 
     // 1,024 Word-Gated ICG Cells (8 col-pairs x 8 banks x 16 rows): each cell drives 16 weight FFs (<= 26 fanout)
     logic [CIM_SUBBANKS*CIM_ROWS-1:0] w_gclk_pair [0:(CIM_COLS/2)-1];
@@ -121,7 +149,7 @@ module cim_sram_array (
                 localparam logic [2:0] GB_IDX = gb_icg[2:0];
                 for (gr_icg = 0; gr_icg < CIM_ROWS; gr_icg = gr_icg + 1) begin : gen_icg_r
                     localparam logic [3:0] GR_IDX = gr_icg[3:0];
-                    wire icg_en = wr_ldw_en && (wr_grp == GP_GRP) && (wr_bank == GB_IDX) && (wr_row == GR_IDX);
+                    wire icg_en = ldw_q && (grp_q == GP_GRP) && (bank_q == GB_IDX) && (row_q == GR_IDX);
                     cim_icg_cell u_w_icg (
                         .clk  (clk),
                         .en   (icg_en),
@@ -141,7 +169,7 @@ module cim_sram_array (
             localparam int GP_IDX = gc / 2;
             logic signed [7:0] col_wr_byte;
 
-            assign col_wr_byte = $signed(wr_data[gc[1:0]*8 +: 8]);
+            assign col_wr_byte = $signed(data_q[gc[1:0]*8 +: 8]);
 
             cim_col_slice u_col (
                 .clk          (clk),
@@ -153,8 +181,8 @@ module cim_sram_array (
                 .wgt_int4     (wgt_int4),
                 .do_acc_clr   (do_acc_clr),
                 .do_compute   (do_compute),
-                .do_sub       ((bit_idx == act_max_bit) && !cfg_latched[5]),
-                .act_bit_vec  (act_bit_vec),
+                .do_sub       (do_sub),
+                .act_next     (act_next),
                 .acc_out      (acc[gc])
             );
         end
@@ -187,14 +215,15 @@ module cim_sram_array (
             for (r_ff = 0; r_ff < CIM_ROWS; r_ff = r_ff + 1) act_buf[r_ff] <= 8'd0;
         end else begin
             cim_done <= 1'b0;
+            if (lda_q) begin
+                act_buf[{grp_q, 2'd0}] <= data_q[7:0];
+                act_buf[{grp_q, 2'd1}] <= data_q[15:8];
+                act_buf[{grp_q, 2'd2}] <= data_q[23:16];
+                act_buf[{grp_q, 2'd3}] <= data_q[31:24];
+            end
             case (state)
                 ST_IDLE: begin
-                    if (wr_lda_en) begin
-                        act_buf[{wr_grp, 2'd0}] <= wr_data[7:0];
-                        act_buf[{wr_grp, 2'd1}] <= wr_data[15:8];
-                        act_buf[{wr_grp, 2'd2}] <= wr_data[23:16];
-                        act_buf[{wr_grp, 2'd3}] <= wr_data[31:24];
-                    end else if (cmd_valid && (cmd_op == CIM_MAC)) begin
+                    if (cmd_valid && (cmd_op == CIM_MAC)) begin
                         bank_latched  <= cmd_bank;
                         accum_latched <= cmd_accum;
                         cfg_latched   <= cfg_reg[10:0];
@@ -221,7 +250,7 @@ module cim_sram_array (
     logic               cpu_reads;
     assign cpu_reads = cmd_valid && (cmd_op == CIM_RD);
     assign res_gnt   = res_req && !cpu_reads && (state == ST_IDLE);
-    assign raw_acc   = acc[(res_req && !cpu_reads) ? res_col : cmd_col];
+    assign raw_acc   = acc[cpu_reads ? cmd_col : res_col];      // without res_req, which comes late from the DMA
     assign res_data  = $unsigned(shifted_acc);
     always @* begin
         shifted_acc = raw_acc >>> (cpu_reads ? cfg_reg[4:0] : cfg_latched[4:0]);

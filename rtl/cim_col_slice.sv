@@ -20,7 +20,7 @@ module cim_col_slice (
     input  logic                do_acc_clr,
     input  logic                do_compute,
     input  logic                do_sub,         // The activation bit is the sign bit
-    input  logic [15:0]         act_bit_vec,    // Zero when the adder tree is not in use
+    input  logic [15:0]         act_next,       // Activation bits of the next cycle, zero when the adder tree is not in use then
 
     output logic signed [31:0]  acc_out
 );
@@ -109,6 +109,12 @@ module cim_col_slice (
             end
         end
     endgenerate
+
+    // Activation bits of this cycle. Every column has its own copy: one register for all 16 columns needs 10 ns of wires on the chip
+    logic [15:0] act_bit_vec;
+    (* keep *) always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) act_bit_vec <= 16'd0;
+        else        act_bit_vec <= act_next;
 
     // Balanced signed adder tree
     logic signed [12:0] t_in  [0:15];

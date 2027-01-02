@@ -85,6 +85,14 @@ module cim_soc_top_pnr (
         end
     end
 
+    // Data from the external memory: caught on the falling edge. The clock needs about 7 ns to reach the registers, and the data may change
+    // 1.5 ns after the edge at the pin. Registers on the rising edge would need some 15 delay buffers per bit. No extra cycle: the value is
+    // used at the next rising edge as before
+    logic [31:0] ext_in0, ext_in1;
+    always_ff @(negedge clk or negedge rst_sync_n)
+        if (!rst_sync_n) begin ext_in0 <= 32'd0; ext_in1 <= 32'd0; end
+        else             begin ext_in0 <= ext_raw0; ext_in1 <= ext_raw1; end
+
     assign cim_dma_stall = cim_busy && (dma_wr_addr[12] || (dma_wr_addr[10:8] == cim_active_bank));
 
     // =========================================================================
@@ -109,12 +117,12 @@ module cim_soc_top_pnr (
     logic        imem_bank_d1;
 
     sky130_sram_2kbyte_1rw1r_32x512_8 u_imem_b0 (
-        .clk0(clk), .csb0(!(boot_v && !boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_raw1), .dout0(imem_b0_dout0_nc),
+        .clk0(clk), .csb0(!(boot_v && !boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_in1), .dout0(imem_b0_dout0_nc),
         .clk1(clk), .csb1(boot_busy || imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b0_dout1)
     );
 
     sky130_sram_2kbyte_1rw1r_32x512_8 u_imem_b1 (
-        .clk0(clk), .csb0(!(boot_v && boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_raw1), .dout0(imem_b1_dout0_nc),
+        .clk0(clk), .csb0(!(boot_v && boot_wa[9])), .web0(1'b0), .wmask0(4'hF), .addr0(boot_wa[8:0]), .din0(ext_in1), .dout0(imem_b1_dout0_nc),
         .clk1(clk), .csb1(boot_busy || !imem_addr[11]), .addr1(imem_addr[10:2]), .dout1(imem_b1_dout1)
     );
 
@@ -319,8 +327,8 @@ module cim_soc_top_pnr (
         .dma_rd_req(dma_rd_ext), .dma_rd_addr(dma_rd_addr[13:2]), .dma_rd_gnt(ext_dma_rg), .dma_rd_p0(ext_dma_p0),
         .sfu_rda_req(sfua_rd_ext), .sfu_rda_addr(sfu_rd_a_addr[13:2]), .sfu_rda_gnt(ext_sfua_rg), .sfu_rda_p0(ext_sfua_p0),
         .sfu_rdb_req(sfub_rd_ext), .sfu_rdb_addr(sfu_rd_b_addr[13:2]), .sfu_rdb_gnt(ext_sfub_rg), .sfu_rdb_p0(ext_sfub_p0),
-        .csb0(ext_csb0), .web0(ext_web0), .wmask0(ext_wmask0), .addr0(ext_addr0), .din0(ext_din0), .raw_dout0(ext_raw0),
-        .csb1(arb_ext_csb1), .addr1(arb_ext_addr1), .raw_dout1(ext_raw1),
+        .csb0(ext_csb0), .web0(ext_web0), .wmask0(ext_wmask0), .addr0(ext_addr0), .din0(ext_din0), .raw_dout0(ext_in0),
+        .csb1(arb_ext_csb1), .addr1(arb_ext_addr1), .raw_dout1(ext_in1),
         .dout0(ext_dout0), .dout1(ext_dout1)
     );
 
@@ -569,8 +577,20 @@ module cim_soc_top_pnr (
         .m_pre(imc_pre), .m_ph(imc_ph), .m_tg0(imc_tg0), .m_tg1(imc_tg1), .m_td(imc_td), .m_q(imc_q), .m_eoc(imc_eoc),
         .m_din(imc_din), .m_le(imc_le), .m_upd(imc_upd), .m_wa(imc_wa), .m_wle(imc_wle), .m_we(imc_we), .m_wst(imc_wst), .m_wsel(imc_wsel)
     );
+    // Rules 1 and 2 of analog/macro/cim_bit_macro: a clock buffer for each PRE pin, a diode at each TD pin. Every TD pin has a buffer of
+    // its own too, so that nothing can come between pin and diode later. The floor plan puts all of them right at the pins
+    logic [15:0]  imc_pre_b;
+    logic [127:0] imc_td_b;
+`ifdef SYNTHESIS
+    (* keep *) sky130_fd_sc_hd__clkbuf_8 u_imc_pre [15:0]  (.A(imc_pre), .X(imc_pre_b));
+    (* keep *) sky130_fd_sc_hd__buf_4    u_imc_tdb [127:0] (.A(imc_td), .X(imc_td_b));
+    (* keep *) sky130_fd_sc_hd__diode_2  u_imc_td  [127:0] (.DIODE(imc_td_b));
+`else
+    assign imc_pre_b = {16{imc_pre}};
+    assign imc_td_b  = imc_td;
+`endif
     cim_bit_macro u_imc (
-        .PRE({16{imc_pre}}), .PH({16{imc_ph}}), .TG0(imc_tg0), .TG1(imc_tg1), .TD(imc_td), .Q(imc_q), .EOC(imc_eoc),
+        .PRE(imc_pre_b), .PH({16{imc_ph}}), .TG0(imc_tg0), .TG1(imc_tg1), .TD(imc_td_b), .Q(imc_q), .EOC(imc_eoc),
         .DIN(imc_din), .LE(imc_le), .UPD(imc_upd), .WA(imc_wa), .WLE(imc_wle), .WE(imc_we), .WST(imc_wst), .WSEL(imc_wsel)
     );
 
