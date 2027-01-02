@@ -1,0 +1,48 @@
+VERSION 5.7 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+MACRO cim_bit_qcap
+  CLASS BLOCK ;
+  ORIGIN 0 0 ;
+  FOREIGN cim_bit_qcap 0 0 ;
+  SIZE 572.23 BY 36 ;
+  SYMMETRY X Y ;
+  PIN VDDQ
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 21.000 572.230 33.000 ;
+      LAYER met4 ;
+        RECT 25.190 0.800 37.190 36.000 ;
+      LAYER met4 ;
+        RECT 535.230 0.800 547.230 36.000 ;
+    END
+  END VDDQ
+  PIN VSSQ
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 6.000 572.230 18.000 ;
+      LAYER met4 ;
+        RECT 38.190 0.800 50.190 36.000 ;
+      LAYER met4 ;
+        RECT 522.230 0.800 534.230 36.000 ;
+    END
+  END VSSQ
+  OBS
+      LAYER li1 ;
+        RECT 0.000 0.000 572.230 36.000 ;
+      LAYER met1 ;
+        RECT 0.000 0.000 572.230 36.000 ;
+      LAYER met2 ;
+        RECT 25.190 0.800 50.190 35.600 ;
+      LAYER met2 ;
+        RECT 522.230 0.800 547.230 35.600 ;
+      LAYER met3 ;
+        RECT 25.190 0.800 50.190 35.600 ;
+      LAYER met3 ;
+        RECT 522.230 0.800 547.230 35.600 ;
+  END
+END cim_bit_qcap

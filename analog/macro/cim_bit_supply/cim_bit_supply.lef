@@ -1,0 +1,144 @@
+VERSION 5.7 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+MACRO cim_bit_supply
+  CLASS BLOCK ;
+  ORIGIN 0 52 ;
+  FOREIGN cim_bit_supply 0 -52 ;
+  SIZE 130 BY 1350.29 ;
+  SYMMETRY X Y ;
+  PIN VDDM
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 8.900 130.000 11.900 ;
+      LAYER met5 ;
+        RECT 0.000 33.400 130.000 36.400 ;
+      LAYER met5 ;
+        RECT 0.000 57.900 130.000 60.900 ;
+      LAYER met5 ;
+        RECT 0.000 82.400 130.000 85.400 ;
+      LAYER met5 ;
+        RECT 0.000 106.900 130.000 109.900 ;
+      LAYER met5 ;
+        RECT 0.000 131.400 130.000 134.400 ;
+      LAYER met5 ;
+        RECT 0.000 155.900 130.000 158.900 ;
+      LAYER met5 ;
+        RECT 0.000 180.400 130.000 183.400 ;
+      LAYER met5 ;
+        RECT 0.000 199.400 130.000 201.000 ;
+      LAYER met5 ;
+        RECT 0.000 253.990 130.000 257.590 ;
+      LAYER met5 ;
+        RECT 0.000 988.700 130.000 992.300 ;
+      LAYER met5 ;
+        RECT 0.000 1045.290 130.000 1046.890 ;
+      LAYER met5 ;
+        RECT 0.000 1062.890 130.000 1065.890 ;
+      LAYER met5 ;
+        RECT 0.000 1087.390 130.000 1090.390 ;
+      LAYER met5 ;
+        RECT 0.000 1111.890 130.000 1114.890 ;
+      LAYER met5 ;
+        RECT 0.000 1136.390 130.000 1139.390 ;
+      LAYER met5 ;
+        RECT 0.000 1160.890 130.000 1163.890 ;
+      LAYER met5 ;
+        RECT 0.000 1185.390 130.000 1188.390 ;
+      LAYER met5 ;
+        RECT 0.000 1209.890 130.000 1212.890 ;
+      LAYER met5 ;
+        RECT 0.000 1234.390 130.000 1237.390 ;
+    END
+  END VDDM
+  PIN VSSM
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 13.900 130.000 16.900 ;
+      LAYER met5 ;
+        RECT 0.000 38.400 130.000 41.400 ;
+      LAYER met5 ;
+        RECT 0.000 62.900 130.000 65.900 ;
+      LAYER met5 ;
+        RECT 0.000 87.400 130.000 90.400 ;
+      LAYER met5 ;
+        RECT 0.000 111.900 130.000 114.900 ;
+      LAYER met5 ;
+        RECT 0.000 136.400 130.000 139.400 ;
+      LAYER met5 ;
+        RECT 0.000 160.900 130.000 163.900 ;
+      LAYER met5 ;
+        RECT 0.000 185.400 130.000 188.400 ;
+      LAYER met5 ;
+        RECT 0.000 196.200 130.000 197.800 ;
+      LAYER met5 ;
+        RECT 0.000 247.790 130.000 252.190 ;
+      LAYER met5 ;
+        RECT 0.000 994.100 130.000 998.500 ;
+      LAYER met5 ;
+        RECT 0.000 1048.490 130.000 1050.090 ;
+      LAYER met5 ;
+        RECT 0.000 1057.890 130.000 1060.890 ;
+      LAYER met5 ;
+        RECT 0.000 1082.390 130.000 1085.390 ;
+      LAYER met5 ;
+        RECT 0.000 1106.890 130.000 1109.890 ;
+      LAYER met5 ;
+        RECT 0.000 1131.390 130.000 1134.390 ;
+      LAYER met5 ;
+        RECT 0.000 1155.890 130.000 1158.890 ;
+      LAYER met5 ;
+        RECT 0.000 1180.390 130.000 1183.390 ;
+      LAYER met5 ;
+        RECT 0.000 1204.890 130.000 1207.890 ;
+      LAYER met5 ;
+        RECT 0.000 1229.390 130.000 1232.390 ;
+    END
+  END VSSM
+  PIN VDDQ
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 -15.000 130.000 -3.000 ;
+      LAYER met5 ;
+        RECT 0.000 1249.290 130.000 1261.290 ;
+    END
+  END VDDQ
+  PIN VSSQ
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met5 ;
+        RECT 0.000 -30.000 130.000 -18.000 ;
+      LAYER met5 ;
+        RECT 0.000 1264.290 130.000 1276.290 ;
+    END
+  END VSSQ
+  PIN VCM
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met4 ;
+        RECT 0.000 408.000 3.000 838.000 ;
+    END
+  END VCM
+  OBS
+      LAYER li1 ;
+        RECT 0.000 -52.000 130.000 1298.290 ;
+      LAYER met1 ;
+        RECT 0.000 -52.000 130.000 1298.290 ;
+      LAYER met2 ;
+        RECT 0.000 -52.000 130.000 1298.290 ;
+      LAYER met3 ;
+        RECT 0.000 -52.000 130.000 1298.290 ;
+      LAYER met4 ;
+        RECT 3.400 -52.000 130.000 1298.290 ;
+      LAYER met5 ;
+        RECT 4.200 395.000 130.000 851.000 ;
+  END
+END cim_bit_supply

@@ -11,7 +11,9 @@
 
 ## Rules for the chip layout
 
-1. **A diode at each of the 128 `TD` pins** (`sky130_fd_sc_hd__diode_2`), close to the pin. **The wire from the pin to the diode must stay on metals 1 to 3**: the diode has to be connected before metal 4 is made. The wires behind these pins break the antenna rule of metal 4 on their own. The other pins are clean inside the block, but the wires of the chip can add violations there, so the usual antenna repair is still needed.
+`physical/full_chip/floorplan` follows these rules. The supply parts of rules 5, 8 and 9 are drawn in `analog/macro/cim_bit_supply`, and the buffers and diodes of rules 1 and 2 are in `cim_soc_top_pnr.sv`.
+
+1. **A diode at each of the 128 `TD` pins** (`sky130_fd_sc_hd__diode_2`), close to the pin. **The wire from the pin to the diode must stay on metals 1 to 3**: the diode has to be connected before metal 4 is made. The wires behind these pins break the antenna rule of metal 4 on their own. The other pins are clean inside the block, but the wires of the chip can add violations there, so the usual antenna repair is still needed. The chip has a buffer of its own (`buf_4`) in front of each diode, so that no repair buffer ends up between diode and pin.
 2. **One buffer for every `PRE` pin** (`clkbuf_8` or larger), 16 in all. A pin is 0.14 pF, and the pins are spread over both long ends of the block.
 3. **At most 0.03 pF on `Q` and `EOC`**, so a buffer close to the pin. The flip-flop behind a `Q` pin also sets the DAC of its ADC. In SPICE 0.03 pF costs 0.6 ns and 0.10 pF costs 1.9 ns, with the right codes in both cases.
 4. **Timing exceptions**, because a conversion takes several cycles:
